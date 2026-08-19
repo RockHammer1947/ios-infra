@@ -14,8 +14,8 @@ enum ReminderScheduler {
             time.minute = minute
 
             let content = UNMutableNotificationContent()
-            content.title = "常道"
-            content.body = "今日一章，静心一读。"
+            content.title = "Chang Dao"
+            content.body = "A chapter for today. Take a quiet moment to read."
             content.sound = .default
 
             let request = UNNotificationRequest(

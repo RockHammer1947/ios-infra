@@ -9,8 +9,14 @@ build/
 *.moved-aside
 *.hmap
 *.ipa
+*.xcarchive
+*.xcresult
 *.dSYM.zip
 *.dSYM
+*.bcsymbolmap
+*.mobileprovision
+*.provisionprofile
+SourcePackages/
 
 ## Tuist — generated artifacts are never committed; regenerate with `tuist generate`
 *.xcodeproj
@@ -23,30 +29,79 @@ graph.png
 
 ## Swift Package Manager
 .swiftpm/
-Package.resolved
 
 ## fastlane
 fastlane/report.xml
 fastlane/Preview.html
 fastlane/screenshots/**/*.png
 fastlane/test_output/
+fastlane/builds/
+fastlane/logs/
+fastlane/README.md
 fastlane/*.mobileprovision
 *.p8
 *.p12
 *.cer
 *.certSigningRequest
+*.pem
+*.key
 
 ## Secrets / local env
-fastlane/.env
-fastlane/.env.*
-!fastlane/.env.example
-.env
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.template
+!**/.env.sample
 
 ## Ruby
 vendor/bundle/
 
+## Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+## Node
+node_modules/
+.npm/
+
 ## Tooling
 .mise/
+.tools/
+.wrangler/
+.agents/
+.codebase-memory/
+
+## Local build, export, and scratch output
+artifacts/
+tmp/
+
+## Android / Gradle
+android/.gradle/
+android/.kotlin/
+android/.idea/
+android/**/build/
+android/**/.cxx/
+android/**/.externalNativeBuild/
+android/**/captures/
+android/local.properties
+android/key.properties
+android/keystore.properties
+android/signing.properties
+android/app/release/
+android/**/*service-account*.json
+fastlane/**/*service-account*.json
+android/core/platform/libs/*.aar
+android/local-maven/**/*.aar
+*.apk
+*.aab
+*.apks
+*.iml
+*.hprof
+*.jks
+*.keystore
 
 ## Vendored binary frameworks (fetched by scripts/fetch-sherpa-onnx.sh)
 Modules/Audio/Vendor/

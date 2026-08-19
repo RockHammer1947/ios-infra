@@ -4,9 +4,64 @@
     import SwiftUI
     import UIKit
 
+    enum LaunchOverlayLayout {
+        static let sourceVideoSize = CGSize(width: 1080, height: 1920)
+        /// Conservative bounds around the lower-right watermark in the source
+        /// video. The visible core is x: 864...936, y: 1704...1776.
+        static let sourceWatermarkFrame = CGRect(x: 850, y: 1690, width: 100, height: 100)
+        static let watermarkMargin: CGFloat = 8
+        static let minimumButtonSize = CGSize(width: 120, height: 60)
+
+        static func videoFrame(in containerSize: CGSize) -> CGRect {
+            guard containerSize.width > 0, containerSize.height > 0 else { return .zero }
+
+            let scale = min(
+                containerSize.width / sourceVideoSize.width,
+                containerSize.height / sourceVideoSize.height
+            )
+            let renderedSize = CGSize(
+                width: sourceVideoSize.width * scale,
+                height: sourceVideoSize.height * scale
+            )
+            return CGRect(
+                x: (containerSize.width - renderedSize.width) / 2,
+                y: (containerSize.height - renderedSize.height) / 2,
+                width: renderedSize.width,
+                height: renderedSize.height
+            )
+        }
+
+        static func watermarkFrame(in containerSize: CGSize) -> CGRect {
+            let videoFrame = videoFrame(in: containerSize)
+            guard videoFrame.width > 0 else { return .zero }
+
+            let scale = videoFrame.width / sourceVideoSize.width
+            return CGRect(
+                x: videoFrame.minX + sourceWatermarkFrame.minX * scale,
+                y: videoFrame.minY + sourceWatermarkFrame.minY * scale,
+                width: sourceWatermarkFrame.width * scale,
+                height: sourceWatermarkFrame.height * scale
+            )
+        }
+
+        static func buttonFrame(in containerSize: CGSize) -> CGRect {
+            let watermarkFrame = watermarkFrame(in: containerSize)
+            let buttonSize = CGSize(
+                width: max(minimumButtonSize.width, watermarkFrame.width + watermarkMargin * 2),
+                height: max(minimumButtonSize.height, watermarkFrame.height + watermarkMargin * 2)
+            )
+            return CGRect(
+                x: watermarkFrame.midX - buttonSize.width / 2,
+                y: watermarkFrame.midY - buttonSize.height / 2,
+                width: buttonSize.width,
+                height: buttonSize.height
+            )
+        }
+    }
+
     /// Full-screen launch splash: plays the bundled `LaunchAnimation.mp4` as a
     /// seamless, *infinite* loop with sound. It never auto-dismisses — the reader
-    /// taps the "开启智慧" button to enter the app.
+    /// taps the "Begin" button to enter the app.
     ///
     /// The video is hardware-decoded through an `AVPlayerLayer`; an
     /// `AVPlayerLooper` gives a gap-free loop. A backdrop color identical to the
@@ -19,24 +74,22 @@
         private static let backdrop = Color(red: 44 / 255, green: 40 / 255, blue: 32 / 255)
         /// Luminous gold matched to the 太极 icon / calligraphy in the animation.
         private static let gold = Color(red: 0xE0 / 255, green: 0xC5 / 255, blue: 0x7C / 255)
-        /// Bottom inset of the enter button — lifts it up over the video's ✦
-        /// sparkle. Bump this to move the button higher.
-        private static let buttonBottomInset: CGFloat = 95
 
         private let url = Bundle.main.url(forResource: "LaunchAnimation", withExtension: "mp4")
-        @State private var showButton = false
 
         var body: some View {
-            ZStack {
-                Self.backdrop.ignoresSafeArea()
-                if let url {
-                    LoopingVideoPlayer(url: url).ignoresSafeArea()
+            GeometryReader { geometry in
+                ZStack {
+                    Self.backdrop
+                    if let url {
+                        LoopingVideoPlayer(url: url)
+                    }
+                }
+                .overlay {
+                    enterButton(frame: LaunchOverlayLayout.buttonFrame(in: geometry.size))
                 }
             }
-            .overlay(alignment: .bottomTrailing) { enterButton }
-            .onAppear {
-                withAnimation(.easeIn(duration: 0.8).delay(1.0)) { showButton = true }
-            }
+            .ignoresSafeArea()
             .onDisappear {
                 // Let the user's paused audio (if any) resume when we leave.
                 try? AVAudioSession.sharedInstance()
@@ -44,20 +97,19 @@
             }
         }
 
-        private var enterButton: some View {
+        private func enterButton(frame: CGRect) -> some View {
             Button(action: onFinish) {
-                Text("开启智慧")
+                Text("Begin")
                     .font(DSFont.serif(16.5, weight: .medium))
                     .tracking(3)
                     .foregroundStyle(Self.gold)
-                    .padding(.horizontal, 24)
-                    .padding(.vertical, 12)
-                    .background(Capsule().fill(.black.opacity(0.35)))
-                    .overlay(Capsule().strokeBorder(Self.gold.opacity(0.6), lineWidth: 1))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            .padding(.trailing, 26)
-            .padding(.bottom, Self.buttonBottomInset)
-            .opacity(showButton ? 1 : 0)
+            .buttonStyle(.plain)
+            .frame(width: frame.width, height: frame.height)
+            .background(Capsule().fill(Self.backdrop))
+            .overlay(Capsule().strokeBorder(Self.gold.opacity(0.6), lineWidth: 1))
+            .position(x: frame.midX, y: frame.midY)
             .accessibilityIdentifier("launch-enter")
         }
     }
@@ -72,7 +124,12 @@
 
     private final class PlayerUIView: UIView {
         override static var layerClass: AnyClass { AVPlayerLayer.self }
-        private var playerLayer: AVPlayerLayer { layer as! AVPlayerLayer }
+        private var playerLayer: AVPlayerLayer {
+            guard let playerLayer = layer as? AVPlayerLayer else {
+                fatalError("PlayerUIView.layer must be an AVPlayerLayer")
+            }
+            return playerLayer
+        }
 
         private let player = AVQueuePlayer()
         private var looper: AVPlayerLooper? // retained — drives the seamless loop

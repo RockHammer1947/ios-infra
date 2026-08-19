@@ -13,7 +13,6 @@ struct ProfileView: View {
     @State private var showSettings = false
 
     private var readCount: Int { read.count }
-    private var noteCount: Int { marks.filter { $0.kind == .highlight || $0.kind == .note }.count }
     private var bookmarkCount: Int { marks.filter { $0.kind == .bookmark }.count }
 
     var body: some View {
@@ -51,7 +50,6 @@ struct ProfileView: View {
     private var statsRow: some View {
         HStack(spacing: 12) {
             stat(lang.pick("已读", "Read"), readCount)
-            stat(lang.pick("笔记", "Notes"), noteCount)
             stat(lang.pick("书签", "Bookmarks"), bookmarkCount)
         }
     }

@@ -85,6 +85,7 @@ actor TTSCache {
     /// unwritable directory) so callers can stop instead of spinning.
     @discardableResult
     func storeSegment(key: TTSCacheKey, index: Int, audio: SpeechAudio) -> Bool {
+        guard !audio.samples.isEmpty else { return false }
         let url = segmentURL(key: key, index: index)
         let format = AVAudioFormat(
             commonFormat: .pcmFormatFloat32, sampleRate: audio.sampleRate, channels: 1, interleaved: false
@@ -95,7 +96,8 @@ actor TTSCache {
         else { return false }
         buffer.frameLength = AVAudioFrameCount(audio.samples.count)
         audio.samples.withUnsafeBufferPointer { source in
-            channel[0].update(from: source.baseAddress!, count: source.count)
+            guard let baseAddress = source.baseAddress else { return }
+            channel[0].update(from: baseAddress, count: source.count)
         }
         // 16-bit on disk halves the footprint; AVAudioFile converts on write.
         let settings: [String: Any] = [

@@ -1,14 +1,18 @@
-# ios-infra
+# Chang Dao mobile
 
-Reusable infrastructure for shipping iOS + macOS apps to the App Store. The
-first app is **道德经阅读器 / Tao Te Ching Reader** (a placeholder — no reader
-logic yet), but everything here is built so the **next** app is a new folder and
-a few lines of config.
+The iOS and Android implementations of **Tao Te Ching: Chang Dao**, plus shared
+versioned book content. The English edition ships first on both stores.
+
+Long-form content has one source of truth under `SharedContent/`. iOS bundles it
+through `Modules/DaodejingContent`; Android packages the same English JSON into
+the app. Run `python3 scripts/validate_shared_content.py` before either build.
 
 ## What's inside
 
 | Layer | Tooling | Where |
 |---|---|---|
+| Android app | Kotlin, Jetpack Compose, Play Billing | `android/` |
+| Shared book content | Versioned JSON editions + manifest + schema | `SharedContent/` |
 | Project generation | [Tuist](https://tuist.dev) (Swift manifests + scaffold templates) | `Tuist/`, `Workspace.swift`, `apps/*/Project.swift` |
 | Shared code | Static-framework modules | `Modules/AppCore`, `Modules/DesignSystem` |
 | Tests | Swift Testing (unit) + XCUITest (UI) + coverage | `apps/*/Tests`, `apps/*/UITests` |
@@ -23,27 +27,41 @@ a few lines of config.
 ```bash
 git clone https://github.com/RockHammer1947/ios-infra.git
 cd ios-infra
-scripts/bootstrap.sh        # tools + gems + TTS models + sherpa-onnx + workspace
+scripts/bootstrap.sh        # tools + gems + sherpa-onnx + workspace
 open iOSInfra.xcworkspace
 ```
+
+### Android
+
+Install JDK 17 and Android SDK 37, then:
+
+```bash
+cd android
+./gradlew testDebugUnitTest assembleDebug
+```
+
+The debug APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`.
+See `android/README.md` for architecture, device commands, and Play release setup.
 
 Generated `*.xcodeproj`/`*.xcworkspace` are **not committed** — always regenerate
 with `tuist generate`.
 
 ### Large binaries (not in Git)
 
-TTS models and the sherpa-onnx frameworks are **git-ignored** (too large for
-GitHub). `scripts/bootstrap.sh` downloads and stages them automatically. On a
-fresh machine you can also run them alone:
+TTS source models and the sherpa-onnx frameworks are **git-ignored** (too large
+for GitHub). Bootstrap stages the native inference frameworks needed to build.
+The App Store/Play binaries contain only a signed model manifest; model payloads
+are downloaded from R2 after first launch. Maintainers preparing an R2 release
+can stage and verify the source model separately:
 
 ```bash
-./scripts/fetch-tts-models.sh     # MeloTTS zh + en → apps/DaodejingReader/BundledTTS/
+./scripts/fetch-tts-models.sh     # maintainer-only model source staging for R2
 ./scripts/fetch-sherpa-onnx.sh    # onnxruntime + espeak-free sherpa build → Modules/Audio/Vendor/
 ```
 
 | Script | What | Approx size / time |
 |---|---|---|
-| `fetch-tts-models.sh` | MeloTTS voice models (zh + en) | ~150–200 MB download |
+| `fetch-tts-models.sh` | Maintainer-only MeloTTS source files for R2 publishing | ~150–200 MB download |
 | `fetch-sherpa-onnx.sh` | onnxruntime xcframework + **from-source** espeak-free sherpa-onnx | ~42 MB download, then ~20 min compile (`cmake` required: `brew install cmake`) |
 
 Both scripts are idempotent (stamp files skip re-download). Behind a restricted
@@ -55,8 +73,8 @@ export SHERPA_ONNX_MIRROR=https://ghproxy.com/https://github.com
 ./scripts/fetch-sherpa-onnx.sh
 ```
 
-Without these steps, `tuist generate` fails (missing xcframework paths) and the
-app builds without voice assets.
+Without the sherpa-onnx step, `tuist generate` fails because its xcframework
+paths are missing. The model staging step is not required for an app build.
 
 ### Run / debug locally
 

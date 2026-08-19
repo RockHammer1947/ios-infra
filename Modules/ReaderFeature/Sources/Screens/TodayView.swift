@@ -4,6 +4,12 @@ import DesignSystem
 import Purchases
 import SwiftUI
 
+private struct TodayResumePrompt {
+    let lines: [String]
+    let spoken: Int
+    let total: Int
+}
+
 /// 今日 — the daily chapter, framed by a breathing orb.
 struct TodayView: View {
     let repository: any ContentRepository
@@ -12,7 +18,7 @@ struct TodayView: View {
     @Environment(TrialAccess.self) private var trial
     @Environment(\.appLanguage) private var lang
     @AppStorage("speechRate") private var speechRate = 1.0
-    @State private var resumePrompt: (lines: [String], spoken: Int, total: Int)?
+    @State private var resumePrompt: TodayResumePrompt?
     @State private var showResumePrompt = false
 
     private var chapters: [Chapter] { repository.allChapters() }
@@ -154,7 +160,11 @@ struct TodayView: View {
             return
         }
         if let saved = speech.savedProgress(chapter: chapter.number, mode: .vernacular) {
-            resumePrompt = (chapter.vernacular, saved.spoken, saved.total)
+            resumePrompt = TodayResumePrompt(
+                lines: chapter.vernacular,
+                spoken: saved.spoken,
+                total: saved.total
+            )
             showResumePrompt = true
             return
         }

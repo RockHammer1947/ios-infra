@@ -14,39 +14,62 @@
         ) async throws -> SpeechAudio
     }
 
-    /// Production synthesis: the cached MeloTTS session for the language's
-    /// bundled model, always at speed 1.0 (playback applies the reader's 语速).
+    /// Production synthesis: the cached MeloTTS session for the verified local
+    /// model, always at speed 1.0 (playback applies the reader's 语速).
     struct MeloSegmentSynthesizer: SegmentSynthesizing {
+        private let log = Logger(subsystem: "com.rockhammerlabs.daodejing", category: "tts-performance")
+
         func synthesize(
             text: String,
             voice: TTSVoice,
             language: TTSLanguage,
             cancel: MeloSynthesizer.CancelToken?
         ) async throws -> SpeechAudio {
-            let synthesizer = await MeloSynthesizerCache.synthesizer(
-                for: BundledTTSModels.directory(for: language)
-            )
-            return try await synthesizer.generate(
+            guard let modelDirectory = await RemoteModelManager.shared.readyDirectory else {
+                throw MeloSynthesizer.MeloError.modelMissing
+            }
+            let synthesizer = await MeloSynthesizerCache.synthesizer(for: modelDirectory)
+            let started = ProcessInfo.processInfo.systemUptime
+            let audio = try await synthesizer.generate(
                 text: text, speakerID: voice.sid, speed: 1.0, cancel: cancel
             )
+            let elapsed = ProcessInfo.processInfo.systemUptime - started
+            let audioSeconds = Double(audio.samples.count) / max(audio.sampleRate, 1)
+            let rtf = audioSeconds > 0 ? elapsed / audioSeconds : 0
+            let message = String(
+                format: "⚡️ %@/%@ %.2fs → %.2fs audio · RTF %.2f · thermal %@ · lowPower %@",
+                language.rawValue, voice.id, elapsed, audioSeconds, rtf,
+                Self.thermalLabel, ProcessInfo.processInfo.isLowPowerModeEnabled ? "yes" : "no"
+            )
+            log.info("\(message, privacy: .public)")
+            return audio
+        }
+
+        private static var thermalLabel: String {
+            switch ProcessInfo.processInfo.thermalState {
+            case .nominal: return "nominal"
+            case .fair: return "fair"
+            case .serious: return "serious"
+            case .critical: return "critical"
+            @unknown default: return "unknown"
+            }
         }
     }
 
-    /// The synthesis task queue behind all playback:
+    /// The synthesis queue behind all playback:
     ///
     /// - The **player path** (`segment(of:at:)`) is authoritative: cache hit →
     ///   load from disk; miss → synthesize now, persist, return. Whatever the
     ///   player produces is cached, so a fully-played chapter is a fully-cached
     ///   chapter for free.
-    /// - The **filler path** completes what playback started: every request is
-    ///   registered as a task, and whenever no playback is pulling (TTS idle),
-    ///   the filler silently synthesizes the missing segments of the most
-    ///   recently touched incomplete task, then older ones. Starting playback
-    ///   anywhere cancels the in-flight filler segment within milliseconds
-    ///   (cooperative C-callback cancellation), so the user never waits on
-    ///   background work.
-    /// - Tasks survive relaunches implicitly: segment files ARE the state.
-    ///   Re-registering the same request resumes where the cache left off.
+    /// - The **prefetch path** prepares only a short runway of missing segments
+    ///   while playback is idle. Older devices must not synthesize an entire
+    ///   English chapter in the background: that sustained CPU load heats the
+    ///   phone and makes the next foreground inference slower. Starting
+    ///   playback cancels prefetch within milliseconds through sherpa's
+    ///   cooperative callback.
+    /// - Prepared segments survive relaunches implicitly because the segment
+    ///   files themselves are the state.
     actor SynthesisScheduler {
         static let shared = SynthesisScheduler()
 
@@ -54,13 +77,13 @@
         private let synthesizer: any SegmentSynthesizing
         private let log = Logger(subsystem: "com.rockhammerlabs.daodejing", category: "tts")
 
-        /// Incomplete synthesis tasks, most recently touched last.
-        private var tasks: [SpeechRequest] = []
         /// The request playback is currently pulling from, if any.
         private var activeKey: TTSCacheKey?
-        /// Cancels the filler's in-flight generate call.
-        private var fillerCancel: MeloSynthesizer.CancelToken?
-        private var fillerRunning = false
+        /// One bounded, low-priority prefetch job. A newer visible chapter,
+        /// playback, or voice audition invalidates it immediately.
+        private var prefetchTask: Task<Void, Never>?
+        private var prefetchCancel: MeloSynthesizer.CancelToken?
+        private var prefetchRevision = 0
 
         init(cache: TTSCache = .shared, synthesizer: any SegmentSynthesizing = MeloSegmentSynthesizer()) {
             self.cache = cache
@@ -69,16 +92,13 @@
 
         // MARK: - Player path (priority)
 
-        /// Playback is starting on `request`: register it as a task, mark it
-        /// active (pausing background fill), and report cached progress.
-        /// `previous` is the reading this playback replaces — re-registered
-        /// here atomically, so no fire-and-forget `playbackEnded` can race in
-        /// after `begin` and clear the new active key.
-        func begin(_ request: SpeechRequest, ending previous: SpeechRequest? = nil) async -> Set<Int> {
-            if let previous { enqueue(previous) }
+        /// Playback is starting on `request`: mark it active (pausing
+        /// background prefetch) and report cached progress. `ending` stays in
+        /// the atomic API so a stale stop notification cannot clear the new
+        /// active key; the old request needs no further background work.
+        func begin(_ request: SpeechRequest, ending _: SpeechRequest? = nil) async -> Set<Int> {
             activeKey = request.cacheKey
-            fillerCancel?.cancel() // yield the synthesizer to the player now
-            enqueue(request)
+            cancelPrefetch() // yield the synthesizer to the player now
             return await cache.preparedIndices(for: request)
         }
 
@@ -102,50 +122,66 @@
             return audio
         }
 
-        /// Playback stopped/paused/finished: nothing is pulling — let the
-        /// filler continue incomplete tasks (this one first; `enqueue` keeps
-        /// it most-recent).
+        /// Playback stopped/paused/finished: prepare only the next few missing
+        /// segments. This gives resume a runway without running the CPU for an
+        /// entire chapter while the user is merely reading.
         func playbackEnded(_ request: SpeechRequest?) {
-            if let request { enqueue(request) }
-            activeKey = nil
-            kickFiller()
+            if let request {
+                // A stop notification is dispatched asynchronously. If a new
+                // reading began before this actor received the old notification,
+                // it must not clear the new reading's active slot.
+                if let activeKey {
+                    guard activeKey == request.cacheKey else { return }
+                    self.activeKey = nil
+                }
+            } else {
+                guard activeKey == nil else { return }
+            }
+            guard let request else { return }
+            schedulePrefetch(request, count: Self.prefetchCount(for: request.language))
+        }
+
+        /// Internal visibility for deterministic scheduler regression tests.
+        func isPlaybackActive(_ request: SpeechRequest) -> Bool {
+            activeKey == request.cacheKey
         }
 
         /// The audition player briefly needs the synthesizer too.
         func auditionStarted() {
-            fillerCancel?.cancel()
+            cancelPrefetch()
         }
 
-        /// Audition finished: resume idle-time fill — but never touch
-        /// `activeKey`; a chapter playback may be running concurrently.
+        /// Audition completion never restarts stale background work. The next
+        /// visible chapter or stopped playback will schedule a fresh runway.
         func auditionEnded() {
-            guard activeKey == nil else { return }
-            kickFiller()
+            // Deliberately empty.
         }
 
-        // MARK: - Filler (idle-time completion)
+        // MARK: - Bounded idle prefetch
 
-        private func enqueue(_ request: SpeechRequest) {
-            tasks.removeAll { $0.cacheKey == request.cacheKey }
-            tasks.append(request)
+        /// Prepare the opening runway of the visible chapter before the user
+        /// taps play. Explicit `count` keeps this API deterministic in tests.
+        func prefetch(_ request: SpeechRequest, count: Int) {
+            schedulePrefetch(request, count: count)
         }
 
-        private func kickFiller() {
-            guard !fillerRunning else { return }
-            fillerRunning = true
-            Task { await self.fillLoop() }
+        private func schedulePrefetch(_ request: SpeechRequest, count: Int) {
+            cancelPrefetch()
+            guard activeKey == nil, count >= 1, Self.allowsSpeculativeSynthesis else { return }
+            prefetchRevision += 1
+            let revision = prefetchRevision
+            prefetchTask = Task(priority: .utility) { [weak self] in
+                guard let self else { return }
+                await self.runPrefetch(request, count: count, revision: revision)
+            }
         }
 
-        private func fillLoop() async {
-            defer { fillerRunning = false }
-            while activeKey == nil {
-                // Most recently touched incomplete task first.
-                guard let request = await nextIncompleteTask() else { return }
-                guard let index = await cache.missingIndices(for: request).first else { continue }
-
+        private func runPrefetch(_ request: SpeechRequest, count: Int, revision: Int) async {
+            let missing = await cache.missingIndices(for: request)
+            for index in missing.prefix(count) {
+                guard activeKey == nil, revision == prefetchRevision else { return }
                 let token = MeloSynthesizer.CancelToken()
-                fillerCancel = token
-                guard activeKey == nil, !token.isCancelled else { return }
+                prefetchCancel = token
                 do {
                     let audio = try await synthesizer.synthesize(
                         text: request.segments[index],
@@ -153,35 +189,51 @@
                         language: request.language,
                         cancel: token
                     )
-                    // A playback may have started while this segment rendered;
-                    // its output is still valid cache either way. A failed
-                    // write (disk full, unwritable dir) must STOP the loop —
-                    // the index would stay "missing" and spin the CPU forever.
-                    guard await cache.storeSegment(key: request.cacheKey, index: index, audio: audio) else {
-                        log.warning("🧵 filler store failed ch\(request.chapter) seg \(index) — parking")
+                    guard !token.isCancelled,
+                          activeKey == nil,
+                          revision == prefetchRevision
+                    else { return }
+                    // A failed write leaves this index missing. Stop instead of
+                    // looping and reheating the phone on an unwritable cache.
+                    guard await cache.storeSegment(
+                        key: request.cacheKey, index: index, audio: audio
+                    ) else {
+                        log.warning("🧵 prefetch store failed ch\(request.chapter) seg \(index) — parking")
                         return
                     }
-                    log.info("🧵 filler cached ch\(request.chapter)/\(request.mode.rawValue) seg \(index)")
+                    log.info("🧵 prefetched ch\(request.chapter)/\(request.mode.rawValue) seg \(index)")
                 } catch {
-                    // Cancelled (playback started) or failed — stop; a later
-                    // idle period retries.
                     return
                 }
             }
+            if revision == prefetchRevision {
+                prefetchTask = nil
+                prefetchCancel = nil
+            }
         }
 
-        /// Pop completed tasks off the registry; return the newest incomplete.
-        private func nextIncompleteTask() async -> SpeechRequest? {
-            while let candidate = tasks.last {
-                let missing = await cache.missingIndices(for: candidate)
-                if missing.isEmpty {
-                    tasks.removeAll { $0.cacheKey == candidate.cacheKey }
-                    log.info("✅ task complete ch\(candidate.chapter)/\(candidate.mode.rawValue)")
-                } else {
-                    return candidate
-                }
+        private func cancelPrefetch() {
+            prefetchRevision += 1
+            prefetchCancel?.cancel()
+            prefetchCancel = nil
+            prefetchTask?.cancel()
+            prefetchTask = nil
+        }
+
+        private static func prefetchCount(for language: TTSLanguage) -> Int {
+            language == .en ? 3 : 2
+        }
+
+        /// Speculative synthesis should never compete with iOS power or thermal
+        /// protection. Foreground playback still works; only idle work pauses.
+        private static var allowsSpeculativeSynthesis: Bool {
+            let process = ProcessInfo.processInfo
+            guard !process.isLowPowerModeEnabled else { return false }
+            switch process.thermalState {
+            case .nominal, .fair: return true
+            case .serious, .critical: return false
+            @unknown default: return false
             }
-            return nil
         }
     }
 #endif

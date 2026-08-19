@@ -11,6 +11,12 @@
     /// `generate`/`warmUp` pays the model load, so keep it cached.
     actor MeloSynthesizer {
         enum MeloError: Error { case modelMissing, sessionFailed, generationFailed, cancelled }
+        enum WarmUpResult: String, Sendable {
+            case ready
+            case modelFilesIncomplete = "model_files_incomplete"
+            case sessionCreateFailed = "session_create_failed"
+            case failed
+        }
 
         /// Cooperative cancellation for an in-flight generate call: the C
         /// callback polls it between decoder chunks, so a background synthesis
@@ -32,18 +38,36 @@
         }
 
         private let layout: MeloModelLayout
+        private let performance: AudioPerformanceRecorder
         private var session: Session?
 
-        init(modelDirectory: URL) {
+        init(
+            modelDirectory: URL,
+            performance: AudioPerformanceRecorder = .shared
+        ) {
             layout = MeloModelLayout(directory: modelDirectory)
+            self.performance = performance
         }
 
         /// Load the model now so the first playback doesn't pay the cost.
-        func warmUp() { _ = try? ensureSession() }
+        func warmUp() -> WarmUpResult {
+            do {
+                _ = try ensureSession()
+                return .ready
+            } catch MeloError.modelMissing {
+                return .modelFilesIncomplete
+            } catch MeloError.sessionFailed {
+                return .sessionCreateFailed
+            } catch {
+                return .failed
+            }
+        }
 
         func generate(
             text: String, speakerID: Int32, speed: Float, cancel: CancelToken? = nil
         ) throws -> SpeechAudio {
+            let performanceIntervals = performance.beginSynthesis()
+            defer { performanceIntervals.finish() }
             let session = try ensureSession().pointer
 
             var generation = SherpaOnnxGenerationConfig()
@@ -81,6 +105,8 @@
         private func ensureSession() throws -> Session {
             if let session { return session }
             guard layout.isComplete else { throw MeloError.modelMissing }
+            let performanceInterval = performance.begin(.modelLoad)
+            defer { performanceInterval.finish() }
 
             let arena = CStringArena()
             var config = SherpaOnnxOfflineTtsConfig()
@@ -123,8 +149,8 @@
     /// Holds strdup'd C strings for the lifetime of a config-building call.
     private final class CStringArena {
         private var pointers: [UnsafeMutablePointer<CChar>] = []
-        func pointer(_ string: String) -> UnsafePointer<CChar> {
-            let duplicated = strdup(string)!
+        func pointer(_ string: String) -> UnsafePointer<CChar>? {
+            guard let duplicated = strdup(string) else { return nil }
             pointers.append(duplicated)
             return UnsafePointer(duplicated)
         }

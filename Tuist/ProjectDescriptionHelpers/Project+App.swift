@@ -12,6 +12,8 @@ public extension Project {
         name: String,
         bundleIdSuffix: String,
         displayName: String? = nil,
+        destinations: Destinations = Constants.destinations,
+        deploymentTargets: DeploymentTargets = Constants.deploymentTargets,
         launchBackgroundColorName: String? = nil,
         dependencies: [TargetDependency] = [],
         additionalResources: [ResourceFileElement] = [],
@@ -59,16 +61,16 @@ public extension Project {
             targets: [
                 .target(
                     name: name,
-                    destinations: Constants.destinations,
+                    destinations: destinations,
                     product: .app,
                     bundleId: bundleId,
-                    deploymentTargets: Constants.deploymentTargets,
+                    deploymentTargets: deploymentTargets,
                     infoPlist: .extendingDefault(with: [
                         "CFBundleDisplayName": .string(displayName ?? "$(PRODUCT_NAME)"),
                         "CFBundleShortVersionString": "$(MARKETING_VERSION)",
                         "CFBundleVersion": "$(CURRENT_PROJECT_VERSION)",
                         "UILaunchScreen": launchScreen,
-                        "CFBundleDevelopmentRegion": "zh-Hans",
+                        "CFBundleDevelopmentRegion": "en",
                         // 聆听 keeps reading while the screen locks / app
                         // backgrounds (the AVAudioSession is `.playback`).
                         "UIBackgroundModes": .array([.string("audio")]),
@@ -83,20 +85,20 @@ public extension Project {
                 ),
                 .target(
                     name: "\(name)Tests",
-                    destinations: Constants.destinations,
+                    destinations: destinations,
                     product: .unitTests,
                     bundleId: "\(bundleId).tests",
-                    deploymentTargets: Constants.deploymentTargets,
+                    deploymentTargets: deploymentTargets,
                     infoPlist: .default,
                     sources: ["Tests/**"],
                     dependencies: [.target(name: name)]
                 ),
                 .target(
                     name: "\(name)UITests",
-                    destinations: Constants.destinations,
+                    destinations: destinations,
                     product: .uiTests,
                     bundleId: "\(bundleId).uitests",
-                    deploymentTargets: Constants.deploymentTargets,
+                    deploymentTargets: deploymentTargets,
                     infoPlist: .default,
                     sources: ["UITests/**"],
                     dependencies: [.target(name: name)]

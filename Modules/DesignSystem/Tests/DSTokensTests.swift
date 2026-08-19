@@ -10,9 +10,7 @@ struct DSTokensTests {
         #expect(DSTheme.system.colorScheme == nil)
         #expect(DSTheme.light.colorScheme == .light)
         #expect(DSTheme.dark.colorScheme == .dark)
-        for theme in DSTheme.allCases {
-            #expect(!theme.label.isEmpty)
-        }
+        #expect(DSTheme.allCases.map(\.label) == ["System", "Light", "Dark"])
     }
 
     @Test("Metrics are positive and ordered")

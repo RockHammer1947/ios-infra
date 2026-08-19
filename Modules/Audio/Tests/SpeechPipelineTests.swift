@@ -11,6 +11,7 @@ private final class FakeSynthesizer: SegmentSynthesizing, @unchecked Sendable {
 
     private let lock = NSLock()
     private var _calls: [Call] = []
+    private var _startedTexts: [String] = []
     private let delayNanos: UInt64
 
     init(delayMillis: UInt64 = 0) {
@@ -19,11 +20,13 @@ private final class FakeSynthesizer: SegmentSynthesizing, @unchecked Sendable {
 
     var calls: [Call] { lock.withLock { _calls } }
     var callTexts: [String] { calls.map(\.text) }
+    var startedTexts: [String] { lock.withLock { _startedTexts } }
 
     func synthesize(
         text: String, voice _: TTSVoice, language _: TTSLanguage,
         cancel: MeloSynthesizer.CancelToken?
     ) async throws -> SpeechAudio {
+        lock.withLock { _startedTexts.append(text) }
         if delayNanos > 0 {
             // Poll in slices so cancellation lands mid-"generation".
             let slices = 10
@@ -37,29 +40,6 @@ private final class FakeSynthesizer: SegmentSynthesizing, @unchecked Sendable {
         if wasCancelled { throw MeloSynthesizer.MeloError.cancelled }
         return SpeechAudio(samples: [Float](repeating: 0.1, count: 441), sampleRate: 44100)
     }
-}
-
-/// Scripted engine for `SpeechPlayer` tests: records speak calls; the test
-/// fires `onSegmentFinished` by hand.
-@MainActor
-private final class FakeEngine: NeuralTTSEngine {
-    var onSegmentFinished: (@MainActor () -> Void)?
-    var isPaused = false
-    var spoken: [(chapter: Int, mode: ReadingMode, from: Int, rate: Double)] = []
-    var stopCount = 0
-
-    @discardableResult
-    func speak(request: SpeechRequest, from startIndex: Int, rateScale: Double) -> Bool {
-        spoken.append((request.chapter, request.mode, startIndex, rateScale))
-        isPaused = false
-        return true
-    }
-
-    func pause() { isPaused = true }
-    func resume() { isPaused = false }
-    func stop() { stopCount += 1; isPaused = false }
-
-    func finishSegment() { onSegmentFinished?() }
 }
 
 // MARK: - Helpers
@@ -76,7 +56,7 @@ private func tempCache(maxBytes: Int64 = 500 * 1024 * 1024) -> (TTSCache, URL) {
     return (TTSCache(root: root, maxBytes: maxBytes), root)
 }
 
-/// Poll until `condition` holds (or time out) — the filler runs on its own task.
+/// Poll until `condition` holds (or time out) — prefetch runs on its own task.
 private func eventually(
     timeout: Duration = .seconds(3), _ condition: () async -> Bool
 ) async -> Bool {
@@ -114,29 +94,31 @@ struct SynthesisSchedulerTests {
         #expect(await cache.missingIndices(for: request).isEmpty)
     }
 
-    @Test("Filler silently completes a partially played chapter when idle")
-    func fillerCompletesTask() async throws {
+    @Test("Idle prefetch prepares a bounded runway, not the whole chapter")
+    func idlePrefetchIsBounded() async throws {
         let (cache, root) = tempCache()
         defer { try? FileManager.default.removeItem(at: root) }
         let fake = FakeSynthesizer()
         let scheduler = SynthesisScheduler(cache: cache, synthesizer: fake)
-        let request = makeRequest(chapter: 2, segments: ["甲。", "乙。", "丙。", "丁。"])
+        let request = makeRequest(chapter: 2, segments: ["甲。", "乙。", "丙。", "丁。", "戊。"])
 
         // Play only the first segment, then stop.
         _ = await scheduler.begin(request)
         _ = await scheduler.segment(of: request, at: 0)
         await scheduler.playbackEnded(request)
 
-        // The filler finishes the remaining three on its own.
-        let completed = await eventually {
-            await cache.missingIndices(for: request).isEmpty
+        // Chinese idle work is capped at the next two missing segments.
+        let prepared = await eventually {
+            await cache.missingIndices(for: request) == [3, 4]
         }
-        #expect(completed, "filler should complete the chapter while idle")
-        #expect(Set(fake.callTexts) == ["甲。", "乙。", "丙。", "丁。"])
+        #expect(prepared, "prefetch should create a two-segment runway")
+        try await Task.sleep(for: .milliseconds(150))
+        #expect(fake.callTexts == ["甲。", "乙。", "丙。"])
+        #expect(await cache.missingIndices(for: request) == [3, 4])
     }
 
-    @Test("Filler yields to new playback within one in-flight segment")
-    func fillerYieldsToPlayer() async throws {
+    @Test("Idle prefetch yields to new playback within one in-flight segment")
+    func prefetchYieldsToPlayer() async throws {
         let (cache, root) = tempCache()
         defer { try? FileManager.default.removeItem(at: root) }
         let fake = FakeSynthesizer(delayMillis: 400) // slow enough to interrupt
@@ -144,30 +126,30 @@ struct SynthesisSchedulerTests {
         let taskA = makeRequest(chapter: 3, segments: ["A一。", "A二。"])
         let taskB = makeRequest(chapter: 4, segments: ["B一。"])
 
-        // Register A and let the filler start grinding on it.
+        // Register A and wait until prefetch has actually entered the slow
+        // synthesizer before starting B, avoiding scheduler timing races.
         await scheduler.playbackEnded(taskA)
-        try await Task.sleep(for: .milliseconds(100)) // filler is mid-segment now
+        let prefetchStarted = await eventually { fake.startedTexts.contains("A一。") }
+        #expect(prefetchStarted)
 
-        // User starts B: the filler's in-flight segment must cancel, and B
+        // User starts B: the prefetch segment must cancel, and B
         // must be served.
         _ = await scheduler.begin(taskB)
         let audio = await scheduler.segment(of: taskB, at: 0)
         #expect(audio != nil)
 
         let aCancelled = fake.calls.contains { $0.text.hasPrefix("A") && $0.cancelled }
-        #expect(aCancelled, "the filler's A-segment should have been cancelled")
+        #expect(aCancelled, "the prefetched A-segment should have been cancelled")
         #expect(fake.calls.contains { $0.text == "B一。" && !$0.cancelled })
 
-        // Idle again: the filler eventually completes A too.
+        // Idle B work must not resurrect an old chapter's cancelled prefetch.
         await scheduler.playbackEnded(taskB)
-        let completed = await eventually {
-            await cache.missingIndices(for: taskA).isEmpty
-        }
-        #expect(completed, "A should finish once the player goes idle")
+        try await Task.sleep(for: .milliseconds(150))
+        #expect(!fake.calls.contains { $0.text == "A二。" && !$0.cancelled })
     }
 
-    @Test("A failed cache write parks the filler instead of spinning the CPU")
-    func storeFailureParksFiller() async throws {
+    @Test("A failed cache write parks prefetch instead of spinning the CPU")
+    func storeFailureParksPrefetch() async throws {
         // Root under a read-only location: every write fails, every index
         // stays "missing" — the old behavior would loop forever.
         let cache = TTSCache(root: URL(fileURLWithPath: "/System/tts-denied"))
@@ -175,13 +157,13 @@ struct SynthesisSchedulerTests {
         let scheduler = SynthesisScheduler(cache: cache, synthesizer: fake)
         let request = makeRequest(chapter: 6, segments: ["坏。", "盘。"])
 
-        await scheduler.playbackEnded(request) // kick the filler
+        await scheduler.playbackEnded(request) // kick prefetch
         try await Task.sleep(for: .milliseconds(400))
-        #expect(fake.calls.count <= 1, "filler must park after a store failure, not respin")
+        #expect(fake.calls.count <= 1, "prefetch must park after a store failure, not respin")
     }
 
-    @Test("Completed tasks drop out of the registry (no busy re-checking)")
-    func completedTasksPopped() async throws {
+    @Test("A fully cached request does no speculative synthesis")
+    func completedRequestDoesNoWork() async throws {
         let (cache, root) = tempCache()
         defer { try? FileManager.default.removeItem(at: root) }
         let fake = FakeSynthesizer()
@@ -194,10 +176,27 @@ struct SynthesisSchedulerTests {
 
         _ = await eventually { await cache.missingIndices(for: request).isEmpty }
         let callsAfterComplete = fake.calls.count
-        // Kick the filler again: nothing left to do, no new synth calls.
+        // Notify idle again: nothing is missing, so no new synth calls.
         await scheduler.playbackEnded(nil)
         try await Task.sleep(for: .milliseconds(150))
         #expect(fake.calls.count == callsAfterComplete)
+    }
+
+    @Test("A stale stop notification cannot deactivate a newer reading")
+    func staleStopDoesNotClearNewPlayback() async {
+        let (cache, root) = tempCache()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let scheduler = SynthesisScheduler(cache: cache, synthesizer: FakeSynthesizer())
+        let old = makeRequest(chapter: 7, segments: ["旧任务。"])
+        let new = makeRequest(chapter: 8, segments: ["新任务。"])
+
+        _ = await scheduler.begin(old)
+        _ = await scheduler.begin(new, ending: old)
+        await scheduler.playbackEnded(old)
+
+        #expect(await scheduler.isPlaybackActive(new))
+        await scheduler.playbackEnded(new)
+        #expect(await !(scheduler.isPlaybackActive(new)))
     }
 }
 
@@ -227,108 +226,5 @@ struct TTSCacheEvictionTests {
         // The old chapter was evicted; the active (protected) one survived.
         #expect(await cache.missingIndices(for: fresh).isEmpty)
         #expect(await cache.loadSegment(key: old.cacheKey, index: 0) == nil)
-    }
-}
-
-// MARK: - SpeechPlayer
-
-@Suite("SpeechPlayer")
-@MainActor
-struct SpeechPlayerTests {
-    private func makePlayer() -> (SpeechPlayer, FakeEngine) {
-        let engine = FakeEngine()
-        let player = SpeechPlayer(engine: engine)
-        return (player, engine)
-    }
-
-    @Test("Start sets identity; finished segments persist then clear progress")
-    func progressLifecycle() {
-        let chapter = 971
-        defer { PlaybackProgress.clear(chapter: chapter, mode: .original) }
-        let (player, engine) = makePlayer()
-
-        player.start(chapter: chapter, mode: .original, lines: ["一。二。三。"])
-        #expect(player.isActive(chapter: chapter, mode: .original))
-        #expect(player.totalCount == 3)
-        #expect(player.isPlaying)
-        #expect(engine.spoken.last?.from == 0)
-
-        engine.finishSegment()
-        #expect(player.spokenCount == 1)
-        let saved = player.savedProgress(chapter: chapter, mode: .original)
-        #expect(saved?.spoken == 1)
-        #expect(saved?.total == 3)
-
-        engine.finishSegment()
-        engine.finishSegment()
-        #expect(!player.isPlaying, "completing all segments ends playback")
-        #expect(
-            player.savedProgress(chapter: chapter, mode: .original) == nil,
-            "completion must clear the resume point"
-        )
-        // Natural completion fully stops: engine halted (battery, and the
-        // scheduler's active slot freed for the filler), identity cleared.
-        #expect(engine.stopCount >= 1, "completion must stop the engine")
-        #expect(player.chapterNumber == nil)
-    }
-
-    @Test("Resume from a saved index: progress starts there, engine told to skip")
-    func resumeFromIndex() {
-        let chapter = 972
-        defer { PlaybackProgress.clear(chapter: chapter, mode: .interpretation) }
-        let (player, engine) = makePlayer()
-
-        player.start(chapter: chapter, mode: .interpretation, lines: ["一。二。三。四。"], startIndex: 2)
-        #expect(player.spokenCount == 2)
-        #expect(engine.spoken.last?.from == 2)
-        #expect(engine.spoken.last?.mode == .interpretation)
-
-        engine.finishSegment()
-        engine.finishSegment()
-        #expect(!player.isPlaying)
-        #expect(player.savedProgress(chapter: chapter, mode: .interpretation) == nil)
-        #expect(engine.stopCount >= 1, "completion must stop the engine")
-    }
-
-    @Test("Toggle: same reading pauses/resumes; different mode restarts")
-    func toggleSemantics() {
-        let chapter = 973
-        defer {
-            PlaybackProgress.clear(chapter: chapter, mode: .original)
-            PlaybackProgress.clear(chapter: chapter, mode: .interpretation)
-        }
-        let (player, engine) = makePlayer()
-
-        player.toggle(chapter: chapter, mode: .original, lines: ["一。二。"])
-        #expect(engine.spoken.count == 1)
-
-        player.toggle(chapter: chapter, mode: .original, lines: ["一。二。"])
-        #expect(!player.isPlaying, "second toggle pauses")
-        #expect(engine.isPaused)
-
-        player.toggle(chapter: chapter, mode: .original, lines: ["一。二。"])
-        #expect(player.isPlaying, "third toggle resumes")
-        #expect(engine.spoken.count == 1, "pause/resume must not restart")
-
-        // Same chapter, different mode → a fresh start, separate progress.
-        player.toggle(chapter: chapter, mode: .interpretation, lines: ["解。读。"])
-        #expect(engine.spoken.count == 2)
-        #expect(engine.spoken.last?.mode == .interpretation)
-    }
-
-    @Test("Stop mid-way keeps the resume point")
-    func stopKeepsResumePoint() {
-        let chapter = 974
-        defer { PlaybackProgress.clear(chapter: chapter, mode: .original) }
-        let (player, engine) = makePlayer()
-
-        player.start(chapter: chapter, mode: .original, lines: ["一。二。三。"])
-        engine.finishSegment()
-        player.stop()
-
-        #expect(player.chapterNumber == nil)
-        let saved = player.savedProgress(chapter: chapter, mode: .original)
-        #expect(saved?.spoken == 1)
-        #expect(saved?.total == 3)
     }
 }

@@ -10,17 +10,38 @@ import Observation
 public final class VoiceAudition {
     /// The voice currently being synthesized or played, if any (drives the UI).
     public private(set) var playingVoiceID: String?
+    public private(set) var isWaitingForModel = false
+    public let modelDownloadState: ModelDownloadState
+
+    @ObservationIgnored private let modelManager: (any RemoteModelManaging)?
+    @ObservationIgnored private var modelObserver: UUID?
+    @ObservationIgnored private var pendingVoice: TTSVoice?
+
+    public init(modelManager: (any RemoteModelManaging)? = nil) {
+        #if os(iOS)
+            let manager = modelManager ?? RemoteModelManager.shared
+            self.modelManager = manager
+            modelDownloadState = manager.state
+        #else
+            self.modelManager = modelManager
+            modelDownloadState = modelManager?.state ?? ModelDownloadState(phase: .ready)
+        #endif
+        modelObserver = modelDownloadState.observe { [weak self] in self?.modelStateChanged() }
+        #if os(iOS)
+            configurePlayer()
+        #endif
+    }
 
     #if os(iOS)
         @ObservationIgnored private let audioEngine = AVAudioEngine()
         @ObservationIgnored private let playerNode = AVAudioPlayerNode()
         @ObservationIgnored private let format = AVAudioFormat(
             commonFormat: .pcmFormatFloat32, sampleRate: 44100, channels: 1, interleaved: false
-        )!
+        )
         /// Invalidates in-flight synthesis/completion when a newer audition starts.
         @ObservationIgnored private var epoch = 0
 
-        public init() {
+        private func configurePlayer() {
             audioEngine.attach(playerNode)
             audioEngine.connect(playerNode, to: audioEngine.mainMixerNode, format: format)
         }
@@ -33,9 +54,25 @@ public final class VoiceAudition {
                 return
             }
             stop()
+            guard modelDownloadState.phase == .ready,
+                  modelManager?.readyDirectory != nil
+            else {
+                pendingVoice = voice
+                playingVoiceID = voice.id
+                isWaitingForModel = true
+                modelManager?.startIfNeeded()
+                return
+            }
+            beginSynthesis(voice, language: language)
+        }
+
+        private func beginSynthesis(_ voice: TTSVoice, language: TTSLanguage) {
+            guard let modelDirectory = modelManager?.readyDirectory else { return }
             epoch += 1
             let epoch = epoch
             playingVoiceID = voice.id
+            isWaitingForModel = false
+            pendingVoice = nil
             // The audition needs the synthesizer now — pause background fill.
             Task { await SynthesisScheduler.shared.auditionStarted() }
 
@@ -43,9 +80,7 @@ public final class VoiceAudition {
             try? session.setCategory(.playback, mode: .spokenAudio)
             try? session.setActive(true)
 
-            let synthesizer = MeloSynthesizerCache.synthesizer(
-                for: BundledTTSModels.directory(for: language)
-            )
+            let synthesizer = MeloSynthesizerCache.synthesizer(for: modelDirectory)
             let text = TTSVoice.sampleText(for: language)
             Task { [weak self] in
                 guard let audio = try? await synthesizer.generate(
@@ -59,21 +94,28 @@ public final class VoiceAudition {
         }
 
         public func stop() {
+            let wasActive = playingVoiceID != nil
             epoch += 1
             playerNode.stop()
             audioEngine.stop()
             playingVoiceID = nil
+            pendingVoice = nil
+            isWaitingForModel = false
+            if wasActive {
+                Task { await SynthesisScheduler.shared.auditionEnded() }
+            }
         }
 
         private func play(_ audio: SpeechAudio, epoch: Int) {
-            guard epoch == self.epoch,
+            guard epoch == self.epoch, let format,
                   let buffer = AVAudioPCMBuffer(
                       pcmFormat: format, frameCapacity: AVAudioFrameCount(audio.samples.count)
-                  )
+                  ), let destination = buffer.floatChannelData?[0]
             else { return }
             buffer.frameLength = AVAudioFrameCount(audio.samples.count)
             audio.samples.withUnsafeBufferPointer { source in
-                buffer.floatChannelData![0].update(from: source.baseAddress!, count: source.count)
+                guard let baseAddress = source.baseAddress else { return }
+                destination.update(from: baseAddress, count: source.count)
             }
             audioEngine.prepare()
             guard (try? audioEngine.start()) != nil else {
@@ -91,12 +133,28 @@ public final class VoiceAudition {
             playerNode.stop()
             audioEngine.stop()
             playingVoiceID = nil
-            // Audition done — the filler may resume completing queued tasks.
+            isWaitingForModel = false
+            // Audition done. The visible reader will schedule a fresh bounded
+            // prefetch when appropriate; stale chapter work is not resumed.
             Task { await SynthesisScheduler.shared.auditionEnded() }
         }
+
+        private func modelStateChanged() {
+            guard isWaitingForModel else { return }
+            guard modelDownloadState.phase == .ready,
+                  modelManager?.isApplicationActive != false,
+                  let voice = pendingVoice
+            else { return }
+            beginSynthesis(voice, language: .en)
+        }
+
+        public func retryModelDownload() {
+            modelManager?.retry()
+        }
     #else
-        public init() {}
         public func toggle(_: TTSVoice, language _: TTSLanguage) {}
         public func stop() {}
+        public func retryModelDownload() { modelManager?.retry() }
+        private func modelStateChanged() {}
     #endif
 }

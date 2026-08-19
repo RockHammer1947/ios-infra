@@ -1,14 +1,14 @@
 Chang Dao is a quiet reader for the Tao Te Ching.
 
-All eighty-one chapters, each with the original text, a plain-language rendering, and a deeper reflection — bringing words written over two thousand years ago into your day.
+All eighty-one chapters, each with a classic English translation, a plain-language rendering, and a deeper reflection — bringing words written over two thousand years ago into your day.
 
-• Text & meaning: tap a line and its plain meaning quietly unfolds beneath it.
+• Text & meaning: tap a passage and its plain meaning quietly unfolds beneath it.
 • Reflection: a chapter-by-chapter reading of what "the Way" and "virtue" point to.
-• Listen: a natural on-device neural voice reads both the text and the reflection, and keeps playing when the screen locks; chapters you have heard are cached for instant replay.
-• Notes: long-press to highlight, bookmark chapters, and return to the lines that move you.
+• Listen: calm English narration reads both the text and the reflection, and keeps playing when the screen locks; chapters you have heard are cached for instant replay.
+• Bookmarks: pull down at the top of a chapter to save it, then return anytime.
 • Daily chapter: one chapter a day, with a gentle reminder.
-• Fully on-device and offline: no network, no data collection.
+• Offline after voice setup: the app prepares narration once, then listening remains available without a connection. No account, ads, or tracking.
 
-Read any five chapters free; unlock the full text once, forever, offline.
+Read any five chapters free; unlock the full text once, forever. After narration is ready, listening works offline too.
 
 May you find a little quiet here.

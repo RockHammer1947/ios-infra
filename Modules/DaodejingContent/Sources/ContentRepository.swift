@@ -1,5 +1,22 @@
 import Foundation
 
+private struct ChaptersFile: Codable {
+    let chapters: [Chapter]
+}
+
+private struct ContentManifestSpeech: Decodable {
+    let quotePrefix: String
+}
+
+private struct ContentManifestEdition: Decodable {
+    let locale: String
+    let speech: ContentManifestSpeech
+}
+
+private struct ContentManifest: Decodable {
+    let editions: [ContentManifestEdition]
+}
+
 /// Which language edition of the text to load.
 public enum ContentLanguage: String, Sendable, CaseIterable, Identifiable {
     case zh
@@ -10,17 +27,26 @@ public enum ContentLanguage: String, Sendable, CaseIterable, Identifiable {
     /// The bundled JSON resource for this edition.
     var resourceName: String { self == .zh ? "chapters" : "chapters-en" }
 
+    var localeIdentifier: String { self == .zh ? "zh-Hans" : "en-US" }
+
+    var fallbackQuoteSpeechPrefix: String {
+        self == .zh ? "原文是：" : "The original passage reads: "
+    }
+
     /// Native name for a language picker.
     public var displayName: String { self == .zh ? "中文" : "English" }
 
-    /// Best guess from the device, used as the initial setting.
+    /// Version 1 ships as an English-only edition. Keep the language enum and
+    /// Chinese source data so a later bilingual release can restore the picker.
     public static var deviceDefault: ContentLanguage {
-        (Locale.current.language.languageCode?.identifier == "zh") ? .zh : .en
+        .en
     }
 }
 
 /// Read-only access to the 道德经 chapters.
 public protocol ContentRepository: Sendable {
+    /// Editorial speech copy from the same localized release manifest as the chapters.
+    var speechQuotePrefix: String { get }
     func allChapters() -> [Chapter]
     func chapter(_ number: Int) -> Chapter?
     /// Chapters in a given volume (道经 / 德经).
@@ -30,6 +56,8 @@ public protocol ContentRepository: Sendable {
 }
 
 public extension ContentRepository {
+    var speechQuotePrefix: String { "The original passage reads: " }
+
     func chapters(in book: Book) -> [Chapter] {
         allChapters().filter { $0.book == book }
     }
@@ -49,10 +77,12 @@ public extension ContentRepository {
 public struct BundledContentRepository: ContentRepository {
     private let chapters: [Chapter]
     public let language: ContentLanguage
+    public let speechQuotePrefix: String
 
     public init(language: ContentLanguage = .zh) {
         self.language = language
         chapters = Self.load(language)
+        speechQuotePrefix = Self.loadQuoteSpeechPrefix(language)
     }
 
     public func allChapters() -> [Chapter] { chapters }
@@ -60,8 +90,6 @@ public struct BundledContentRepository: ContentRepository {
     public func chapter(_ number: Int) -> Chapter? {
         chapters.first { $0.number == number }
     }
-
-    private struct ChaptersFile: Codable { let chapters: [Chapter] }
 
     private static func load(_ language: ContentLanguage) -> [Chapter] {
         guard
@@ -73,5 +101,17 @@ public struct BundledContentRepository: ContentRepository {
             return []
         }
         return file.chapters.sorted { $0.number < $1.number }
+    }
+
+    private static func loadQuoteSpeechPrefix(_ language: ContentLanguage) -> String {
+        guard
+            let url = Bundle.module.url(forResource: "content-manifest", withExtension: "json"),
+            let data = try? Data(contentsOf: url),
+            let manifest = try? JSONDecoder().decode(ContentManifest.self, from: data),
+            let edition = manifest.editions.first(where: { $0.locale == language.localeIdentifier })
+        else {
+            return language.fallbackQuoteSpeechPrefix
+        }
+        return edition.speech.quotePrefix
     }
 }

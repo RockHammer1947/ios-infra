@@ -24,25 +24,55 @@ struct AudioTests {
         #expect(SpeechScript.split("上善若水") == ["上善若水"])
     }
 
-    // MARK: - Bundled models + voices
-
-    @Test("Each language resolves its own bundled model directory")
-    func bundledModelDirectories() {
-        #expect(BundledTTSModels.directory(for: .zh).lastPathComponent == "melo-zh")
-        #expect(BundledTTSModels.directory(for: .en).lastPathComponent == "melo-en")
+    @Test("English paragraphs split into trimmed sentence-sized synthesis jobs")
+    func englishSentenceSplitting() {
+        let text = "The Way has no name. It gives rise to all things; then returns. Why? Listen!"
         #expect(
-            BundledTTSModels.directory(for: .zh).deletingLastPathComponent().lastPathComponent
-                == "BundledTTS"
+            SpeechScript.split(text) == [
+                "The Way has no name.",
+                "It gives rise to all things;",
+                "then returns.",
+                "Why?",
+                "Listen!",
+            ]
         )
     }
 
-    @Test("Per-language voices: zh has one, en has five accents")
+    @Test("English sentence splitting keeps initialisms and closing quotes intact")
+    func englishInitialismsAndQuotes() {
+        let text = "For example, e.g. water, it stays low. He calls it 'the Way.' Then continues."
+        #expect(
+            SpeechScript.split(text) == [
+                "For example, e.g. water, it stays low.",
+                "He calls it 'the Way.'",
+                "Then continues.",
+            ]
+        )
+    }
+
+    @Test("Long English sentences split at a natural clause before VITS inference")
+    func longEnglishClauseSplitting() {
+        let text =
+            "The sage does not hold possessions for himself, because he understands that everything changes, "
+                + "and therefore he gives freely to every person who comes to him."
+        let segments = SpeechScript.split(text)
+
+        #expect(segments.count == 2)
+        #expect(segments.allSatisfy { $0.count <= 120 })
+        #expect(segments[0].hasSuffix(","))
+        #expect(segments.joined(separator: " ") == text)
+    }
+
+    // MARK: - Bundled models + voices
+
+    @Test("Per-language voices: zh has one, en exposes four accents")
     func perLanguageVoices() {
         #expect(TTSVoice.all(for: .zh).count == 1)
-        #expect(TTSVoice.all(for: .en).count == 5)
+        #expect(TTSVoice.all(for: .en).count == 4)
         #expect(TTSVoice.fallback(for: .en).sid == 0)
-        #expect(Set(TTSVoice.english.map(\.sid)).count == 5, "speaker ids must be distinct")
-        #expect(Set(TTSVoice.english.map(\.id)).count == 5, "persisted ids must be distinct")
+        #expect(Set(TTSVoice.english.map(\.sid)).count == 4, "speaker ids must be distinct")
+        #expect(Set(TTSVoice.english.map(\.id)).count == 4, "persisted ids must be distinct")
+        #expect(!TTSVoice.english.contains { $0.id == "en-default" })
     }
 
     @Test("Melo layout only reports complete when the core files exist")
@@ -67,9 +97,11 @@ struct AudioTests {
     func voiceSelectionPersistence() {
         let keys = [TTSVoice.defaultsKey(.zh), TTSVoice.defaultsKey(.en)]
         let originals = keys.map { UserDefaults.standard.string(forKey: $0) }
-        defer { for (k, v) in zip(keys, originals) {
-            UserDefaults.standard.set(v, forKey: k)
-        } }
+        defer {
+            for (key, original) in zip(keys, originals) {
+                UserDefaults.standard.set(original, forKey: key)
+            }
+        }
 
         keys.forEach { UserDefaults.standard.removeObject(forKey: $0) }
         #expect(TTSVoice.selected(for: .en).id == TTSVoice.fallback(for: .en).id)
@@ -77,6 +109,11 @@ struct AudioTests {
         TTSVoice.select(TTSVoice.english[3], for: .en) // en-au
         #expect(TTSVoice.selected(for: .en).id == "en-au")
         #expect(TTSVoice.selected(for: .zh).id == TTSVoice.fallback(for: .zh).id) // independent
+
+        // Existing installs that previously selected the removed Default row
+        // transparently resolve to the American fallback.
+        UserDefaults.standard.set("en-default", forKey: TTSVoice.defaultsKey(.en))
+        #expect(TTSVoice.selected(for: .en).id == "en-us")
     }
 
     @Test("Voice sample text follows the language")
@@ -97,10 +134,10 @@ struct AudioTests {
 
     @Test("Content hash is stable and order/content sensitive")
     func contentHash() {
-        let a = TTSCache.contentHash(of: ["道可道", "非常道"])
-        #expect(a == TTSCache.contentHash(of: ["道可道", "非常道"]))
-        #expect(a != TTSCache.contentHash(of: ["非常道", "道可道"]))
-        #expect(a != TTSCache.contentHash(of: ["道可道", "非常道。"]))
+        let expectedHash = TTSCache.contentHash(of: ["道可道", "非常道"])
+        #expect(expectedHash == TTSCache.contentHash(of: ["道可道", "非常道"]))
+        #expect(expectedHash != TTSCache.contentHash(of: ["非常道", "道可道"]))
+        #expect(expectedHash != TTSCache.contentHash(of: ["道可道", "非常道。"]))
     }
 
     @Test("Playback progress: saved mid-way, cleared on completion")

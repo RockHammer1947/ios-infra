@@ -17,6 +17,13 @@
         public var rtf: Double { audioSeconds > 0 ? synthSeconds / audioSeconds : 0 }
     }
 
+    public struct TTSBenchmarkOutputRow: Codable, Sendable {
+        public let model: String, label: String
+        public let sampleRate: Int
+        public let load, firstSegment, synth, audio, rtf: Double
+        public let error: String?
+    }
+
     /// The models we compare. Each loads from `TTSBenchmark.rootDir/<dirName>`,
     /// which is populated out-of-band (e.g. `devicectl device copy`) so the
     /// benchmark itself carries no download/extract code.
@@ -57,36 +64,12 @@
 
         public func run(_ model: TTSBenchModel, runs: Int = 3) throws -> TTSBenchmarkResult {
             guard Self.isReady(model) else { throw BenchError.missingModel }
-            let dir = Self.rootDir.appendingPathComponent(model.dirName)
+            let directory = Self.rootDir.appendingPathComponent(model.dirName)
             let arena = CBenchArena()
             var config = SherpaOnnxOfflineTtsConfig()
             config.model.num_threads = 2
             config.model.provider = arena.dup("cpu")
-
-            func p(_ name: String) -> String { dir.appendingPathComponent(name).path }
-            func fsts(_ names: [String]) -> String {
-                names.map(p).filter { FileManager.default.fileExists(atPath: $0) }.joined(separator: ",")
-            }
-
-            switch model {
-            case .kokoro:
-                let modelFile = ["model.int8.onnx", "model.onnx"].map(p).first {
-                    FileManager.default.fileExists(atPath: $0)
-                } ?? p("model.int8.onnx")
-                config.model.kokoro.model = arena.dup(modelFile)
-                config.model.kokoro.voices = arena.dup(p("voices.bin"))
-                config.model.kokoro.tokens = arena.dup(p("tokens.txt"))
-                config.model.kokoro.data_dir = arena.dup(p("espeak-ng-data"))
-                config.model.kokoro.dict_dir = arena.dup(p("dict"))
-                config.model.kokoro.lexicon = arena.dup([p("lexicon-us-en.txt"), p("lexicon-zh.txt")].joined(separator: ","))
-                config.rule_fsts = arena.dup(fsts(["phone-zh.fst", "date-zh.fst", "number-zh.fst"]))
-            case .melo:
-                config.model.vits.model = arena.dup(p("model.onnx"))
-                config.model.vits.lexicon = arena.dup(p("lexicon.txt"))
-                config.model.vits.tokens = arena.dup(p("tokens.txt"))
-                config.model.vits.dict_dir = arena.dup(p("dict"))
-                config.rule_fsts = arena.dup(fsts(["phone.fst", "date.fst", "number.fst", "new_heteronym.fst"]))
-            }
+            configure(model, directory: directory, arena: arena, config: &config)
             config.max_num_sentences = 2
 
             let loadStart = Date()
@@ -104,9 +87,9 @@
             var times: [Double] = []
             var count = 0, sampleRate = 0
             for _ in 0 ..< runs {
-                let s = Date()
+                let start = Date()
                 (count, sampleRate) = try synth(tts, Self.passage, model.speaker)
-                times.append(Date().timeIntervalSince(s))
+                times.append(Date().timeIntervalSince(start))
             }
             let synthSeconds = times.reduce(0, +) / Double(times.count)
             let audioSeconds = Double(count) / Double(max(sampleRate, 1))
@@ -120,15 +103,8 @@
         // MARK: - Headless runner (launch-argument driven, writes JSON)
 
         public struct Output: Codable, Sendable {
-            public struct Row: Codable, Sendable {
-                public let model: String, label: String
-                public let sampleRate: Int
-                public let load, firstSegment, synth, audio, rtf: Double
-                public let error: String?
-            }
-
             public let device: String
-            public let rows: [Row]
+            public let rows: [TTSBenchmarkOutputRow]
         }
 
         /// Runs every model and writes `rootDir/results.json`. Invoked from the
@@ -136,19 +112,19 @@
         /// benchmark runs headless on the device and the file is pulled back.
         public static func runAllToFile() async {
             let bench = TTSBenchmark()
-            var rows: [Output.Row] = []
+            var rows: [TTSBenchmarkOutputRow] = []
             for model in TTSBenchModel.allCases {
                 do {
-                    let r = try await bench.run(model)
+                    let result = try await bench.run(model)
                     rows.append(.init(
                         model: model.rawValue,
-                        label: r.label,
-                        sampleRate: r.sampleRate,
-                        load: r.loadSeconds,
-                        firstSegment: r.firstSegmentSeconds,
-                        synth: r.synthSeconds,
-                        audio: r.audioSeconds,
-                        rtf: r.rtf,
+                        label: result.label,
+                        sampleRate: result.sampleRate,
+                        load: result.loadSeconds,
+                        firstSegment: result.firstSegmentSeconds,
+                        synth: result.synthSeconds,
+                        audio: result.audioSeconds,
+                        rtf: result.rtf,
                         error: nil
                     ))
                 } catch {
@@ -176,7 +152,44 @@
             var sys = utsname()
             uname(&sys)
             return withUnsafeBytes(of: &sys.machine) { raw in
-                String(cString: raw.baseAddress!.assumingMemoryBound(to: CChar.self))
+                guard let baseAddress = raw.baseAddress else { return "unknown" }
+                return String(cString: baseAddress.assumingMemoryBound(to: CChar.self))
+            }
+        }
+
+        private func configure(
+            _ model: TTSBenchModel,
+            directory: URL,
+            arena: CBenchArena,
+            config: inout SherpaOnnxOfflineTtsConfig
+        ) {
+            func path(_ name: String) -> String { directory.appendingPathComponent(name).path }
+            func existingFSTs(_ names: [String]) -> String {
+                names.map(path).filter { FileManager.default.fileExists(atPath: $0) }.joined(separator: ",")
+            }
+
+            switch model {
+            case .kokoro:
+                let modelFile = ["model.int8.onnx", "model.onnx"].map(path).first {
+                    FileManager.default.fileExists(atPath: $0)
+                } ?? path("model.int8.onnx")
+                config.model.kokoro.model = arena.dup(modelFile)
+                config.model.kokoro.voices = arena.dup(path("voices.bin"))
+                config.model.kokoro.tokens = arena.dup(path("tokens.txt"))
+                config.model.kokoro.data_dir = arena.dup(path("espeak-ng-data"))
+                config.model.kokoro.dict_dir = arena.dup(path("dict"))
+                config.model.kokoro.lexicon = arena.dup(
+                    [path("lexicon-us-en.txt"), path("lexicon-zh.txt")].joined(separator: ",")
+                )
+                config.rule_fsts = arena.dup(existingFSTs(["phone-zh.fst", "date-zh.fst", "number-zh.fst"]))
+            case .melo:
+                config.model.vits.model = arena.dup(path("model.onnx"))
+                config.model.vits.lexicon = arena.dup(path("lexicon.txt"))
+                config.model.vits.tokens = arena.dup(path("tokens.txt"))
+                config.model.vits.dict_dir = arena.dup(path("dict"))
+                config.rule_fsts = arena.dup(
+                    existingFSTs(["phone.fst", "date.fst", "number.fst", "new_heteronym.fst"])
+                )
             }
         }
 
@@ -195,8 +208,8 @@
     /// Holds strdup'd C strings for the lifetime of a config-building call.
     private final class CBenchArena {
         private var pointers: [UnsafeMutablePointer<CChar>] = []
-        func dup(_ string: String) -> UnsafePointer<CChar> {
-            let duplicated = strdup(string)!
+        func dup(_ string: String) -> UnsafePointer<CChar>? {
+            guard let duplicated = strdup(string) else { return nil }
             pointers.append(duplicated)
             return UnsafePointer(duplicated)
         }

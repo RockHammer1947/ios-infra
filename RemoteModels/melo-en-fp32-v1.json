@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "release": "melo-en-fp32-v1",
+  "engine": "melo",
+  "locale": "en",
+  "baseURL": "https://models.rockhammerlabs.com/tts/melo-en/fp32-v1/",
+  "files": [
+    {
+      "name": "model.onnx",
+      "object": "5f72fbbc4105b008d-model.onnx",
+      "size": 170604201,
+      "sha256": "5f72fbbc4105b008de8141049c0535b7a99a527ddb80fcbc0c0ac8a046997544",
+      "chunks": [
+        {"offset": 0, "size": 8388608, "sha256": "228d309d0694dfe2ba2a6c4aa632ca52995553474c91a21c945db95e3ee7aa27"},
+        {"offset": 8388608, "size": 8388608, "sha256": "228fb9f7a943902afb870b00f6a348173820ecffe164646dc8fe16a51eb17903"},
+        {"offset": 16777216, "size": 8388608, "sha256": "c9043c4de16c41ad76ed0d89d298041da3b5999ffb262b9e40def9a4cbc41a14"},
+        {"offset": 25165824, "size": 8388608, "sha256": "5c1a7a241993fa2d810349c61e3da26674bc4847e6ac9d05a4331adb178ea767"},
+        {"offset": 33554432, "size": 8388608, "sha256": "4da615b57f0c881eab515054d63fdfdaa9948bbd303b6135e496f2af132807a3"},
+        {"offset": 41943040, "size": 8388608, "sha256": "5fa1a16eda348bf1128d8975b77b289f0e9602d0701a060154fe7d41e2f718fb"},
+        {"offset": 50331648, "size": 8388608, "sha256": "8722988ebb5477fd6ca077cb0d3ebddce48ffa0ee4bd0499de98b9f19728128e"},
+        {"offset": 58720256, "size": 8388608, "sha256": "1241779f7c58aa7f8ae0fb98c90442bf77726f3180ca42ed49c2b42fc90e2643"},
+        {"offset": 67108864, "size": 8388608, "sha256": "e767ac32f3110a07740bb596852cad32f310c7a6f35666c0e1a8b97e65265e5c"},
+        {"offset": 75497472, "size": 8388608, "sha256": "1eaf476974148f106843f7c1dc46e76fb3d3cdc29b3ed90fa6daede5e4e90839"},
+        {"offset": 83886080, "size": 8388608, "sha256": "c60be10e33f38f4ff870e4f8a9822fc1e0a1d6095e274578703ad94b764164ef"},
+        {"offset": 92274688, "size": 8388608, "sha256": "124f00fbf840705fe100971b84dc5f20adce55c026fd6287bb9faa1fd2993348"},
+        {"offset": 100663296, "size": 8388608, "sha256": "8cccd8b293956e136ceda6a70a03e4a4512a276eac0f068e459f775a96e5add8"},
+        {"offset": 109051904, "size": 8388608, "sha256": "4cce41db1ff4cf5f767c07748b13c21168d56a4fd06cc568af6b96a23aee75e1"},
+        {"offset": 117440512, "size": 8388608, "sha256": "9daf252cf8a3c4f33dd5a3a9027e3e23e3f7536bf2e95b1c1c8c07356aa0049e"},
+        {"offset": 125829120, "size": 8388608, "sha256": "dec4c223a2ac99185c4ada843534a267c07d007593bd7530aceeb97db8094c72"},
+        {"offset": 134217728, "size": 8388608, "sha256": "76e1174e4dd3a6a81b14d4f092dc2d0941315174278d5acfb07e08dcacfef1c8"},
+        {"offset": 142606336, "size": 8388608, "sha256": "48721499533059af0782a547a4699959d5f19ecd71f8cdb0bbb2d65478e7826b"},
+        {"offset": 150994944, "size": 8388608, "sha256": "00f648d7a38e68a278c53d84fbd7f1bb7e7622f3a507f1df9e6187f26ce2c2d9"},
+        {"offset": 159383552, "size": 8388608, "sha256": "1964c544b74da06c55bdadc744e5666144bad630574d86e47b8b3e49b9c808e2"},
+        {"offset": 167772160, "size": 2832041, "sha256": "9862168ca3a371ea1e1c614a828f7b95cc613d592e8099e16b3ce2926c3b4ada"}
+      ]
+    },
+    {
+      "name": "lexicon.txt",
+      "object": "d9180223df27dc6a-lexicon.txt",
+      "size": 4814824,
+      "sha256": "d9180223df27dc6addafbcc2a4236388ebd170d22df89ac7008a24448d37906b",
+      "chunks": [
+        {"offset": 0, "size": 4814824, "sha256": "d9180223df27dc6addafbcc2a4236388ebd170d22df89ac7008a24448d37906b"}
+      ]
+    },
+    {
+      "name": "tokens.txt",
+      "object": "96026b19956133d2-tokens.txt",
+      "size": 1440,
+      "sha256": "96026b19956133d23b7048c0e75466d061f31dea4e848315689259876b531376",
+      "chunks": [
+        {"offset": 0, "size": 1440, "sha256": "96026b19956133d23b7048c0e75466d061f31dea4e848315689259876b531376"}
+      ]
+    }
+  ],
+  "installedSize": 175420465
+}

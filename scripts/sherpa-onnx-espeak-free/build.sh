@@ -54,9 +54,11 @@ bash build-ios.sh
 
 echo "==> Verifying espeak is gone"
 LIB="build-ios/sherpa-onnx.xcframework/ios-arm64/libsherpa-onnx.a"
-n=$(nm "$LIB" 2>/dev/null | grep -cE ' [Tt] _espeak' || true)
+SYMBOLS="$WORK/sherpa-onnx-symbols.txt"
+nm "$LIB" > "$SYMBOLS"
+n=$(grep -cE ' [Tt] _espeak' "$SYMBOLS" || true)
 [ "$n" = "0" ] || { echo "FAIL: $n espeak symbols still present"; exit 1; }
-nm "$LIB" 2>/dev/null | grep -q "_SherpaOnnxOfflineTtsGenerateWithConfig" \
+grep -q "_SherpaOnnxOfflineTtsGenerateWithConfig" "$SYMBOLS" \
   || { echo "FAIL: TTS C-API missing"; exit 1; }
 
 echo "==> Installing into $DEST"

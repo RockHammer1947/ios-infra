@@ -77,6 +77,21 @@ public struct Chapter: Codable, Sendable, Identifiable, Hashable {
         }
     }
 
+    /// Builds the spoken script for 详细解读. Each section reads its heading,
+    /// then the classical text it discusses, followed by the commentary. Sections
+    /// such as 导读 and 今读 that have no quote simply omit the introduction.
+    public func interpretationSpeechLines(quotePrefix: String) -> [String] {
+        interpretation.flatMap { section in
+            var lines = [section.heading]
+            if let quote = section.quote?.trimmingCharacters(in: .whitespacesAndNewlines),
+               !quote.isEmpty {
+                lines.append(quotePrefix + quote)
+            }
+            lines.append(contentsOf: section.paragraphs)
+            return lines
+        }
+    }
+
     public init(
         number: Int,
         title: String,
@@ -102,13 +117,13 @@ public struct Chapter: Codable, Sendable, Identifiable, Hashable {
     /// Custom decoding so chapters authored before a field existed still load:
     /// `pairs`, `notes`, and `interpretation` default to empty when absent.
     public init(from decoder: Decoder) throws {
-        let c = try decoder.container(keyedBy: CodingKeys.self)
-        number = try c.decode(Int.self, forKey: .number)
-        title = try c.decode(String.self, forKey: .title)
-        original = try c.decode([String].self, forKey: .original)
-        vernacular = try c.decode([String].self, forKey: .vernacular)
-        pairs = try c.decodeIfPresent([SentencePair].self, forKey: .pairs) ?? []
-        notes = try c.decodeIfPresent([ChapterNote].self, forKey: .notes) ?? []
-        interpretation = try c.decodeIfPresent([InterpretationSection].self, forKey: .interpretation) ?? []
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        number = try container.decode(Int.self, forKey: .number)
+        title = try container.decode(String.self, forKey: .title)
+        original = try container.decode([String].self, forKey: .original)
+        vernacular = try container.decode([String].self, forKey: .vernacular)
+        pairs = try container.decodeIfPresent([SentencePair].self, forKey: .pairs) ?? []
+        notes = try container.decodeIfPresent([ChapterNote].self, forKey: .notes) ?? []
+        interpretation = try container.decodeIfPresent([InterpretationSection].self, forKey: .interpretation) ?? []
     }
 }

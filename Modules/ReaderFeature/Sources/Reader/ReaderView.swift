@@ -25,24 +25,27 @@ enum ReadMode: String, CaseIterable, Identifiable {
 struct ReaderView: View {
     let repository: any ContentRepository
 
-    @State private var currentNumber: Int
-    @State private var mode: ReadMode = .original
-    @State private var revealed: Set<Int> = []
+    @State var currentNumber: Int
+    @State var mode: ReadMode = .original
+    @State var revealed: Set<Int> = []
     @State private var bookmarked = false
-    @State private var savedToast = false
+    /// Last pull-to-bookmark result, shown briefly as confirmation.
+    @State private var bookmarkFeedback: Bool?
     /// A pending 聆听 start that has a saved part-way point: ask 继续/从头.
-    @State private var resumePrompt: (mode: ReadingMode, lines: [String], spoken: Int, total: Int)?
-    @State private var showResumePrompt = false
-    @AppStorage("fontScale") private var fontScale = 1.0
-    @AppStorage("speechRate") private var speechRate = 1.0
+    @State var resumePrompt: ReaderResumePrompt?
+    @State var showResumePrompt = false
+    @AppStorage("fontScale") var fontScale = 1.0
+    @AppStorage("speechRate") var speechRate = 1.0
+    @AppStorage("ttsVoice.zh") var voiceZhId = TTSVoice.fallback(for: .zh).id
+    @AppStorage("ttsVoice.en") var voiceEnId = TTSVoice.fallback(for: .en).id
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @Environment(StoreModel.self) private var store
-    @Environment(SpeechPlayer.self) private var speech
-    @Environment(TrialAccess.self) private var trial
-    @Environment(\.appLanguage) private var lang
+    @Environment(SpeechPlayer.self) var speech
+    @Environment(TrialAccess.self) var trial
+    @Environment(\.appLanguage) var lang
 
-    private var library: LibraryStore { LibraryStore(modelContext) }
+    var library: LibraryStore { LibraryStore(modelContext) }
 
     init(repository: any ContentRepository, startNumber: Int) {
         self.repository = repository
@@ -50,10 +53,10 @@ struct ReaderView: View {
     }
 
     private var numbers: [Int] { repository.allChapters().map(\.number).sorted() }
-    private var chapter: Chapter? { repository.chapter(currentNumber) }
-    private var bodySize: CGFloat { CGFloat(16.5 * fontScale) }
+    var chapter: Chapter? { repository.chapter(currentNumber) }
+    var bodySize: CGFloat { CGFloat(16.5 * fontScale) }
     /// The current chapter isn't accessible yet — show the gate, not content.
-    private var needsGate: Bool { trial.needsGate(currentNumber, purchased: store.isUnlocked) }
+    var needsGate: Bool { trial.needsGate(currentNumber, purchased: store.isUnlocked) }
 
     /// The 解读 tab only appears for chapters that actually have a 详细解读.
     private var hasInterpretation: Bool { !(chapter?.interpretation.isEmpty ?? true) }
@@ -75,6 +78,12 @@ struct ReaderView: View {
                             .padding(.bottom, 40)
                     }
                 }
+                .refreshable {
+                    toggleBookmark()
+                    // Keep the native pull indicator visible long enough to
+                    // make the gesture feel intentional rather than accidental.
+                    try? await Task.sleep(for: .milliseconds(350))
+                }
                 .simultaneousGesture(
                     DragGesture(minimumDistance: 24).onEnded { handleSwipe($0.translation) }
                 )
@@ -83,7 +92,7 @@ struct ReaderView: View {
                 }
                 footer
             }
-            .overlay(alignment: .bottom) { savedBanner }
+            .overlay(alignment: .bottom) { bookmarkBanner }
         }
         .dsHideNavigationChrome()
         .confirmationDialog(
@@ -105,20 +114,32 @@ struct ReaderView: View {
             }
         }
         .onAppear { enterChapter() }
+        .onDisappear {
+            // A pending model-gated request carries the same chapter identity,
+            // so leaving the reader cancels both live playback and auto-start.
+            if speech.isActive(chapter: currentNumber) { speech.stop() }
+        }
         .onChange(of: currentNumber) { _, _ in enterChapter() }
+        .onChange(of: mode) { _, _ in prepareVisibleSpeech() }
+        .onChange(of: activeVoiceID) { _, _ in prepareVisibleSpeech() }
     }
 
     @ViewBuilder
-    private var savedBanner: some View {
-        if savedToast {
-            Text(lang.pick("已存入笔记", "Saved to notes"))
-                .font(DSFont.sans(12.5, weight: .medium))
-                .foregroundStyle(DSColor.textPrimary)
-                .padding(.horizontal, 16).padding(.vertical, 9)
-                .background(Capsule().fill(DSColor.card))
-                .overlay(Capsule().strokeBorder(DSColor.accent.opacity(0.4), lineWidth: 1))
-                .padding(.bottom, 80)
-                .transition(.opacity.combined(with: .move(edge: .bottom)))
+    private var bookmarkBanner: some View {
+        if let added = bookmarkFeedback {
+            Label(
+                added
+                    ? lang.pick("已加入书签", "Bookmark added")
+                    : lang.pick("已取消书签", "Bookmark removed"),
+                systemImage: added ? "bookmark.fill" : "bookmark.slash"
+            )
+            .font(DSFont.sans(12.5, weight: .medium))
+            .foregroundStyle(DSColor.textPrimary)
+            .padding(.horizontal, 16).padding(.vertical, 9)
+            .background(Capsule().fill(DSColor.card))
+            .overlay(Capsule().strokeBorder(DSColor.accent.opacity(0.4), lineWidth: 1))
+            .padding(.bottom, 80)
+            .transition(.opacity.combined(with: .move(edge: .bottom)))
         }
     }
 
@@ -145,19 +166,6 @@ struct ReaderView: View {
             HStack {
                 Spacer(minLength: 0)
                 HStack(spacing: 16) {
-                    if Features.audio, !needsGate {
-                        Button { listen() } label: {
-                            Image(
-                                systemName: speech.isActive(chapter: currentNumber) && speech.isPlaying
-                                    ? "speaker.wave.2.fill" : "speaker.wave.2"
-                            )
-                            .foregroundStyle(
-                                speech.isActive(chapter: currentNumber)
-                                    ? DSColor.accent : DSColor.textBody
-                            )
-                        }
-                        .accessibilityIdentifier("reader-listen")
-                    }
                     Button { toggleBookmark() } label: {
                         Image(systemName: bookmarked ? "bookmark.fill" : "bookmark")
                             .foregroundStyle(bookmarked ? DSColor.accent : DSColor.textBody)
@@ -187,132 +195,53 @@ struct ReaderView: View {
         .padding(.bottom, 4)
     }
 
+    private var listenButton: some View {
+        Button { listen() } label: {
+            Image(systemName: "speaker.wave.2")
+                .font(.system(size: 17, weight: .medium))
+                .foregroundStyle(DSColor.textBody)
+                .frame(width: 46, height: 46)
+                .background(Circle().fill(DSColor.surface))
+                .overlay(
+                    Circle().strokeBorder(DSColor.border, lineWidth: 1)
+                )
+                .shadow(color: .black.opacity(0.18), radius: 10, y: 4)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("reader-listen")
+        .accessibilityLabel(lang.pick("朗读", "Listen"))
+    }
+
     private var footer: some View {
-        HStack {
-            navButton(systemImage: "chevron.left", label: lang.pick("上一章", "Previous"), disabled: !hasNeighbor(-1)) { goToChapter(-1) }
-            Spacer()
-            navButton(systemImage: "chevron.right", label: lang.pick("下一章", "Next"), trailing: true, disabled: !hasNeighbor(1)) {
-                goToChapter(1)
+        ZStack {
+            HStack {
+                navButton(
+                    systemImage: "chevron.left",
+                    label: lang.pick("上一章", "Previous"),
+                    disabled: !hasNeighbor(-1)
+                ) { goToChapter(-1) }
+                    .accessibilityIdentifier("reader-previous")
+
+                Spacer()
+
+                navButton(
+                    systemImage: "chevron.right",
+                    label: lang.pick("下一章", "Next"),
+                    trailing: true,
+                    disabled: !hasNeighbor(1)
+                ) { goToChapter(1) }
+                    .accessibilityIdentifier("reader-next")
+            }
+
+            if Features.audio, !needsGate, !speech.isActive(chapter: currentNumber) {
+                listenButton
             }
         }
         .padding(.horizontal, DSMetrics.screenPadding)
-        .padding(.top, 12)
-        .padding(.bottom, 24)
+        .padding(.top, 10)
+        .padding(.bottom, 18)
+        .frame(minHeight: 74)
         .overlay(alignment: .top) { Rectangle().fill(DSColor.separator).frame(height: 1) }
-    }
-
-    // MARK: Content modes
-
-    @ViewBuilder
-    private func content(_ chapter: Chapter) -> some View {
-        Text(lang.pick(chapter.book.title + " · 第\(chapter.chineseNumeral)章", "Tao Te Ching · Chapter \(chapter.number)"))
-            .font(DSFont.sans(11, weight: .medium)).tracking(4)
-            .foregroundStyle(DSColor.accent)
-        Text(chapter.title)
-            .font(DSFont.serif(27, weight: .semibold))
-            .foregroundStyle(DSColor.textPrimary)
-            .padding(.top, 12)
-            .padding(.bottom, 8)
-
-        if needsGate {
-            gateBody(chapter)
-        } else {
-            switch mode {
-            case .original: originalBody(chapter)
-            case .interpretation: interpretationBody(chapter)
-            }
-        }
-    }
-
-    /// Free teaser (first 白话 paragraph) above the trial gate / paywall.
-    private func gateBody(_ chapter: Chapter) -> some View {
-        VStack(alignment: .leading, spacing: 20) {
-            if let teaser = chapter.vernacular.first {
-                Text(teaser)
-                    .font(DSFont.sans(bodySize)).lineSpacing(9)
-                    .foregroundStyle(DSColor.textBody)
-                    .mask(
-                        LinearGradient(
-                            colors: [.black, .black, .clear],
-                            startPoint: .top,
-                            endPoint: .bottom
-                        )
-                    )
-            }
-            if trial.remaining > 0 {
-                TrialGateCard(remaining: trial.remaining) { spendFreeRead() }
-                    .padding(.top, 4)
-            } else {
-                PaywallCard()
-                    .padding(.top, 4)
-            }
-        }
-    }
-
-    /// Spend one of the reader's free reads on this chapter, revealing it.
-    private func spendFreeRead() {
-        withAnimation(.easeInOut(duration: 0.3)) { trial.unlock(currentNumber) }
-        library.recordProgress(chapterNumber: currentNumber, fraction: 0.25)
-    }
-
-    private func originalBody(_ chapter: Chapter) -> some View {
-        VStack(alignment: .leading, spacing: 16) {
-            ForEach(chapter.original.indices, id: \.self) { index in
-                let line = chapter.original[index]
-                VStack(alignment: .leading, spacing: 12) {
-                    Text(line)
-                        .font(DSFont.serif(bodySize + 1))
-                        .lineSpacing(9)
-                        .foregroundStyle(DSColor.textPrimary)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .contentShape(Rectangle())
-                        .onTapGesture { toggleReveal(index) }
-                        .onLongPressGesture { highlight(line) }
-                    if revealed.contains(index), index < chapter.vernacular.count {
-                        HStack(alignment: .top, spacing: 12) {
-                            Capsule().fill(DSColor.accent.opacity(0.6)).frame(width: 2.5)
-                            Text(chapter.vernacular[index])
-                                .font(DSFont.sans(bodySize - 1.5))
-                                .lineSpacing(7)
-                                .foregroundStyle(DSColor.textBody)
-                        }
-                        .transition(.opacity.combined(with: .move(edge: .top)))
-                    }
-                }
-            }
-            Text(lang.pick("点按原文 · 白话就地渗开", "Tap a line to reveal its plain meaning"))
-                .font(DSFont.sans(12)).foregroundStyle(DSColor.textFaint)
-                .frame(maxWidth: .infinity)
-                .padding(.top, 8)
-        }
-    }
-
-    private func interpretationBody(_ chapter: Chapter) -> some View {
-        VStack(alignment: .leading, spacing: 26) {
-            ForEach(chapter.interpretation) { section in
-                VStack(alignment: .leading, spacing: 12) {
-                    Text(section.heading)
-                        .font(DSFont.serif(bodySize + 2.5, weight: .semibold))
-                        .foregroundStyle(DSColor.textPrimary)
-                    if let quote = section.quote, !quote.isEmpty {
-                        HStack(alignment: .top, spacing: 12) {
-                            Capsule().fill(DSColor.accent.opacity(0.55)).frame(width: 2.5)
-                            Text(quote)
-                                .font(DSFont.serif(bodySize)).lineSpacing(6)
-                                .foregroundStyle(DSColor.accentSoft)
-                        }
-                    }
-                    ForEach(section.paragraphs.indices, id: \.self) { i in
-                        Text(section.paragraphs[i])
-                            .font(DSFont.sans(bodySize - 1)).lineSpacing(8)
-                            .foregroundStyle(DSColor.textBody)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .contentShape(Rectangle())
-                            .onLongPressGesture { highlight(section.paragraphs[i]) }
-                    }
-                }
-            }
-        }
     }
 
     // MARK: Helpers
@@ -342,67 +271,19 @@ struct ReaderView: View {
         if !availableModes.contains(mode) { mode = .original }
         guard !needsGate else { return }
         library.recordProgress(chapterNumber: currentNumber, fraction: 0.25)
+        prepareVisibleSpeech()
     }
 
     private func toggleBookmark() {
-        bookmarked = library.toggleBookmark(currentNumber)
-    }
-
-    /// The reading mode for speech follows the visible tab: 原文 reads the
-    /// classical text, 解读 reads the interpretation.
-    private var readingMode: ReadingMode { mode == .interpretation ? .interpretation : .original }
-
-    /// Lines to read aloud for the current tab.
-    private func listenLines(_ chapter: Chapter) -> [String] {
-        switch readingMode {
-        case .interpretation:
-            chapter.interpretation.flatMap { [$0.heading] + $0.paragraphs }
-        default:
-            chapter.original
+        let added = library.toggleBookmark(currentNumber)
+        withAnimation(.easeOut(duration: 0.2)) {
+            bookmarked = added
+            bookmarkFeedback = added
         }
-    }
-
-    /// Start (or pause/resume) reading the current tab's text aloud. A saved
-    /// part-way point asks 继续播放 or 从头开始 first.
-    private func listen() {
-        guard let chapter else { return }
-        speech.rateScale = speechRate
-        // Already loaded in this mode → plain pause/resume.
-        if speech.isActive(chapter: currentNumber, mode: readingMode) {
-            withAnimation(.easeOut(duration: 0.25)) {
-                speech.toggle(chapter: currentNumber, mode: readingMode, lines: listenLines(chapter))
-            }
-            return
-        }
-        let lines = listenLines(chapter)
-        if let saved = speech.savedProgress(chapter: currentNumber, mode: readingMode) {
-            resumePrompt = (readingMode, lines, saved.spoken, saved.total)
-            showResumePrompt = true
-            return
-        }
-        startListening(mode: readingMode, lines: lines, from: 0)
-    }
-
-    private func startListening(mode: ReadingMode, lines: [String], from index: Int) {
-        withAnimation(.easeOut(duration: 0.25)) {
-            speech.start(chapter: currentNumber, mode: mode, lines: lines, startIndex: index)
-        }
-    }
-
-    /// Long-press a 译文 paragraph to brush a 划线 into 笔记.
-    private func highlight(_ excerpt: String) {
-        guard !needsGate else { return }
-        library.addHighlight(chapterNumber: currentNumber, excerpt: excerpt)
-        withAnimation(.easeOut(duration: 0.2)) { savedToast = true }
         Task {
             try? await Task.sleep(for: .seconds(1.4))
-            withAnimation(.easeIn(duration: 0.3)) { savedToast = false }
-        }
-    }
-
-    private func toggleReveal(_ index: Int) {
-        withAnimation(.easeOut(duration: 0.3)) {
-            if revealed.contains(index) { revealed.remove(index) } else { revealed.insert(index) }
+            guard bookmarkFeedback == added else { return }
+            withAnimation(.easeIn(duration: 0.25)) { bookmarkFeedback = nil }
         }
     }
 
@@ -419,15 +300,19 @@ struct ReaderView: View {
 
     private func setMode(_ target: ReadMode) {
         guard target != mode else { return }
+        // Audio belongs to the visible surface. Stop both playback and any
+        // in-flight synthesis before 原文 / 解读 changes, so the old reading
+        // cannot continue behind the new play button.
+        if speech.isActive(chapter: currentNumber) { speech.stop() }
         withAnimation(.easeOut(duration: 0.2)) { mode = target }
     }
 
     /// Horizontal paging. Left = forward (原文 → 解读 → 下一章的原文),
     /// right = back (解读 → 原文 → 上一章的解读). When gated, swipes just
     /// move between chapters.
-    private func handleSwipe(_ t: CGSize) {
-        guard abs(t.width) > abs(t.height), abs(t.width) > 55 else { return }
-        let forward = t.width < 0
+    private func handleSwipe(_ translation: CGSize) {
+        guard abs(translation.width) > abs(translation.height), abs(translation.width) > 55 else { return }
+        let forward = translation.width < 0
         if needsGate {
             goToChapter(forward ? 1 : -1)
             return
@@ -445,6 +330,7 @@ struct ReaderView: View {
               numbers.indices.contains(idx + delta) else { return }
         let target = numbers[idx + delta]
         let targetHasInterp = !(repository.chapter(target)?.interpretation.isEmpty ?? true)
+        if speech.isActive(chapter: currentNumber) { speech.stop() }
         // Reaching the next/previous chapter counts the one we leave as read.
         if !needsGate { library.recordProgress(chapterNumber: currentNumber, fraction: 1.0) }
         withAnimation(.easeInOut(duration: 0.25)) {

@@ -1,7 +1,9 @@
 import Foundation
 import SwiftData
 
-/// What a saved `Mark` represents. The 笔记 screen filters on these.
+/// Persisted mark kinds. Highlight/note remain as legacy raw values so an
+/// existing on-device store can migrate safely; the app now exposes bookmarks
+/// only and never creates the legacy kinds.
 public enum MarkKind: String, Codable, CaseIterable, Sendable {
     case highlight // 划线 — a passage the reader brushed over
     case note // 笔记 — a highlight plus the reader's own words
@@ -16,8 +18,8 @@ public enum MarkKind: String, Codable, CaseIterable, Sendable {
     }
 }
 
-/// A reader-authored mark on a chapter. One model covers all three kinds so the
-/// 笔记 list can query and sort them together; `kind` drives presentation.
+/// Persisted chapter mark. Legacy text fields stay in the schema to keep
+/// upgrades compatible with stores created before notes were removed.
 @Model
 public final class Mark {
     /// Raw value of `MarkKind` — SwiftData stores the primitive, `kind` wraps it.

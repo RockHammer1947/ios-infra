@@ -21,9 +21,9 @@ public extension View {
     @ViewBuilder
     func dsHideNavigationChrome() -> some View {
         #if os(iOS)
-        toolbar(.hidden, for: .navigationBar)
+            toolbar(.hidden, for: .navigationBar)
         #else
-        toolbar(.hidden, for: .windowToolbar)
+            toolbar(.hidden, for: .windowToolbar)
         #endif
     }
 }

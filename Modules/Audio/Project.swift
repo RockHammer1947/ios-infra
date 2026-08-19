@@ -2,7 +2,7 @@ import ProjectDescription
 import ProjectDescriptionHelpers
 
 // Reusable spoken-audio layer: an on-device neural voice (MeloTTS via
-// sherpa-onnx) reading the bundled per-language models.
+// sherpa-onnx) reading an integrity-checked model downloaded after install.
 //
 // The sherpa-onnx + onnxruntime static xcframeworks are vendored (git-ignored)
 // by scripts/fetch-sherpa-onnx.sh; run it once before `tuist generate`. They

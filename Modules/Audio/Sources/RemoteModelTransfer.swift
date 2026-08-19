@@ -1,0 +1,105 @@
+import Foundation
+
+struct RemoteModelTransferDescriptor: Codable, Equatable, Hashable, Sendable {
+    let release: String
+    let fileName: String
+    let fileIndex: Int
+    let chunkIndex: Int
+    let offset: Int64
+    let size: Int64
+    let objectSize: Int64
+    let remoteURL: URL
+
+    init(manifest: RemoteModelManifest, fileIndex: Int, chunkIndex: Int) throws {
+        guard manifest.files.indices.contains(fileIndex) else {
+            throw RemoteModelStore.StoreError.unknownFile("index:\(fileIndex)")
+        }
+        let file = manifest.files[fileIndex]
+        guard file.chunks.indices.contains(chunkIndex) else {
+            throw RemoteModelStore.StoreError.invalidChunkIndex(fileName: file.name, index: chunkIndex)
+        }
+        let chunk = file.chunks[chunkIndex]
+        release = manifest.release
+        fileName = file.name
+        self.fileIndex = fileIndex
+        self.chunkIndex = chunkIndex
+        offset = chunk.offset
+        size = chunk.size
+        objectSize = file.size
+        remoteURL = try manifest.remoteURL(for: file)
+    }
+
+    var request: URLRequest {
+        var request = URLRequest(url: remoteURL)
+        request.httpMethod = "GET"
+        request.setValue("bytes=\(offset)-\(offset + size - 1)", forHTTPHeaderField: "Range")
+        request.setValue("application/octet-stream", forHTTPHeaderField: "Accept")
+        return request
+    }
+
+    var taskDescription: String {
+        let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]
+        return (try? encoder.encode(self).base64EncodedString()) ?? ""
+    }
+
+    init?(taskDescription: String?) {
+        guard let taskDescription,
+              let data = Data(base64Encoded: taskDescription),
+              let decoded = try? JSONDecoder().decode(Self.self, from: data)
+        else { return nil }
+        self = decoded
+    }
+}
+
+struct RemoteModelRestoredTransfer: Equatable, Sendable {
+    let descriptor: RemoteModelTransferDescriptor
+    let bytesReceived: Int64
+    let taskIdentifier: Int
+
+    init(
+        descriptor: RemoteModelTransferDescriptor,
+        bytesReceived: Int64,
+        taskIdentifier: Int = 0
+    ) {
+        self.descriptor = descriptor
+        self.bytesReceived = bytesReceived
+        self.taskIdentifier = taskIdentifier
+    }
+}
+
+struct RemoteModelTransferResponse: Equatable, Sendable {
+    let statusCode: Int
+    let contentRange: String?
+    let etag: String?
+    let retryAfter: String?
+}
+
+struct RemoteModelTransferFailure: Equatable, Sendable {
+    let errorCode: Int
+    let isConnectivityFailure: Bool
+}
+
+enum RemoteModelTransferEvent: Equatable, Sendable {
+    case progress(descriptor: RemoteModelTransferDescriptor, bytesReceived: Int64)
+    case waitingForNetwork(descriptor: RemoteModelTransferDescriptor)
+    case completed(
+        descriptor: RemoteModelTransferDescriptor,
+        response: RemoteModelTransferResponse,
+        fileURL: URL
+    )
+    case failed(descriptor: RemoteModelTransferDescriptor, failure: RemoteModelTransferFailure)
+    case finishedBackgroundEvents
+}
+
+@MainActor
+protocol RemoteModelTransferDriving: AnyObject {
+    var eventHandler: (@MainActor (RemoteModelTransferEvent) -> Void)? { get set }
+    func restoredTransfers() async -> [RemoteModelRestoredTransfer]
+    func start(_ descriptor: RemoteModelTransferDescriptor)
+    func cancel(taskIdentifier: Int)
+}
+
+enum RemoteModelBackgroundSession {
+    static let identifier = "com.rockhammerlabs.changdao.remote-model-download"
+}

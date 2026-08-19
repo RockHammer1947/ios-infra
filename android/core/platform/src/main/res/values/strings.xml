@@ -1,0 +1,18 @@
+<resources>
+    <string name="fallback_full_access_price">$2.99</string>
+    <string name="billing_not_ready">Google Play is not ready. Check your connection and try again.</string>
+    <string name="restore_failed">Could not restore purchases (%1$d).</string>
+    <string name="purchase_failed">Purchase was not completed (%1$d).</string>
+    <string name="purchase_pending">Purchase pending. Full Access will unlock when Google Play confirms payment.</string>
+    <string name="purchase_confirmation_failed">Full Access is unlocked, but Google Play confirmation failed (%1$d). It will retry next time.</string>
+    <string name="tts_unavailable">English narration is unavailable on this device.</string>
+    <string name="tts_failed">Narration could not be prepared. Please try again.</string>
+    <string name="tts_engine_failed">Narration could not start. Restart the app and try again.</string>
+    <string name="voice_online">Online</string>
+    <string name="voice_offline">Offline</string>
+    <string name="voice_description">%1$s · %2$s · %3$s</string>
+    <string name="voice_american">American</string>
+    <string name="voice_british">British</string>
+    <string name="voice_indian">Indian</string>
+    <string name="voice_australian">Australian</string>
+</resources>

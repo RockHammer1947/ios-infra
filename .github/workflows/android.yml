@@ -1,0 +1,92 @@
+name: Android CI
+
+on:
+  push:
+    branches: [main, "codex/**", "claude/**"]
+    paths:
+      - "android/**"
+      - "SharedContent/**"
+      - "RemoteModels/**"
+      - "scripts/fetch-android-sherpa-onnx.sh"
+      - "scripts/check-no-bundled-tts-models.sh"
+      - "scripts/remote_model_tools.py"
+      - "scripts/validate_remote_model_manifest.py"
+      - "scripts/tests/**"
+      - "scripts/validate_shared_content.py"
+      - ".github/workflows/android.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "android/**"
+      - "SharedContent/**"
+      - "RemoteModels/**"
+      - "scripts/fetch-android-sherpa-onnx.sh"
+      - "scripts/check-no-bundled-tts-models.sh"
+      - "scripts/remote_model_tools.py"
+      - "scripts/validate_remote_model_manifest.py"
+      - "scripts/tests/**"
+      - "scripts/validate_shared_content.py"
+      - ".github/workflows/android.yml"
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Validate shared editions
+        run: python3 scripts/validate_shared_content.py
+
+      - name: Validate remote-model delivery tooling
+        run: python3 -m unittest discover -s scripts/tests
+
+      - name: Stage native TTS runtime
+        run: ./scripts/fetch-android-sherpa-onnx.sh
+
+      - name: Tests, lint, APKs, and release bundle
+        working-directory: android
+        run: >-
+          ./gradlew
+          :core:content:testDebugUnitTest
+          :core:platform:testDebugUnitTest
+          :app:lintDebug
+          :app:assembleDebug
+          :app:assembleDebugAndroidTest
+          :app:bundleRelease
+
+      - name: Verify model payload is absent from the bundle
+        run: >-
+          bash scripts/check-no-bundled-tts-models.sh
+          android/app/build/outputs/bundle/release/app-release.aab
+
+      - name: Verify 16 KB APK alignment
+        working-directory: android
+        run: |
+          ZIPALIGN=$(find "$ANDROID_HOME/build-tools" -type f -name zipalign | sort -V | tail -1)
+          "$ZIPALIGN" -c -P 16 -v 4 app/build/outputs/apk/debug/app-debug.apk >/dev/null
+
+      - name: Upload APK and reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: chang-dao-android-debug
+          path: |
+            android/app/build/outputs/apk/debug/app-debug.apk
+            android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+            android/app/build/outputs/bundle/release/app-release.aab
+            android/**/build/reports/tests
+            android/app/build/reports/lint-results-debug.*
+          if-no-files-found: warn

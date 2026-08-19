@@ -1,12 +1,12 @@
 import Foundation
 
-/// The reader's two content languages, each backed by its own bundled MeloTTS
-/// model. Derived from the persisted `contentLanguage` so audio follows the text.
+/// The reader's content language. Version 1 installs the English MeloTTS model
+/// remotely; the persisted value remains ready for a later bilingual release.
 public enum TTSLanguage: String, Sendable, CaseIterable {
     case zh, en
 
     public static var current: TTSLanguage {
-        UserDefaults.standard.string(forKey: "contentLanguage") == "en" ? .en : .zh
+        UserDefaults.standard.string(forKey: "contentLanguage") == "zh" ? .zh : .en
     }
 }
 
@@ -14,12 +14,13 @@ public enum TTSLanguage: String, Sendable, CaseIterable {
 /// reader's content language.
 enum SpeechLanguage {
     static var current: String {
-        UserDefaults.standard.string(forKey: "contentLanguage") == "en" ? "en-US" : "zh-CN"
+        UserDefaults.standard.string(forKey: "contentLanguage") == "zh" ? "zh-CN" : "en-US"
     }
 }
 
 /// A selectable voice within a language's model (a sherpa-onnx speaker id plus
-/// display names). MeloTTS Chinese ships one voice; English ships five accents.
+/// display names). MeloTTS Chinese ships one voice; the app exposes four
+/// distinct English accents.
 public struct TTSVoice: Identifiable, Sendable, Equatable {
     public let id: String // stable, persisted
     public let sid: Int32
@@ -41,13 +42,13 @@ public extension TTSVoice {
         .init(id: "zh-standard", sid: 0, zhName: "普通话 · 女声", enName: "Mandarin · Female"),
     ]
 
-    // MeloTTS English speaker order (canonical): US, BR, India, AU, Default.
+    // MeloTTS also contains EN-Default (sid 4), but it duplicates the role of
+    // our American fallback and is intentionally not exposed in the UI.
     static let english: [TTSVoice] = [
         .init(id: "en-us", sid: 0, zhName: "美式英语", enName: "American"),
         .init(id: "en-br", sid: 1, zhName: "英式英语", enName: "British"),
         .init(id: "en-in", sid: 2, zhName: "印度英语", enName: "Indian"),
         .init(id: "en-au", sid: 3, zhName: "澳式英语", enName: "Australian"),
-        .init(id: "en-default", sid: 4, zhName: "默认英语", enName: "Default"),
     ]
 
     static func all(for lang: TTSLanguage) -> [TTSVoice] { lang == .en ? english : chinese }
@@ -64,26 +65,6 @@ public extension TTSVoice {
     }
 
     static func defaultsKey(_ lang: TTSLanguage) -> String { "ttsVoice.\(lang.rawValue)" }
-}
-
-/// Locates the MeloTTS models shipped inside the app bundle (staged by
-/// `scripts/fetch-tts-models.sh` into the git-ignored `BundledTTS/` folder
-/// reference). No download, no install state: the models are simply there.
-public enum BundledTTSModels {
-    /// Bundle-relative folder holding one subdirectory per language model.
-    static let folderName = "BundledTTS"
-
-    public static func directory(for language: TTSLanguage) -> URL {
-        (Bundle.main.resourceURL ?? Bundle.main.bundleURL)
-            .appendingPathComponent(folderName, isDirectory: true)
-            .appendingPathComponent("melo-\(language.rawValue)", isDirectory: true)
-    }
-
-    /// True when the language's model is present in the bundle (always true on
-    /// a correctly built iOS app; false on macOS, which uses the placeholder).
-    public static func isAvailable(for language: TTSLanguage) -> Bool {
-        MeloModelLayout(directory: directory(for: language)).isComplete
-    }
 }
 
 /// Maps a MeloTTS (VITS) model directory to the paths sherpa-onnx needs.

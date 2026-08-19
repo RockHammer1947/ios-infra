@@ -9,22 +9,24 @@ import SwiftUI
 /// in-app-purchase store, and the persisted appearance, and hosts the tab shell.
 public struct ReaderRoot: View {
     @AppStorage("theme") private var themeRaw = DSTheme.dark.rawValue
-    @AppStorage("contentLanguage") private var langRaw = ContentLanguage.deviceDefault.rawValue
+    @AppStorage("contentLanguage") private var langRaw = ContentLanguage.en.rawValue
     @State private var store = StoreModel(productIDs: ReaderProducts.all)
     @State private var speech = SpeechPlayer()
     @State private var trial = TrialAccess()
-    // Skipped under UI tests (they can't tap the "开启智慧" gate on the
+    // Skipped under UI tests (they can't tap the animated entry gate on the
     // now-infinite splash loop) via the `skip-launch-animation` launch arg.
     @State private var showLaunch = !ProcessInfo.processInfo.arguments.contains("skip-launch-animation")
 
     @State private var repository: any ContentRepository
 
     public init(repository: (any ContentRepository)? = nil) {
-        _repository = State(initialValue: repository ?? BundledContentRepository(language: .zh))
+        _repository = State(initialValue: repository ?? BundledContentRepository(language: .en))
     }
 
     private var theme: DSTheme { DSTheme(rawValue: themeRaw) ?? .dark }
-    private var lang: ContentLanguage { ContentLanguage(rawValue: langRaw) ?? .zh }
+    // Version 1 is English-only. `langRaw` remains persisted so a later
+    // bilingual release can re-enable the picker without a migration.
+    private var lang: ContentLanguage { .en }
 
     public var body: some View {
         ZStack {

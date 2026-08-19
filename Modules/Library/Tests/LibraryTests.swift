@@ -10,16 +10,6 @@ struct LibraryTests {
         return (LibraryStore(context), context)
     }
 
-    @Test("A highlight with text becomes a 笔记, without becomes a 划线")
-    func highlightVsNote() {
-        let (store, _) = freshStore()
-        let plain = store.addHighlight(chapterNumber: 1, excerpt: "道可道")
-        let annotated = store.addHighlight(chapterNumber: 1, excerpt: "玄之又玄", note: "记一笔")
-        #expect(plain.kind == .highlight)
-        #expect(annotated.kind == .note)
-        #expect(annotated.noteText == "记一笔")
-    }
-
     @Test("Bookmark toggles on and off and is queryable")
     func bookmarkToggle() {
         let (store, _) = freshStore()
@@ -39,16 +29,5 @@ struct LibraryTests {
         store.recordProgress(chapterNumber: 1, fraction: 0.2)
         store.recordProgress(chapterNumber: 2, fraction: 0.5)
         #expect(store.readCount() == 1)
-    }
-
-    @Test("Deleting a mark removes it from the context")
-    func deleteMark() throws {
-        let (store, context) = freshStore()
-        let mark = store.addHighlight(chapterNumber: 3, excerpt: "无为")
-        try context.save()
-        #expect(try context.fetchCount(FetchDescriptor<Mark>()) == 1)
-        store.delete(mark)
-        try context.save()
-        #expect(try context.fetchCount(FetchDescriptor<Mark>()) == 0)
     }
 }

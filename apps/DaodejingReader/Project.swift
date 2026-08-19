@@ -1,11 +1,15 @@
 import ProjectDescription
 import ProjectDescriptionHelpers
 
-// 常道 · 白话道德经 — composes the ReaderFeature on the shared infra.
+// Tao Te Ching: Chang Dao — composes ReaderFeature on the shared infra.
 let project = Project.app(
     name: "DaodejingReader",
     bundleIdSuffix: "daodejing",
-    displayName: "常道",
+    displayName: "Chang Dao",
+    // Version 1 is intentionally iPhone-only. iPad and Mac can be enabled
+    // after their layouts and App Store assets have been verified.
+    destinations: [.iPhone],
+    deploymentTargets: .iOS("17.0"),
     launchBackgroundColorName: "LaunchBackground",
     dependencies: [
         .project(target: "AppCore", path: "../../Modules/AppCore"),
@@ -17,10 +21,10 @@ let project = Project.app(
         .project(target: "ReaderFeature", path: "../../Modules/ReaderFeature"),
     ],
     additionalResources: [
-        // MeloTTS voice models (git-ignored; staged by scripts/fetch-tts-models.sh).
-        // A folder reference keeps melo-zh/ and melo-en/ intact in the bundle —
-        // both contain a model.onnx, so flattening would collide.
-        .folderReference(path: "BundledTTS"),
+        // The signed manifest is tiny; the 175 MB immutable model payload is
+        // downloaded from R2 after first launch and never ships in the IPA.
+        "../../RemoteModels/melo-en-fp32-v1.json",
+        "../../RemoteModels/melo-en-fp32-v1/LICENSE-MeloTTS.txt",
     ],
     storeKitConfigurationPath: .relativeToRoot("apps/DaodejingReader/StoreKit/Configuration.storekit")
 )

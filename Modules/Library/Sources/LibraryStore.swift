@@ -11,25 +11,7 @@ public struct LibraryStore {
         self.context = context
     }
 
-    // MARK: Marks
-
-    /// Save a 划线 (or 笔记 when `note` is non-empty).
-    @discardableResult
-    public func addHighlight(chapterNumber: Int, excerpt: String, note: String = "") -> Mark {
-        let trimmed = note.trimmingCharacters(in: .whitespacesAndNewlines)
-        let mark = Mark(
-            kind: trimmed.isEmpty ? .highlight : .note,
-            chapterNumber: chapterNumber,
-            excerpt: excerpt,
-            noteText: trimmed
-        )
-        context.insert(mark)
-        return mark
-    }
-
-    public func delete(_ mark: Mark) {
-        context.delete(mark)
-    }
+    // MARK: Bookmarks
 
     /// Is this chapter bookmarked?
     public func isBookmarked(_ chapterNumber: Int) -> Bool {

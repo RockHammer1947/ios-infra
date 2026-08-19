@@ -6,7 +6,7 @@ import SwiftUI
 /// 设置 — language, appearance, reading size, 朗读 speed + voice, and the daily
 /// reminder. Every control drives real state via `@AppStorage`, the reminder
 /// via `ReminderScheduler`. The speech engine itself is not user-facing: the
-/// bundled MeloTTS voice is simply how the app reads.
+/// downloaded on-device MeloTTS voice is simply how the app reads.
 struct SettingsView: View {
     @AppStorage("theme") private var themeRaw = DSTheme.dark.rawValue
     @AppStorage("contentLanguage") private var langRaw = ContentLanguage.deviceDefault.rawValue
@@ -42,11 +42,10 @@ struct SettingsView: View {
                 header
                 ScrollView {
                     VStack(alignment: .leading, spacing: 22) {
-                        languageCard
+                        voiceCard
                         appearanceCard
                         readingCard
                         speechCard
-                        voiceCard
                         reminderCard
                     }
                     .padding(.horizontal, DSMetrics.screenPadding)
@@ -121,24 +120,52 @@ struct SettingsView: View {
     // MARK: - 朗读音色
 
     /// Content language currently being read (drives which voices show).
-    private var contentLang: TTSLanguage { langRaw == "en" ? .en : .zh }
-    private var selectedVoiceId: String { contentLang == .en ? voiceEnId : voiceZhId }
+    private var contentLang: TTSLanguage { .en }
+    private var selectedVoiceId: String {
+        let stored = contentLang == .en ? voiceEnId : voiceZhId
+        return TTSVoice.all(for: contentLang).contains { $0.id == stored }
+            ? stored
+            : TTSVoice.fallback(for: contentLang).id
+    }
 
     private func selectVoice(_ voice: TTSVoice) {
         if contentLang == .en { voiceEnId = voice.id } else { voiceZhId = voice.id }
+        previewVoice(voice)
+    }
+
+    /// Selecting a voice immediately demonstrates it with fresh on-device
+    /// synthesis. Pause chapter audio first so the two streams never overlap.
+    private func previewVoice(_ voice: TTSVoice) {
+        if speech.isPlaying { speech.pause() }
+        if speech.isWaitingForModel { speech.stop() }
+        if audition.playingVoiceID == voice.id {
+            audition.stop()
+            return
+        }
+        audition.toggle(voice, language: contentLang)
     }
 
     /// 朗读音色 — pick the reading voice for the current content language.
     /// Every row auditions a short on-device sample so the choice is by ear.
     private var voiceCard: some View {
-        card(lang.pick("朗读音色", "Reading voice")) {
+        card(lang.pick(
+            "朗读音色 · \(contentLang == .zh ? "中文" : "英文")",
+            "Reading voice · \(contentLang == .zh ? "Chinese" : "English")"
+        )) {
             VStack(alignment: .leading, spacing: 2) {
                 ForEach(TTSVoice.all(for: contentLang)) { voice in
                     voiceRow(voice)
                 }
-                Text(lang.pick("点 ▶ 试听 · 点名称选用", "Tap ▶ to preview · tap a name to select"))
+                if audition.modelDownloadState.phase != .ready {
+                    voiceDownloadStatus
+                } else {
+                    Text(lang.pick(
+                        "选择音色后会实时合成一段试听",
+                        "Selecting a voice plays a live synthesized preview"
+                    ))
                     .font(DSFont.sans(11)).foregroundStyle(DSColor.textFaint)
                     .padding(.top, 8)
+                }
             }
         }
     }
@@ -146,13 +173,18 @@ struct SettingsView: View {
     private func voiceRow(_ voice: TTSVoice) -> some View {
         HStack(spacing: 12) {
             Button {
-                // Don't audition over chapter playback.
-                if speech.isPlaying { speech.pause() }
-                audition.toggle(voice, language: contentLang)
+                previewVoice(voice)
             } label: {
-                Image(systemName: audition.playingVoiceID == voice.id ? "stop.circle.fill" : "play.circle")
-                    .font(.system(size: 21))
-                    .foregroundStyle(DSColor.accent)
+                if audition.isWaitingForModel, audition.playingVoiceID == voice.id {
+                    ProgressView()
+                        .controlSize(.small)
+                        .tint(DSColor.accent)
+                        .frame(width: 21, height: 21)
+                } else {
+                    Image(systemName: audition.playingVoiceID == voice.id ? "stop.circle.fill" : "play.circle")
+                        .font(.system(size: 21))
+                        .foregroundStyle(DSColor.accent)
+                }
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("voice-audition-\(voice.id)")
@@ -175,6 +207,29 @@ struct SettingsView: View {
             .accessibilityIdentifier("voice-\(voice.id)")
         }
         .padding(.vertical, 8)
+    }
+
+    private var voiceDownloadStatus: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(audition.modelDownloadState.statusText)
+                .font(DSFont.sans(11.5))
+                .foregroundStyle(DSColor.textTertiary)
+            if let progress = audition.modelDownloadState.progress {
+                ProgressView(value: progress)
+                    .tint(DSColor.accent)
+                    .accessibilityLabel("Narration preparation progress")
+                    .accessibilityValue("\(Int(progress * 100)) percent")
+            } else if !audition.modelDownloadState.canRetry {
+                ProgressView().controlSize(.small).tint(DSColor.accent)
+            }
+            if audition.modelDownloadState.canRetry {
+                Button("Retry") { audition.retryModelDownload() }
+                    .font(DSFont.sans(12, weight: .medium))
+                    .foregroundStyle(DSColor.accent)
+                    .accessibilityIdentifier("voice-download-retry")
+            }
+        }
+        .padding(.top, 8)
     }
 
     private var reminderCard: some View {

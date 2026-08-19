@@ -9,12 +9,12 @@ public enum DSTheme: String, CaseIterable, Identifiable, Sendable {
 
     public var id: String { rawValue }
 
-    /// Localized label for the settings segmented control.
+    /// English label for the settings segmented control.
     public var label: String {
         switch self {
-        case .system: "跟随系统"
-        case .light: "浅色"
-        case .dark: "深色"
+        case .system: "System"
+        case .light: "Light"
+        case .dark: "Dark"
         }
     }
 

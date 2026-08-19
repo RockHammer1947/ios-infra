@@ -2,9 +2,9 @@ import DaodejingContent
 import DesignSystem
 import SwiftUI
 
-/// The four primary destinations from the design: 今日 · 经文 · 笔记 · 我的.
+/// The four primary destinations from the design: 今日 · 经文 · 书签 · 我的.
 enum ReaderTab: String, CaseIterable, Identifiable {
-    case today, contents, notes, profile
+    case today, contents, bookmarks, profile
 
     var id: String { rawValue }
 
@@ -12,7 +12,7 @@ enum ReaderTab: String, CaseIterable, Identifiable {
         switch self {
         case .today: lang.pick("今日", "Today")
         case .contents: lang.pick("经文", "Text")
-        case .notes: lang.pick("笔记", "Notes")
+        case .bookmarks: lang.pick("书签", "Bookmarks")
         case .profile: lang.pick("我的", "Me")
         }
     }
@@ -21,7 +21,7 @@ enum ReaderTab: String, CaseIterable, Identifiable {
         switch self {
         case .today: "circle.dashed"
         case .contents: "book"
-        case .notes: "bookmark"
+        case .bookmarks: "bookmark"
         case .profile: "person"
         }
     }
@@ -42,7 +42,7 @@ struct RootTabView: View {
                     switch tab {
                     case .today: TodayView(repository: repository)
                     case .contents: ContentsView(repository: repository)
-                    case .notes: NotesView(repository: repository)
+                    case .bookmarks: BookmarksView(repository: repository)
                     case .profile: ProfileView(repository: repository)
                     }
                 }

@@ -31,9 +31,6 @@ fi
 echo "==> Vendoring sherpa-onnx prebuilt frameworks"
 ./scripts/fetch-sherpa-onnx.sh
 
-echo "==> Staging bundled TTS voice models"
-./scripts/fetch-tts-models.sh
-
 echo "==> Resolving Swift packages and generating the workspace"
 mise exec -- tuist install
 mise exec -- tuist generate --no-open

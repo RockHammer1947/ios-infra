@@ -4,7 +4,7 @@ import SwiftUI
 /// The active UI language, threaded through the environment so every view can
 /// localize its chrome. Driven by `ReaderRoot` from the saved setting.
 private struct AppLanguageKey: EnvironmentKey {
-    static let defaultValue: ContentLanguage = .zh
+    static let defaultValue: ContentLanguage = .en
 }
 
 public extension EnvironmentValues {

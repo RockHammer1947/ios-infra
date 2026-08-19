@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "contentVersion": "2026.08.1",
+  "defaultLocale": "en-US",
+  "editions": [
+    {
+      "locale": "en-US",
+      "displayName": "English (United States)",
+      "direction": "ltr",
+      "file": "editions/chapters.en-US.json",
+      "chapterCount": 81,
+      "sha256": "84f13d8563b821996dc4d1ece3d166cb632d2c061337cdbe25b09e69dff87422",
+      "speech": {
+        "quotePrefix": "The original passage reads: "
+      }
+    }
+  ]
+}
