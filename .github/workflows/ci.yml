@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, "claude/**"]
+    branches: [main, "codex/**", "claude/**"]
   pull_request:
     branches: [main]
 
@@ -12,6 +12,19 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  product-contracts:
+    name: Product contracts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install JSON Schema validator
+        run: python3 -m pip install 'jsonschema>=4.20,<5'
+      - name: Validate desired state and release gates
+        run: |
+          python3 scripts/validate_product_json_schemas.py
+          python3 -m unittest scripts.tests.test_product_specs
+          python3 scripts/validate_product_specs.py
+
   daodejing-reader:
     name: DaodejingReader
     uses: ./.github/workflows/reusable-ios-ci.yml
@@ -22,3 +35,9 @@ jobs:
     #   uses: ./.github/workflows/reusable-ios-ci.yml
     #   with:
     #     scheme: MyNewApp
+
+  zhuangzi-development:
+    name: Zhuangzi development target
+    uses: ./.github/workflows/reusable-ios-ci.yml
+    with:
+      scheme: Zhuangzi

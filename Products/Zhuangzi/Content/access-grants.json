@@ -1,0 +1,62 @@
+{
+  "$schema": "../../schema/access-grants.schema.json",
+  "schemaVersion": 1,
+  "productId": "zhuangzi",
+  "grants": [
+    {
+      "id": "zhuangzi.free.butterfly-dream",
+      "ranges": [
+        {
+          "unitId": "zhuangzi.chapter.02",
+          "sectionId": "zhuangzi.chapter.02.section.butterfly-dream"
+        }
+      ],
+      "allowedBlockKinds": ["translation", "original", "insight"],
+      "allowedModes": ["story", "fullText", "insight", "narration"]
+    },
+    {
+      "id": "zhuangzi.free.cook-ding",
+      "ranges": [
+        {
+          "unitId": "zhuangzi.chapter.03",
+          "sectionId": "zhuangzi.chapter.03.section.cook-ding"
+        }
+      ],
+      "allowedBlockKinds": ["translation", "original", "insight"],
+      "allowedModes": ["story", "fullText", "insight", "narration"]
+    },
+    {
+      "id": "zhuangzi.free.useless-tree",
+      "ranges": [
+        {
+          "unitId": "zhuangzi.chapter.01",
+          "sectionId": "zhuangzi.chapter.01.section.useless-tree"
+        }
+      ],
+      "allowedBlockKinds": ["translation", "original", "insight"],
+      "allowedModes": ["story", "fullText", "insight", "narration"]
+    },
+    {
+      "id": "zhuangzi.free.happy-fish",
+      "ranges": [
+        {
+          "unitId": "zhuangzi.chapter.17",
+          "sectionId": "zhuangzi.chapter.17.section.happy-fish"
+        }
+      ],
+      "allowedBlockKinds": ["translation", "original", "insight"],
+      "allowedModes": ["story", "fullText", "insight", "narration"]
+    },
+    {
+      "id": "zhuangzi.free.frog-in-the-well",
+      "ranges": [
+        {
+          "unitId": "zhuangzi.chapter.17",
+          "sectionId": "zhuangzi.chapter.17.section.frog-in-the-well"
+        }
+      ],
+      "allowedBlockKinds": ["translation", "original", "insight"],
+      "allowedModes": ["story", "fullText", "insight", "narration"]
+    }
+  ]
+}

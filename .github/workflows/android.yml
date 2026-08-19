@@ -7,10 +7,12 @@ on:
       - "android/**"
       - "SharedContent/**"
       - "RemoteModels/**"
+      - "Products/**"
       - "scripts/fetch-android-sherpa-onnx.sh"
       - "scripts/check-no-bundled-tts-models.sh"
       - "scripts/remote_model_tools.py"
       - "scripts/validate_remote_model_manifest.py"
+      - "scripts/validate_product_specs.py"
       - "scripts/tests/**"
       - "scripts/validate_shared_content.py"
       - ".github/workflows/android.yml"
@@ -20,10 +22,12 @@ on:
       - "android/**"
       - "SharedContent/**"
       - "RemoteModels/**"
+      - "Products/**"
       - "scripts/fetch-android-sherpa-onnx.sh"
       - "scripts/check-no-bundled-tts-models.sh"
       - "scripts/remote_model_tools.py"
       - "scripts/validate_remote_model_manifest.py"
+      - "scripts/validate_product_specs.py"
       - "scripts/tests/**"
       - "scripts/validate_shared_content.py"
       - ".github/workflows/android.yml"
@@ -53,6 +57,9 @@ jobs:
       - name: Validate remote-model delivery tooling
         run: python3 -m unittest discover -s scripts/tests
 
+      - name: Validate product contracts
+        run: python3 scripts/validate_product_specs.py
+
       - name: Stage native TTS runtime
         run: ./scripts/fetch-android-sherpa-onnx.sh
 
@@ -60,8 +67,13 @@ jobs:
         working-directory: android
         run: >-
           ./gradlew
+          :core:contracts:testDebugUnitTest
           :core:content:testDebugUnitTest
+          :core:modeldelivery:testDebugUnitTest
           :core:platform:testDebugUnitTest
+          :apps:zhuangzi:testDebugUnitTest
+          :apps:zhuangzi:lintDebug
+          :apps:zhuangzi:assembleDebug
           :app:lintDebug
           :app:assembleDebug
           :app:assembleDebugAndroidTest
@@ -85,6 +97,7 @@ jobs:
           name: chang-dao-android-debug
           path: |
             android/app/build/outputs/apk/debug/app-debug.apk
+            android/apps/zhuangzi/build/outputs/apk/debug/zhuangzi-debug.apk
             android/app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
             android/app/build/outputs/bundle/release/app-release.aab
             android/**/build/reports/tests

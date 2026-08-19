@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rockhammerlabs.com/schemas/classics/access-grants.schema.json",
+  "title": "Classic Access Grants",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "productId", "grants"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": 1 },
+    "productId": { "$ref": "#/$defs/stableId" },
+    "grants": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "ranges", "allowedBlockKinds", "allowedModes"],
+        "properties": {
+          "id": { "$ref": "#/$defs/stableId" },
+          "ranges": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["unitId", "sectionId"],
+              "dependentRequired": {
+                "startBlockId": ["endBlockId"],
+                "endBlockId": ["startBlockId"]
+              },
+              "properties": {
+                "unitId": { "$ref": "#/$defs/stableId" },
+                "sectionId": { "$ref": "#/$defs/stableId" },
+                "startBlockId": { "$ref": "#/$defs/stableId" },
+                "endBlockId": { "$ref": "#/$defs/stableId" }
+              }
+            }
+          },
+          "allowedBlockKinds": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "enum": ["translation", "original", "insight", "dialogue", "quotation", "context", "glossary", "reflectionPrompt", "illustration"] }
+          },
+          "allowedModes": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": { "enum": ["story", "fullText", "insight", "narration"] }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "stableId": { "type": "string", "minLength": 1, "pattern": "^\\S+$" }
+  }
+}

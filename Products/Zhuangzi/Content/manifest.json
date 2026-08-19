@@ -1,0 +1,18 @@
+{
+  "$schema": "../../schema/content-manifest.schema.json",
+  "schemaVersion": 1,
+  "productId": "zhuangzi",
+  "workId": "zhuangzi",
+  "contentRevision": "draft-0",
+  "editorialStatus": "chinese-master-in-progress",
+  "releaseReady": false,
+  "defaultLocale": "en-US",
+  "internalMasterLocale": "zh-Hans",
+  "releaseLocales": [
+    "en-US"
+  ],
+  "expectedDivisionCount": 3,
+  "expectedUnitCount": 33,
+  "minimumParableCount": 30,
+  "accessGrantsFile": "access-grants.json"
+}

@@ -1,0 +1,24 @@
+{
+  "identifier" : "C5B9C38A-3E17-48C8-9A88-3E6DB4F2BB11",
+  "nonRenewingSubscriptions" : [],
+  "products" : [
+    {
+      "displayPrice" : "2.99",
+      "familyShareable" : false,
+      "internalID" : "D24878C6-1494-4636-8BE1-A34D31E4A2FB",
+      "localizations" : [
+        {
+          "description" : "Unlock all 33 chapters, stories, insights, and narration.",
+          "displayName" : "Full Zhuangzi",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.rockhammerlabs.zhuangzi.fullaccess",
+      "referenceName" : "Zhuangzi Full Access",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {},
+  "subscriptionGroups" : [],
+  "version" : { "major" : 3, "minor" : 0 }
+}

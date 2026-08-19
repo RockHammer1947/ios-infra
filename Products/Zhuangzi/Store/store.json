@@ -1,0 +1,26 @@
+{
+  "$schema": "../../schema/store.schema.json",
+  "schemaVersion": 1,
+  "productId": "zhuangzi",
+  "status": "draft",
+  "primaryLocale": "en-US",
+  "metadata": {
+    "name": "Zhuangzi: Taoist Stories",
+    "subtitle": "Read & Listen to Chuang Tzu",
+    "category": "Books"
+  },
+  "commerce": {
+    "type": "non-consumable",
+    "usBasePrice": "2.99",
+    "appleFamilySharing": false
+  },
+  "availability": {
+    "mode": "all-except",
+    "excludedTerritories": ["CHN"]
+  },
+  "release": {
+    "policy": "manual",
+    "applePhasedRelease": false,
+    "googleInitialRolloutPercent": 10
+  }
+}

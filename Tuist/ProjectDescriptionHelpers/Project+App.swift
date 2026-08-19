@@ -15,6 +15,8 @@ public extension Project {
         destinations: Destinations = Constants.destinations,
         deploymentTargets: DeploymentTargets = Constants.deploymentTargets,
         launchBackgroundColorName: String? = nil,
+        appIconName: String? = "AppIcon",
+        scripts: [TargetScript] = [],
         dependencies: [TargetDependency] = [],
         additionalResources: [ResourceFileElement] = [],
         storeKitConfigurationPath: Path? = nil
@@ -54,6 +56,10 @@ public extension Project {
             ))
         }
 
+        let appSettings: SettingsDictionary = [
+            "ASSETCATALOG_COMPILER_APPICON_NAME": .string(appIconName ?? ""),
+        ]
+
         return Project(
             name: name,
             organizationName: Constants.organizationName,
@@ -80,8 +86,9 @@ public extension Project {
                     ]),
                     sources: ["Sources/**"],
                     resources: .resources(["Resources/**"] + additionalResources),
+                    scripts: scripts,
                     dependencies: dependencies,
-                    settings: .settings(base: ["ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon"])
+                    settings: .settings(base: appSettings)
                 ),
                 .target(
                     name: "\(name)Tests",

@@ -26,5 +26,8 @@ dependencyResolutionManagement {
 rootProject.name = "ChangDaoAndroid"
 
 include(":app")
+include(":apps:zhuangzi")
+include(":core:contracts")
 include(":core:content")
+include(":core:modeldelivery")
 include(":core:platform")
