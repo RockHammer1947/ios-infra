@@ -102,7 +102,7 @@ bundle exec fastlane ios beta     # build + upload to TestFlight  (needs secrets
 bundle exec fastlane ios release  # build + submit to App Store    (needs secrets)
 ```
 
-## Adding a new app (the point of this repo)
+## Adding a new app
 
 ```bash
 scripts/new-app.sh MyApp          # scaffolds apps/MyApp + regenerates
@@ -110,6 +110,15 @@ scripts/new-app.sh MyApp          # scaffolds apps/MyApp + regenerates
 
 Then add a one-line CI job (`.github/workflows/ci.yml`) with `scheme: MyApp`.
 Full walkthrough: [docs/adding-a-new-app.md](docs/adding-a-new-app.md).
+
+`new-app.sh` is the legacy iOS shell generator; it is not sufficient for a new
+independent classic product. Before starting Zhuangzi or another title, review:
+
+- [Independent classic app architecture](docs/architecture/classic-independent-app-matrix.md)
+- [Zhuangzi v1 PRD](docs/product/zhuangzi-v1-prd.md)
+
+Both documents are proposals. They do not authorize generating another store
+app until the product decisions and migration gates in the PRD are approved.
 
 ## Shipping to the App Store
 
