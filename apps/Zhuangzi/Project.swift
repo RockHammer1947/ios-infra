@@ -4,7 +4,9 @@ import ProjectDescriptionHelpers
 let productValidationScript = #"""
 ROOT="$SRCROOT/../.."
 RELEASE_FLAG=""
-if [ "$CONFIGURATION" = "Release" ]; then
+# Draft content is allowed only when an internal TestFlight archive explicitly
+# opts in. Normal Release/App Store builds must still pass every release gate.
+if [ "$CONFIGURATION" = "Release" ] && [ "$ALLOW_DRAFT_TESTFLIGHT" != "YES" ]; then
   RELEASE_FLAG="--release"
 fi
 python3 "$ROOT/scripts/validate_product_specs.py" \
@@ -20,8 +22,7 @@ let project = Project.app(
     destinations: [.iPhone],
     deploymentTargets: .iOS("17.0"),
     launchBackgroundColorName: "LaunchBackground",
-    // A differentiated production icon is a release-gated brand asset.
-    appIconName: nil,
+    appIconName: "AppIcon",
     scripts: [
         .pre(
             script: productValidationScript,
