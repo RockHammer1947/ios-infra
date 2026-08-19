@@ -1,6 +1,6 @@
 import Foundation
 
-public enum ZhuangziDivision: String, CaseIterable, Hashable, Sendable {
+public enum ZhuangziDivision: String, CaseIterable, Codable, Hashable, Sendable {
     case inner
     case outer
     case miscellaneous
@@ -10,6 +10,14 @@ public enum ZhuangziDivision: String, CaseIterable, Hashable, Sendable {
         case .inner: "Inner Chapters"
         case .outer: "Outer Chapters"
         case .miscellaneous: "Miscellaneous Chapters"
+        }
+    }
+
+    public var chineseTitle: String {
+        switch self {
+        case .inner: "内篇"
+        case .outer: "外篇"
+        case .miscellaneous: "杂篇"
         }
     }
 }

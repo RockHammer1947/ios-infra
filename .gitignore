@@ -76,6 +76,7 @@ node_modules/
 
 ## Local build, export, and scratch output
 artifacts/
+build-ios/
 tmp/
 
 ## Android / Gradle

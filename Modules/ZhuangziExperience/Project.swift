@@ -3,6 +3,7 @@ import ProjectDescriptionHelpers
 
 let project = Project.module(
     name: "ZhuangziExperience",
+    resources: ["Resources/**"],
     dependencies: [
         .project(target: "Audio", path: "../Audio"),
         .project(target: "ProductContracts", path: "../ProductContracts"),

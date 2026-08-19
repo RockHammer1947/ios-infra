@@ -1,139 +1,167 @@
-import ModelDelivery
-import Purchases
 import SwiftUI
 
 public struct ZhuangziRoot: View {
-    @State private var store = StoreModel(
-        productIDs: ["com.rockhammerlabs.zhuangzi.fullaccess"]
-    )
-    @State private var narration = NarrationPreparationModel()
     @State private var saved = ZhuangziSavedStore()
+    private let chapters = ZhuangziChineseReviewCatalog.chapters
 
     public init() {}
 
     public var body: some View {
         TabView {
-            NavigationStack { WanderView(narration: narration, saved: saved) }
-                .tabItem { Label("Wander", systemImage: "sparkles") }
-            NavigationStack { StoriesView(narration: narration, saved: saved) }
-                .tabItem { Label("Stories", systemImage: "point.3.connected.trianglepath.dotted") }
-            NavigationStack { SavedView(narration: narration, saved: saved) }
-                .tabItem { Label("Saved", systemImage: "bookmark") }
-            NavigationStack { ZhuangziSettingsView(store: store, narration: narration) }
-                .tabItem { Label("Settings", systemImage: "slider.horizontal.3") }
+            NavigationStack {
+                WanderView(chapters: chapters, saved: saved)
+            }
+            .tabItem { Label("漫游", systemImage: "sparkles") }
+
+            NavigationStack {
+                ChaptersView(chapters: chapters, saved: saved)
+            }
+            .tabItem { Label("篇章", systemImage: "books.vertical") }
+
+            NavigationStack {
+                SavedView(chapters: chapters, saved: saved)
+            }
+            .tabItem { Label("书签", systemImage: "bookmark") }
+
+            NavigationStack {
+                ZhuangziSettingsView(saved: saved)
+            }
+            .tabItem { Label("设置", systemImage: "slider.horizontal.3") }
         }
         .tint(ZhuangziTheme.jade)
         .preferredColorScheme(.dark)
-        .sheet(item: $narration.prompt) { prompt in
-            NarrationPreparationDisclosure(
-                prompt: prompt,
-                downloadSizeText: narration.downloadSizeText,
-                useWiFiOnly: narration.approveWiFiOnly,
-                useCellular: narration.approveCellular,
-                deferPreparation: narration.deferPreparation
-            )
-        }
-        .task {
-            await store.refresh()
-            if store.products.isEmpty {
-                await store.loadProducts()
-            }
-        }
     }
 }
 
 private struct WanderView: View {
-    @Bindable var narration: NarrationPreparationModel
+    let chapters: [ZhuangziChapter]
     @Bindable var saved: ZhuangziSavedStore
-    private let featured = ZhuangziDevelopmentCatalog.featured[0]
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 28) {
+            VStack(alignment: .leading, spacing: 26) {
                 VStack(alignment: .leading, spacing: 7) {
-                    Text("ZHUANGZI")
+                    Text("庄子")
                         .font(.caption.weight(.semibold))
-                        .tracking(4)
+                        .tracking(5)
                         .foregroundStyle(ZhuangziTheme.jade)
-                    Text("Wander beyond\nthe familiar.")
-                        .font(.system(size: 39, weight: .medium, design: .serif))
+                    Text("乘物以游心")
+                        .font(.system(size: 40, weight: .medium, design: .serif))
                         .foregroundStyle(ZhuangziTheme.parchment)
                 }
 
-                NavigationLink(value: featured) {
-                    FeaturedParableCard(parable: featured)
-                }
-                .buttonStyle(.plain)
+                reviewBanner
 
-                VStack(alignment: .leading, spacing: 15) {
-                    Text("Paths to wander")
+                if let featured = chapters.first {
+                    NavigationLink(value: featured) {
+                        FeaturedChapterCard(chapter: featured)
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                VStack(alignment: .leading, spacing: 14) {
+                    Text("全书三十三篇")
                         .font(.title3.weight(.semibold))
                         .foregroundStyle(ZhuangziTheme.parchment)
-                    LazyVGrid(columns: [.init(.flexible()), .init(.flexible())], spacing: 12) {
-                        ForEach(["Freedom", "Transformation", "Usefulness", "Perspective"], id: \.self) { theme in
-                            HStack {
-                                Circle().fill(ZhuangziTheme.ember).frame(width: 7, height: 7)
-                                Text(theme).font(.subheadline.weight(.medium))
+
+                    ForEach(ZhuangziDivision.allCases, id: \.self) { division in
+                        let count = chapters.count { $0.division == division }
+                        NavigationLink {
+                            ChaptersView(chapters: chapters, saved: saved, initialDivision: division)
+                        } label: {
+                            HStack(spacing: 14) {
+                                Circle()
+                                    .fill(ZhuangziTheme.ember)
+                                    .frame(width: 8, height: 8)
+                                Text(division.chineseTitle)
+                                    .font(.headline)
                                 Spacer()
+                                Text("\(count) 篇")
+                                    .font(.subheadline)
+                                    .foregroundStyle(ZhuangziTheme.muted)
+                                Image(systemName: "chevron.right")
+                                    .font(.caption.weight(.bold))
+                                    .foregroundStyle(ZhuangziTheme.jade)
                             }
                             .foregroundStyle(ZhuangziTheme.parchment)
-                            .padding(16)
-                            .background(ZhuangziTheme.raisedInk, in: RoundedRectangle(cornerRadius: 16))
+                            .padding(17)
+                            .background(ZhuangziTheme.raisedInk, in: RoundedRectangle(cornerRadius: 17))
                         }
+                        .buttonStyle(.plain)
                     }
                 }
-
-                Text(
-                    "The complete 33-chapter English edition will appear here only after "
-                        + "the Chinese master and editorial adaptation pass review."
-                )
-                .font(.footnote)
-                .foregroundStyle(ZhuangziTheme.muted)
-                .padding(.bottom, 16)
             }
             .padding(22)
         }
         .background(ZhuangziTheme.background.ignoresSafeArea())
-        .navigationDestination(for: ParableSummary.self) { parable in
-            ParableDevelopmentView(parable: parable, narration: narration, saved: saved)
+        .navigationDestination(for: ZhuangziChapter.self) { chapter in
+            ChapterReaderView(chapter: chapter, chapters: chapters, saved: saved)
         }
+    }
+
+    private var reviewBanner: some View {
+        HStack(alignment: .top, spacing: 13) {
+            Image(systemName: "doc.text.magnifyingglass")
+                .font(.title3)
+                .foregroundStyle(ZhuangziTheme.ember)
+            VStack(alignment: .leading, spacing: 5) {
+                Text("中文母稿审阅版")
+                    .font(.headline)
+                    .foregroundStyle(ZhuangziTheme.parchment)
+                Text("33 篇公版古文已完整载入；导读与解读为内部编辑稿。当前 TestFlight 全部开放。")
+                    .font(.footnote)
+                    .foregroundStyle(ZhuangziTheme.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(17)
+        .background(ZhuangziTheme.raisedInk, in: RoundedRectangle(cornerRadius: 18))
+        .overlay(
+            RoundedRectangle(cornerRadius: 18)
+                .stroke(ZhuangziTheme.ember.opacity(0.28), lineWidth: 1)
+        )
     }
 }
 
-private struct FeaturedParableCard: View {
-    let parable: ParableSummary
+private struct FeaturedChapterCard: View {
+    let chapter: ZhuangziChapter
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 22) {
+        VStack(alignment: .leading, spacing: 20) {
             HStack {
-                Text("FEATURED PARABLE")
-                    .font(.caption2.weight(.bold))
-                    .tracking(1.7)
+                Text("从这里开始")
+                    .font(.caption.weight(.bold))
+                    .tracking(2)
                     .foregroundStyle(ZhuangziTheme.ember)
                 Spacer()
                 Image(systemName: "arrow.up.right")
                     .foregroundStyle(ZhuangziTheme.jade)
             }
-            Spacer(minLength: 26)
-            Image(systemName: "butterfly")
+            Spacer(minLength: 24)
+            Image(systemName: "bird")
                 .font(.system(size: 38, weight: .light))
                 .foregroundStyle(ZhuangziTheme.jade)
-            Text(parable.title)
-                .font(.system(size: 30, weight: .semibold, design: .serif))
+            Text(chapter.title)
+                .font(.system(size: 34, weight: .semibold, design: .serif))
                 .foregroundStyle(ZhuangziTheme.parchment)
+            Text(chapter.overview)
+                .font(.subheadline)
+                .foregroundStyle(ZhuangziTheme.muted)
+                .lineLimit(3)
+                .lineSpacing(3)
             HStack {
-                Text(parable.chapterTitle)
+                Text("\(chapter.division.chineseTitle) · 第一篇")
                 Spacer()
-                Text("\(parable.estimatedMinutes) min")
+                Text("约 \(chapter.estimatedMinutes) 分钟")
             }
             .font(.caption)
             .foregroundStyle(ZhuangziTheme.muted)
         }
         .padding(22)
-        .frame(maxWidth: .infinity, minHeight: 290, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: 320, alignment: .leading)
         .background(
             LinearGradient(
-                colors: [ZhuangziTheme.raisedInk, ZhuangziTheme.jade.opacity(0.12)],
+                colors: [ZhuangziTheme.raisedInk, ZhuangziTheme.jade.opacity(0.13)],
                 startPoint: .topLeading,
                 endPoint: .bottomTrailing
             ),
@@ -146,16 +174,27 @@ private struct FeaturedParableCard: View {
     }
 }
 
-private struct StoriesView: View {
-    @Bindable var narration: NarrationPreparationModel
+private struct ChaptersView: View {
+    let chapters: [ZhuangziChapter]
     @Bindable var saved: ZhuangziSavedStore
     @State private var searchText = ""
-    @State private var selectedTheme: String?
+    @State private var selectedDivision: ZhuangziDivision?
 
-    private var results: [ParableSummary] {
-        ParableAtlas.filter(
-            ZhuangziDevelopmentCatalog.featured,
-            using: ParableAtlasQuery(text: searchText, theme: selectedTheme)
+    init(
+        chapters: [ZhuangziChapter],
+        saved: ZhuangziSavedStore,
+        initialDivision: ZhuangziDivision? = nil
+    ) {
+        self.chapters = chapters
+        self.saved = saved
+        _selectedDivision = State(initialValue: initialDivision)
+    }
+
+    private var results: [ZhuangziChapter] {
+        ZhuangziChineseReviewCatalog.filter(
+            chapters,
+            searchText: searchText,
+            division: selectedDivision
         )
     }
 
@@ -163,28 +202,19 @@ private struct StoriesView: View {
         ZStack {
             ZhuangziTheme.background.ignoresSafeArea()
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    Text("Parable Atlas")
+                VStack(alignment: .leading, spacing: 18) {
+                    Text("三十三篇")
                         .font(.system(size: 34, weight: .medium, design: .serif))
                         .foregroundStyle(ZhuangziTheme.parchment)
-                    Text("Enter through a story, a voice, or a question.")
+                    Text("按内篇、外篇和杂篇阅读，也可以搜索主题或解读内容。")
                         .foregroundStyle(ZhuangziTheme.muted)
 
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack {
-                            FilterChip(title: "All", selected: selectedTheme == nil) { selectedTheme = nil }
-                            ForEach(["Freedom", "Transformation", "Usefulness", "Perspective"], id: \.self) { theme in
-                                FilterChip(title: theme, selected: selectedTheme == theme) {
-                                    selectedTheme = theme
-                                }
-                            }
-                        }
-                    }
+                    divisionPicker
 
                     LazyVStack(spacing: 11) {
-                        ForEach(results) { parable in
-                            NavigationLink(value: parable) {
-                                ParableRow(parable: parable)
+                        ForEach(results) { chapter in
+                            NavigationLink(value: chapter) {
+                                ChapterRow(chapter: chapter, isSaved: saved.contains(chapter))
                             }
                             .buttonStyle(.plain)
                         }
@@ -193,167 +223,85 @@ private struct StoriesView: View {
                 .padding(22)
             }
         }
-        .searchable(text: $searchText, prompt: "Story, person, or alias")
-        .navigationDestination(for: ParableSummary.self) { parable in
-            ParableDevelopmentView(parable: parable, narration: narration, saved: saved)
+        .searchable(text: $searchText, prompt: "篇名、主题或内容")
+        .navigationDestination(for: ZhuangziChapter.self) { chapter in
+            ChapterReaderView(chapter: chapter, chapters: chapters, saved: saved)
         }
+    }
+
+    private var divisionPicker: some View {
+        Picker("分部", selection: $selectedDivision) {
+            Text("全部").tag(nil as ZhuangziDivision?)
+            ForEach(ZhuangziDivision.allCases, id: \.self) { division in
+                Text(division.chineseTitle).tag(division as ZhuangziDivision?)
+            }
+        }
+        .pickerStyle(.segmented)
     }
 }
 
-private struct FilterChip: View {
-    let title: String
-    let selected: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Text(title)
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(selected ? ZhuangziTheme.ink : ZhuangziTheme.parchment)
-                .padding(.horizontal, 14)
-                .padding(.vertical, 9)
-                .background(selected ? ZhuangziTheme.jade : ZhuangziTheme.raisedInk, in: Capsule())
-        }
-    }
-}
-
-private struct ParableRow: View {
-    let parable: ParableSummary
+private struct ChapterRow: View {
+    let chapter: ZhuangziChapter
+    let isSaved: Bool
 
     var body: some View {
         HStack(spacing: 14) {
-            Circle()
-                .fill(parable.isFree ? ZhuangziTheme.jade : ZhuangziTheme.raisedInk)
-                .frame(width: 42, height: 42)
-                .overlay(Image(systemName: parable.isFree ? "book.pages" : "lock").foregroundStyle(ZhuangziTheme.ink))
+            ZStack {
+                Circle().fill(ZhuangziTheme.jade.opacity(0.16))
+                Text(String(format: "%02d", chapter.number))
+                    .font(.caption.monospacedDigit().weight(.bold))
+                    .foregroundStyle(ZhuangziTheme.jade)
+            }
+            .frame(width: 44, height: 44)
+
             VStack(alignment: .leading, spacing: 4) {
-                Text(parable.title).font(.headline).foregroundStyle(ZhuangziTheme.parchment)
-                Text("\(parable.division.title) · \(parable.estimatedMinutes) min")
+                HStack {
+                    Text(chapter.title)
+                        .font(.headline)
+                        .foregroundStyle(ZhuangziTheme.parchment)
+                    if isSaved {
+                        Image(systemName: "bookmark.fill")
+                            .font(.caption)
+                            .foregroundStyle(ZhuangziTheme.ember)
+                    }
+                }
+                Text("\(chapter.division.chineseTitle) · 约 \(chapter.estimatedMinutes) 分钟")
                     .font(.caption)
                     .foregroundStyle(ZhuangziTheme.muted)
             }
             Spacer()
-            Image(systemName: "chevron.right").foregroundStyle(ZhuangziTheme.muted)
+            Image(systemName: "chevron.right")
+                .foregroundStyle(ZhuangziTheme.muted)
         }
         .padding(15)
         .background(ZhuangziTheme.raisedInk, in: RoundedRectangle(cornerRadius: 17))
     }
 }
 
-private struct ParableDevelopmentView: View {
-    let parable: ParableSummary
-    @Bindable var narration: NarrationPreparationModel
-    @Bindable var saved: ZhuangziSavedStore
-    @State private var original = OriginalTextDisclosure()
-
-    var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
-                Text(parable.division.title.uppercased())
-                    .font(.caption.weight(.semibold))
-                    .tracking(2)
-                    .foregroundStyle(ZhuangziTheme.jade)
-                Text(parable.title)
-                    .font(.system(size: 38, weight: .medium, design: .serif))
-                    .foregroundStyle(ZhuangziTheme.parchment)
-                Text(parable.chapterTitle)
-                    .foregroundStyle(ZhuangziTheme.muted)
-
-                Button {
-                    narration.requestPreparation(trigger: .listenIntent)
-                } label: {
-                    Label(
-                        narration.isReady ? "Narration Ready" : "Listen",
-                        systemImage: narration.isReady ? "checkmark.circle.fill" : "headphones"
-                    )
-                    .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.borderedProminent)
-                .tint(ZhuangziTheme.jade)
-                .foregroundStyle(ZhuangziTheme.ink)
-
-                if narration.isPreparationRequested, !narration.isReady {
-                    VStack(alignment: .leading, spacing: 8) {
-                        Text(narration.statusText)
-                            .font(.footnote.weight(.semibold))
-                        if let progress = narration.downloadState.progress {
-                            ProgressView(value: progress).tint(ZhuangziTheme.jade)
-                        }
-                    }
-                    .foregroundStyle(ZhuangziTheme.muted)
-                }
-
-                VStack(alignment: .leading, spacing: 12) {
-                    Label("Editorial gate active", systemImage: "checkmark.seal")
-                        .font(.headline)
-                        .foregroundStyle(ZhuangziTheme.ember)
-                    Text(
-                        "Story text is intentionally absent from this development build until "
-                            + "the Chinese master is approved and the English edition is rewritten "
-                            + "for contemporary Western readers."
-                    )
-                    .foregroundStyle(ZhuangziTheme.parchment.opacity(0.82))
-                }
-                .padding(18)
-                .background(ZhuangziTheme.raisedInk, in: RoundedRectangle(cornerRadius: 18))
-
-                DisclosureGroup(isExpanded: Binding(
-                    get: { original.isExpanded },
-                    set: { value in original = OriginalTextDisclosure(isExpanded: value) }
-                )) {
-                    Text("Original Text will be available here as an optional reference layer after editorial approval.")
-                        .font(.footnote)
-                        .foregroundStyle(ZhuangziTheme.muted)
-                        .padding(.top, 12)
-                } label: {
-                    Text("Original Text")
-                        .font(.headline)
-                        .foregroundStyle(ZhuangziTheme.parchment)
-                }
-                .tint(ZhuangziTheme.jade)
-                .padding(18)
-                .background(ZhuangziTheme.raisedInk, in: RoundedRectangle(cornerRadius: 18))
-            }
-            .padding(22)
-        }
-        .background(ZhuangziTheme.background.ignoresSafeArea())
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    saved.toggle(parable)
-                } label: {
-                    Image(systemName: saved.contains(parable) ? "bookmark.fill" : "bookmark")
-                }
-                .accessibilityLabel(saved.contains(parable) ? "Remove Bookmark" : "Add Bookmark")
-            }
-        }
-    }
-}
-
 private struct SavedView: View {
-    @Bindable var narration: NarrationPreparationModel
+    let chapters: [ZhuangziChapter]
     @Bindable var saved: ZhuangziSavedStore
 
-    private var parables: [ParableSummary] {
-        saved.savedParables(in: ZhuangziDevelopmentCatalog.featured)
+    private var savedChapters: [ZhuangziChapter] {
+        saved.savedChapters(in: chapters)
     }
 
     var body: some View {
         ZStack {
             ZhuangziTheme.background.ignoresSafeArea()
-            if parables.isEmpty {
+            if savedChapters.isEmpty {
                 ContentUnavailableView(
-                    "No Saved Stories",
+                    "还没有书签",
                     systemImage: "bookmark",
-                    description: Text("Save a passage or parable to return to it here.")
+                    description: Text("在任意篇章右上角添加书签，之后可以从这里继续阅读。")
                 )
                 .foregroundStyle(ZhuangziTheme.parchment)
             } else {
                 ScrollView {
                     LazyVStack(spacing: 11) {
-                        ForEach(parables) { parable in
-                            NavigationLink(value: parable) {
-                                ParableRow(parable: parable)
+                        ForEach(savedChapters) { chapter in
+                            NavigationLink(value: chapter) {
+                                ChapterRow(chapter: chapter, isSaved: true)
                             }
                             .buttonStyle(.plain)
                         }
@@ -362,9 +310,9 @@ private struct SavedView: View {
                 }
             }
         }
-        .navigationTitle("Saved")
-        .navigationDestination(for: ParableSummary.self) { parable in
-            ParableDevelopmentView(parable: parable, narration: narration, saved: saved)
+        .navigationTitle("书签")
+        .navigationDestination(for: ZhuangziChapter.self) { chapter in
+            ChapterReaderView(chapter: chapter, chapters: chapters, saved: saved)
         }
     }
 }
