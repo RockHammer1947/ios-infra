@@ -42,6 +42,15 @@
       "maxSynthesisCacheBytes": 100000000
     }
   },
+  "analytics": {
+    "mode": "app-scoped-pseudonymous",
+    "enabledByDefault": true,
+    "rawContentCollection": false,
+    "preciseLocationCollection": false,
+    "accountIdentifierCollection": false,
+    "deletionControl": "in-app",
+    "transport": "unconfigured"
+  },
   "commerce": {
     "entitlementId": "zhuangzi-full-access",
     "iosProductId": "com.rockhammerlabs.zhuangzi.fullaccess",

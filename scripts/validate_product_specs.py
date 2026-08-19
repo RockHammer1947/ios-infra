@@ -234,6 +234,23 @@ def validate_product(spec_path: Path, repository_root: Path, release: bool = Fal
     hard_cache = integer_value(policy.get("maxSynthesisCacheBytes"), f"{spec_path}.narration.deliveryPolicy.maxSynthesisCacheBytes", 1)
     require(soft_cache <= hard_cache, f"{spec_path} synthesis cache budgets are reversed")
 
+    analytics = object_value(spec.get("analytics"), f"{spec_path}.analytics")
+    require(analytics.get("mode") == "app-scoped-pseudonymous", f"{spec_path} has invalid analytics scope")
+    require(isinstance(analytics.get("enabledByDefault"), bool),
+            f"{spec_path}.analytics.enabledByDefault must be a boolean")
+    require(analytics.get("rawContentCollection") is False,
+            f"{spec_path} analytics must not collect raw content")
+    require(analytics.get("preciseLocationCollection") is False,
+            f"{spec_path} analytics must not collect precise location")
+    require(analytics.get("accountIdentifierCollection") is False,
+            f"{spec_path} analytics must not collect account identifiers")
+    require(analytics.get("deletionControl") == "in-app",
+            f"{spec_path} analytics must expose in-app deletion")
+    analytics_transport = analytics.get("transport")
+    require(analytics_transport in {"unconfigured", "posthog"}, f"{spec_path} has invalid analytics transport")
+    if release:
+        require(analytics_transport != "unconfigured", f"{product_id} analytics transport is not configured")
+
     commerce = object_value(spec.get("commerce"), f"{spec_path}.commerce")
     string_value(commerce.get("entitlementId"), f"{spec_path}.commerce.entitlementId")
     string_value(commerce.get("iosProductId"), f"{spec_path}.commerce.iosProductId")

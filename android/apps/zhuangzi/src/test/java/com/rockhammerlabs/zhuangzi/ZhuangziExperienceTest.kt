@@ -7,6 +7,17 @@ import org.junit.Test
 
 class ZhuangziExperienceTest {
     @Test
+    fun `saved state toggles stable parable identifiers`() {
+        val parable = DevelopmentCatalog.featured.first()
+
+        val saved = SavedParableState().toggling(parable.id)
+        val removed = saved.toggling(parable.id)
+
+        assertTrue(parable.id in saved.ids)
+        assertTrue(parable.id !in removed.ids)
+    }
+
+    @Test
     fun `original text starts collapsed`() {
         val disclosure = OriginalTextDisclosure()
         assertFalse(disclosure.isExpanded)

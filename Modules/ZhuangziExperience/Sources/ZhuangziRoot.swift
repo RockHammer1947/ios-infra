@@ -1,3 +1,4 @@
+import ModelDelivery
 import Purchases
 import SwiftUI
 
@@ -5,22 +6,33 @@ public struct ZhuangziRoot: View {
     @State private var store = StoreModel(
         productIDs: ["com.rockhammerlabs.zhuangzi.fullaccess"]
     )
+    @State private var narration = NarrationPreparationModel()
+    @State private var saved = ZhuangziSavedStore()
 
     public init() {}
 
     public var body: some View {
         TabView {
-            NavigationStack { WanderView() }
+            NavigationStack { WanderView(narration: narration, saved: saved) }
                 .tabItem { Label("Wander", systemImage: "sparkles") }
-            NavigationStack { StoriesView() }
+            NavigationStack { StoriesView(narration: narration, saved: saved) }
                 .tabItem { Label("Stories", systemImage: "point.3.connected.trianglepath.dotted") }
-            NavigationStack { SavedView() }
+            NavigationStack { SavedView(narration: narration, saved: saved) }
                 .tabItem { Label("Saved", systemImage: "bookmark") }
-            NavigationStack { ZhuangziSettingsView(store: store) }
+            NavigationStack { ZhuangziSettingsView(store: store, narration: narration) }
                 .tabItem { Label("Settings", systemImage: "slider.horizontal.3") }
         }
         .tint(ZhuangziTheme.jade)
         .preferredColorScheme(.dark)
+        .sheet(item: $narration.prompt) { prompt in
+            NarrationPreparationDisclosure(
+                prompt: prompt,
+                downloadSizeText: narration.downloadSizeText,
+                useWiFiOnly: narration.approveWiFiOnly,
+                useCellular: narration.approveCellular,
+                deferPreparation: narration.deferPreparation
+            )
+        }
         .task {
             await store.refresh()
             if store.products.isEmpty {
@@ -31,6 +43,8 @@ public struct ZhuangziRoot: View {
 }
 
 private struct WanderView: View {
+    @Bindable var narration: NarrationPreparationModel
+    @Bindable var saved: ZhuangziSavedStore
     private let featured = ZhuangziDevelopmentCatalog.featured[0]
 
     var body: some View {
@@ -81,7 +95,7 @@ private struct WanderView: View {
         }
         .background(ZhuangziTheme.background.ignoresSafeArea())
         .navigationDestination(for: ParableSummary.self) { parable in
-            ParableDevelopmentView(parable: parable)
+            ParableDevelopmentView(parable: parable, narration: narration, saved: saved)
         }
     }
 }
@@ -133,6 +147,8 @@ private struct FeaturedParableCard: View {
 }
 
 private struct StoriesView: View {
+    @Bindable var narration: NarrationPreparationModel
+    @Bindable var saved: ZhuangziSavedStore
     @State private var searchText = ""
     @State private var selectedTheme: String?
 
@@ -179,7 +195,7 @@ private struct StoriesView: View {
         }
         .searchable(text: $searchText, prompt: "Story, person, or alias")
         .navigationDestination(for: ParableSummary.self) { parable in
-            ParableDevelopmentView(parable: parable)
+            ParableDevelopmentView(parable: parable, narration: narration, saved: saved)
         }
     }
 }
@@ -226,6 +242,8 @@ private struct ParableRow: View {
 
 private struct ParableDevelopmentView: View {
     let parable: ParableSummary
+    @Bindable var narration: NarrationPreparationModel
+    @Bindable var saved: ZhuangziSavedStore
     @State private var original = OriginalTextDisclosure()
 
     var body: some View {
@@ -240,6 +258,30 @@ private struct ParableDevelopmentView: View {
                     .foregroundStyle(ZhuangziTheme.parchment)
                 Text(parable.chapterTitle)
                     .foregroundStyle(ZhuangziTheme.muted)
+
+                Button {
+                    narration.requestPreparation(trigger: .listenIntent)
+                } label: {
+                    Label(
+                        narration.isReady ? "Narration Ready" : "Listen",
+                        systemImage: narration.isReady ? "checkmark.circle.fill" : "headphones"
+                    )
+                    .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(ZhuangziTheme.jade)
+                .foregroundStyle(ZhuangziTheme.ink)
+
+                if narration.isPreparationRequested, !narration.isReady {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(narration.statusText)
+                            .font(.footnote.weight(.semibold))
+                        if let progress = narration.downloadState.progress {
+                            ProgressView(value: progress).tint(ZhuangziTheme.jade)
+                        }
+                    }
+                    .foregroundStyle(ZhuangziTheme.muted)
+                }
 
                 VStack(alignment: .leading, spacing: 12) {
                     Label("Editorial gate active", systemImage: "checkmark.seal")
@@ -277,23 +319,52 @@ private struct ParableDevelopmentView: View {
         .background(ZhuangziTheme.background.ignoresSafeArea())
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
-                Button(action: {}, label: { Image(systemName: "bookmark") })
+                Button {
+                    saved.toggle(parable)
+                } label: {
+                    Image(systemName: saved.contains(parable) ? "bookmark.fill" : "bookmark")
+                }
+                .accessibilityLabel(saved.contains(parable) ? "Remove Bookmark" : "Add Bookmark")
             }
         }
     }
 }
 
 private struct SavedView: View {
+    @Bindable var narration: NarrationPreparationModel
+    @Bindable var saved: ZhuangziSavedStore
+
+    private var parables: [ParableSummary] {
+        saved.savedParables(in: ZhuangziDevelopmentCatalog.featured)
+    }
+
     var body: some View {
         ZStack {
             ZhuangziTheme.background.ignoresSafeArea()
-            ContentUnavailableView(
-                "No Saved Stories",
-                systemImage: "bookmark",
-                description: Text("Save a passage or parable to return to it here.")
-            )
-            .foregroundStyle(ZhuangziTheme.parchment)
+            if parables.isEmpty {
+                ContentUnavailableView(
+                    "No Saved Stories",
+                    systemImage: "bookmark",
+                    description: Text("Save a passage or parable to return to it here.")
+                )
+                .foregroundStyle(ZhuangziTheme.parchment)
+            } else {
+                ScrollView {
+                    LazyVStack(spacing: 11) {
+                        ForEach(parables) { parable in
+                            NavigationLink(value: parable) {
+                                ParableRow(parable: parable)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(22)
+                }
+            }
         }
         .navigationTitle("Saved")
+        .navigationDestination(for: ParableSummary.self) { parable in
+            ParableDevelopmentView(parable: parable, narration: narration, saved: saved)
+        }
     }
 }

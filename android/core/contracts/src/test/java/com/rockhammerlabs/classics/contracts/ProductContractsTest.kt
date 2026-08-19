@@ -7,6 +7,19 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ProductContractsTest {
+    @Test
+    fun `product analytics uses closed coarse buckets`() {
+        val event = ProductAnalyticsEvent.readingSession(
+            unitId = UnitId("zhuangzi.chapter.02"),
+            mode = ReadingModeId.Story,
+            activeSeconds = 187,
+            completionFraction = 0.62,
+        )
+
+        assertEquals(AnalyticsDurationBucket.TwoToTenMinutes, event.duration)
+        assertEquals(AnalyticsCompletionBucket.Half, event.completion)
+    }
+
     private val productId = ProductId("zhuangzi")
     private val entitlementId = EntitlementId("zhuangzi-full-access")
     private val grantId = AccessGrantId("zhuangzi.free.butterfly-dream")

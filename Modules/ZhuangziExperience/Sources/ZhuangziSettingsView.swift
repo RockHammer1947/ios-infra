@@ -1,4 +1,5 @@
 import Foundation
+import ModelDelivery
 import Purchases
 import SwiftUI
 
@@ -10,6 +11,7 @@ private enum NarrationStyle: String, CaseIterable, Identifiable {
 
 struct ZhuangziSettingsView: View {
     @Bindable var store: StoreModel
+    @Bindable var narration: NarrationPreparationModel
     @AppStorage("zhuangzi.narrationStyle") private var narrationStyle = NarrationStyle.singleNarrator.rawValue
     @AppStorage("zhuangzi.productAnalyticsEnabled") private var analyticsEnabled = true
     @State private var purchaseMessage: String?
@@ -25,12 +27,20 @@ struct ZhuangziSettingsView: View {
                 HStack {
                     VStack(alignment: .leading) {
                         Text("Narration Resources")
-                        Text("Not prepared")
+                        Text(narration.statusText)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
                     Spacer()
-                    Button("Prepare") {}
+                    Button("Prepare") {
+                        narration.requestPreparation(trigger: .settingsPrepare)
+                    }
+                }
+                if let progress = narration.downloadState.progress, !narration.isReady {
+                    ProgressView(value: progress)
+                }
+                if narration.downloadState.canRetry {
+                    Button("Retry Narration Setup", action: narration.retry)
                 }
             }
             Section("Reading") {

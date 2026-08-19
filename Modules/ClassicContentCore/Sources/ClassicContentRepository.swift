@@ -179,42 +179,7 @@ public struct InMemoryClassicContentRepository: ClassicContentRepository {
             let metadataMatches = source.title.localizedCaseInsensitiveContains(query.text)
                 || source.synopsis.localizedCaseInsensitiveContains(query.text)
             for section in source.sections {
-                var sectionResults: [ContentSearchResult] = []
-                for block in section.blocks
-                    where block.text.localizedCaseInsensitiveContains(query.text)
-                    && authorizer.canAccess(
-                        blockID: block.id,
-                        in: source,
-                        mode: readingMode(for: block.kind),
-                        context: access
-                    ) {
-                    sectionResults.append(ContentSearchResult(
-                        unitID: source.id,
-                        sectionID: section.id,
-                        blockID: block.id,
-                        title: section.title,
-                        matchedText: block.text
-                    ))
-                }
-                if sectionResults.isEmpty,
-                   section.title.localizedCaseInsensitiveContains(query.text),
-                   section.blocks.contains(where: { block in
-                       authorizer.canAccess(
-                           blockID: block.id,
-                           in: source,
-                           mode: readingMode(for: block.kind),
-                           context: access
-                       )
-                   }) {
-                    sectionResults.append(ContentSearchResult(
-                        unitID: source.id,
-                        sectionID: section.id,
-                        blockID: nil,
-                        title: section.title,
-                        matchedText: nil
-                    ))
-                }
-                results.append(contentsOf: sectionResults)
+                results.append(contentsOf: search(query, in: section, source: source, access: access))
             }
             if metadataMatches, results.isEmpty {
                 results.append(ContentSearchResult(
@@ -227,6 +192,49 @@ public struct InMemoryClassicContentRepository: ClassicContentRepository {
             }
             return results
         }
+    }
+
+    private func search(
+        _ query: SearchQuery,
+        in section: ReadingSection,
+        source: ReadingUnit,
+        access: AccessContext
+    ) -> [ContentSearchResult] {
+        let blockResults = section.blocks.compactMap { block -> ContentSearchResult? in
+            guard block.text.localizedCaseInsensitiveContains(query.text),
+                  authorizer.canAccess(
+                      blockID: block.id,
+                      in: source,
+                      mode: readingMode(for: block.kind),
+                      context: access
+                  )
+            else { return nil }
+            return ContentSearchResult(
+                unitID: source.id,
+                sectionID: section.id,
+                blockID: block.id,
+                title: section.title,
+                matchedText: block.text
+            )
+        }
+        if !blockResults.isEmpty { return blockResults }
+        guard section.title.localizedCaseInsensitiveContains(query.text),
+              section.blocks.contains(where: { block in
+                  authorizer.canAccess(
+                      blockID: block.id,
+                      in: source,
+                      mode: readingMode(for: block.kind),
+                      context: access
+                  )
+              })
+        else { return [] }
+        return [ContentSearchResult(
+            unitID: source.id,
+            sectionID: section.id,
+            blockID: nil,
+            title: section.title,
+            matchedText: nil
+        )]
     }
 
     private func readingMode(for kind: ContentBlockKind) -> ReadingModeID {

@@ -60,6 +60,7 @@ tasks.matching { it.name == "preDebugBuild" || it.name == "preReleaseBuild" }.co
 
 dependencies {
     implementation(dependencies.project(":core:contracts"))
+    implementation(dependencies.project(":core:purchases"))
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)
 

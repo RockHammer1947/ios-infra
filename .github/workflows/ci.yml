@@ -41,3 +41,21 @@ jobs:
     uses: ./.github/workflows/reusable-ios-ci.yml
     with:
       scheme: Zhuangzi
+
+  zhuangzi-contracts:
+    name: Zhuangzi shared contracts
+    uses: ./.github/workflows/reusable-ios-ci.yml
+    with:
+      scheme: ProductContracts
+
+  zhuangzi-model-delivery:
+    name: Zhuangzi model-delivery policy
+    uses: ./.github/workflows/reusable-ios-ci.yml
+    with:
+      scheme: ModelDelivery
+
+  zhuangzi-experience:
+    name: Zhuangzi experience
+    uses: ./.github/workflows/reusable-ios-ci.yml
+    with:
+      scheme: ZhuangziExperience

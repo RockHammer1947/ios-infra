@@ -7,6 +7,7 @@ public protocol RemoteModelManaging: AnyObject {
     var isApplicationActive: Bool { get }
     func startIfNeeded()
     func retry()
+    func setAllowsCellularAccess(_ allowed: Bool)
 }
 
 /// Coordinates durable store scanning, one background Range transfer, and the
@@ -140,6 +141,10 @@ public final class RemoteModelManager: RemoteModelManaging {
         bootstrapping = false
         state.transition(to: .queued)
         startIfNeeded()
+    }
+
+    public func setAllowsCellularAccess(_ allowed: Bool) {
+        transferDriver.allowsCellularAccess = allowed
     }
 
     public func setApplicationActive(_ active: Bool) {

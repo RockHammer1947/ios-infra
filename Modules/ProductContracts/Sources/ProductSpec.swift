@@ -8,12 +8,13 @@ public struct ProductSpec: Codable, Hashable, Sendable {
     public let work: ProductWorkSpec
     public let experience: ProductExperienceSpec
     public let narration: ProductNarrationSpec
+    public let analytics: ProductAnalyticsSpec
     public let commerce: ProductCommerceSpec
 
     enum CodingKeys: String, CodingKey {
         case schemaVersion
         case productID = "productId"
-        case identity, storeSpec, work, experience, narration, commerce
+        case identity, storeSpec, work, experience, narration, analytics, commerce
     }
 }
 
@@ -108,6 +109,29 @@ public struct ProductCommerceSpec: Codable, Hashable, Sendable {
     }
 }
 
+public enum ProductAnalyticsMode: String, Codable, Hashable, Sendable {
+    case appScopedPseudonymous = "app-scoped-pseudonymous"
+}
+
+public enum ProductAnalyticsDeletionControl: String, Codable, Hashable, Sendable {
+    case inApp = "in-app"
+}
+
+public enum ProductAnalyticsTransport: String, Codable, Hashable, Sendable {
+    case unconfigured
+    case posthog
+}
+
+public struct ProductAnalyticsSpec: Codable, Hashable, Sendable {
+    public let mode: ProductAnalyticsMode
+    public let enabledByDefault: Bool
+    public let rawContentCollection: Bool
+    public let preciseLocationCollection: Bool
+    public let accountIdentifierCollection: Bool
+    public let deletionControl: ProductAnalyticsDeletionControl
+    public let transport: ProductAnalyticsTransport
+}
+
 public enum ProductSpecViolation: Hashable, Sendable {
     case unsupportedSchemaVersion(Int)
     case unknownFeature(FeatureID)
@@ -117,6 +141,7 @@ public enum ProductSpecViolation: Hashable, Sendable {
     case requiredResourcesExceedBudget(required: Int64, maximum: Int64)
     case synthesisCacheBudgetInvalid
     case initialDisclosureDisabled
+    case unsafeAnalyticsCollection
 }
 
 public enum ProductSpecValidator {
@@ -162,6 +187,11 @@ public enum ProductSpecValidator {
         }
         if !spec.narration.deliveryPolicy.initialDisclosureRequired {
             violations.append(.initialDisclosureDisabled)
+        }
+        if spec.analytics.rawContentCollection
+            || spec.analytics.preciseLocationCollection
+            || spec.analytics.accountIdentifierCollection {
+            violations.append(.unsafeAnalyticsCollection)
         }
         return violations
     }

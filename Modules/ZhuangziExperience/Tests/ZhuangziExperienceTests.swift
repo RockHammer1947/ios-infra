@@ -24,8 +24,9 @@ struct ZhuangziExperienceTests {
 
     @Test("All five development entries represent the approved free grants")
     func fiveFreeEntries() {
+        let allAreFree = ZhuangziDevelopmentCatalog.featured.allSatisfy(\.isFree)
         #expect(ZhuangziDevelopmentCatalog.featured.count == 5)
-        #expect(ZhuangziDevelopmentCatalog.featured.allSatisfy(\.isFree))
+        #expect(allAreFree)
     }
 
     @Test("Unlock remains available regardless of free-story progress")

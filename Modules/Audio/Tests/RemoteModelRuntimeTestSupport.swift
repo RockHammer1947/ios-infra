@@ -19,6 +19,7 @@ func waitForRuntimeCondition(
 @MainActor
 final class RuntimeTransferDriver: RemoteModelTransferDriving {
     var eventHandler: (@MainActor (RemoteModelTransferEvent) -> Void)?
+    var allowsCellularAccess = true
     private(set) var started: [RemoteModelTransferDescriptor] = []
     private let restored: [RemoteModelRestoredTransfer]
 

@@ -74,6 +74,41 @@ class ProductSpecTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("appleFamilySharing differs", result.stderr)
 
+    def test_raw_content_analytics_is_rejected(self) -> None:
+        _, product = self.copy_product()
+        spec_path = product / "product.json"
+        spec = json.loads(spec_path.read_text(encoding="utf-8"))
+        spec["analytics"]["rawContentCollection"] = True
+        spec_path.write_text(json.dumps(spec), encoding="utf-8")
+
+        result = self.run_validator(
+            "--repository-root", str(REPOSITORY),
+            "--spec", str(spec_path),
+        )
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("must not collect raw content", result.stderr)
+
+    def test_release_gate_rejects_unconfigured_analytics_transport(self) -> None:
+        _, product = self.copy_product()
+        content_path = product / "Content" / "manifest.json"
+        content = json.loads(content_path.read_text(encoding="utf-8"))
+        content["releaseReady"] = True
+        content_path.write_text(json.dumps(content), encoding="utf-8")
+        store_path = product / "Store" / "store.json"
+        store = json.loads(store_path.read_text(encoding="utf-8"))
+        store["status"] = "ready"
+        store_path.write_text(json.dumps(store), encoding="utf-8")
+
+        result = self.run_validator(
+            "--repository-root", str(REPOSITORY),
+            "--spec", str(product / "product.json"),
+            "--release",
+        )
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("analytics transport is not configured", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

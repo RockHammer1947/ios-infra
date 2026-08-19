@@ -22,6 +22,8 @@ struct ProductSpecTests {
 
         #expect(spec.identity.displayName == "Zhuangzi: Taoist Stories")
         #expect(spec.narration.deliveryPolicy.activation == .afterUserConsent)
+        #expect(spec.analytics.mode == .appScopedPseudonymous)
+        #expect(spec.analytics.rawContentCollection == false)
         #expect(ProductSpecValidator.validate(
             spec,
             registeredFeatureIDs: features,
@@ -81,6 +83,15 @@ struct ProductSpecTests {
           "softSynthesisCacheBytes": 80000000,
           "maxSynthesisCacheBytes": 100000000
         }
+      },
+      "analytics": {
+        "mode": "app-scoped-pseudonymous",
+        "enabledByDefault": true,
+        "rawContentCollection": false,
+        "preciseLocationCollection": false,
+        "accountIdentifierCollection": false,
+        "deletionControl": "in-app",
+        "transport": "unconfigured"
       },
       "commerce": {
         "entitlementId": "zhuangzi-full-access",

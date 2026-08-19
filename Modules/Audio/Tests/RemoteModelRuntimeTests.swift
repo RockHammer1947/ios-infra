@@ -84,7 +84,12 @@ struct RemoteModelRuntimeTests {
         #expect(descriptor.request.value(forHTTPHeaderField: "Range") == "bytes=3-5")
         #expect(descriptor.request.url == URL(string: "https://models.example.test/fixture/model.onnx"))
         #expect(RemoteModelTransferDescriptor(taskDescription: descriptor.taskDescription) == descriptor)
-        #expect(RemoteModelBackgroundSession.identifier == "com.rockhammerlabs.changdao.remote-model-download")
+        #expect(RemoteModelBackgroundSession.identifier(
+            bundleIdentifier: "com.rockhammerlabs.changdao"
+        ) == "com.rockhammerlabs.changdao.remote-model-download")
+        #expect(RemoteModelBackgroundSession.identifier(
+            bundleIdentifier: "com.rockhammerlabs.zhuangzi"
+        ) == "com.rockhammerlabs.zhuangzi.remote-model-download")
     }
 
     @Test("A successful background completion is consumed instead of leaking task identifiers")

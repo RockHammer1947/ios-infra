@@ -33,6 +33,8 @@ let project = Project.app(
         .project(target: "AppCore", path: "../../Modules/AppCore"),
         .project(target: "ProductContracts", path: "../../Modules/ProductContracts"),
         .project(target: "ClassicContentCore", path: "../../Modules/ClassicContentCore"),
+        .project(target: "Audio", path: "../../Modules/Audio"),
+        .project(target: "ModelDelivery", path: "../../Modules/ModelDelivery"),
         .project(target: "Purchases", path: "../../Modules/Purchases"),
         .project(target: "ZhuangziExperience", path: "../../Modules/ZhuangziExperience"),
     ],

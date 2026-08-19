@@ -1,5 +1,8 @@
 package com.rockhammerlabs.zhuangzi
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -20,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Tune
@@ -40,11 +44,14 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -52,6 +59,12 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.rockhammerlabs.classics.purchases.GooglePlayPurchaseController
+import com.rockhammerlabs.classics.purchases.PurchaseAvailabilityPolicy
+import com.rockhammerlabs.classics.purchases.PurchaseConfiguration
+import com.rockhammerlabs.classics.purchases.PurchaseMessage
+import com.rockhammerlabs.classics.purchases.PurchaseState
+import com.rockhammerlabs.classics.purchases.SharedPreferencesPurchaseEntitlementStore
 
 private val Ink = Color(0xFF090C13)
 private val RaisedInk = Color(0xFF131721)
@@ -80,6 +93,27 @@ fun ZhuangziApp() {
     ) {
         var selectedTab by remember { mutableStateOf(RootTab.Wander) }
         var selectedParable by remember { mutableStateOf<ParableSummary?>(null) }
+        val context = LocalContext.current
+        val savedStore = remember(context) { SavedParableStore(context) }
+        val savedIDs = savedStore.state.ids
+        val purchases = remember(context) {
+            GooglePlayPurchaseController(
+                context = context,
+                configuration = PurchaseConfiguration(
+                    productId = "zhuangzi_full_access",
+                    fallbackPrice = "\$2.99",
+                ),
+                entitlements = SharedPreferencesPurchaseEntitlementStore(
+                    preferences = context.getSharedPreferences("zhuangzi-purchases", Context.MODE_PRIVATE),
+                    key = "full-access",
+                ),
+            )
+        }
+        val purchaseState by purchases.state.collectAsState()
+        DisposableEffect(purchases) {
+            purchases.connect()
+            onDispose { purchases.close() }
+        }
         Scaffold(
             containerColor = Ink,
             bottomBar = {
@@ -100,12 +134,26 @@ fun ZhuangziApp() {
         ) { padding ->
             Box(Modifier.fillMaxSize().background(Ink).padding(padding)) {
                 selectedParable?.let { parable ->
-                    ParableDevelopmentScreen(parable = parable, onBack = { selectedParable = null })
+                    ParableDevelopmentScreen(
+                        parable = parable,
+                        isSaved = parable.id in savedIDs,
+                        onToggleSaved = { savedStore.toggle(parable) },
+                        onBack = { selectedParable = null },
+                    )
                 } ?: when (selectedTab) {
                     RootTab.Wander -> WanderScreen(onOpen = { selectedParable = it })
                     RootTab.Stories -> StoriesScreen(onOpen = { selectedParable = it })
-                    RootTab.Saved -> EmptySavedScreen()
-                    RootTab.Settings -> SettingsScreen()
+                    RootTab.Saved -> SavedScreen(
+                        parables = DevelopmentCatalog.featured.filter { it.id in savedIDs },
+                        onOpen = { selectedParable = it },
+                    )
+                    RootTab.Settings -> SettingsScreen(
+                        purchaseState = purchaseState,
+                        onPurchase = {
+                            context.findActivity()?.let(purchases::launchPurchase)
+                        },
+                        onRestore = { purchases.refresh(userInitiated = true) },
+                    )
                 }
             }
         }
@@ -233,13 +281,29 @@ private fun StoriesScreen(onOpen: (ParableSummary) -> Unit) {
 }
 
 @Composable
-private fun ParableDevelopmentScreen(parable: ParableSummary, onBack: () -> Unit) {
+private fun ParableDevelopmentScreen(
+    parable: ParableSummary,
+    isSaved: Boolean,
+    onToggleSaved: () -> Unit,
+    onBack: () -> Unit,
+) {
     var disclosure by remember { mutableStateOf(OriginalTextDisclosure()) }
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(horizontal = 22.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        item { TextButton(onClick = onBack) { Text("Back") } }
+        item {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                TextButton(onClick = onBack) { Text("Back") }
+                Spacer(Modifier.weight(1f))
+                TextButton(onClick = onToggleSaved) {
+                    Icon(
+                        if (isSaved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
+                        contentDescription = if (isSaved) "Remove Bookmark" else "Add Bookmark",
+                    )
+                }
+            }
+        }
         item { Text(parable.division.title.uppercase(), color = Jade, fontSize = 12.sp) }
         item { Text(parable.title, color = Parchment, fontFamily = FontFamily.Serif, fontSize = 38.sp) }
         item { Text(parable.chapterTitle, color = Muted) }
@@ -271,7 +335,28 @@ private fun ParableDevelopmentScreen(parable: ParableSummary, onBack: () -> Unit
 }
 
 @Composable
-private fun EmptySavedScreen() {
+private fun SavedScreen(parables: List<ParableSummary>, onOpen: (ParableSummary) -> Unit) {
+    if (parables.isNotEmpty()) {
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(horizontal = 22.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            item { Spacer(Modifier.height(18.dp)) }
+            item { Text("Saved", color = Parchment, fontFamily = FontFamily.Serif, fontSize = 34.sp) }
+            items(parables, key = ParableSummary::id) { parable ->
+                Card(
+                    modifier = Modifier.fillMaxWidth().clickable { onOpen(parable) },
+                    colors = CardDefaults.cardColors(containerColor = RaisedInk),
+                ) {
+                    Column(Modifier.padding(17.dp)) {
+                        Text(parable.title, color = Parchment, fontWeight = FontWeight.SemiBold)
+                        Text(parable.chapterTitle, color = Muted, fontSize = 12.sp)
+                    }
+                }
+            }
+        }
+        return
+    }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Icon(Icons.Outlined.BookmarkBorder, contentDescription = null, tint = Jade, modifier = Modifier.size(42.dp))
@@ -282,7 +367,11 @@ private fun EmptySavedScreen() {
 }
 
 @Composable
-private fun SettingsScreen() {
+private fun SettingsScreen(
+    purchaseState: PurchaseState,
+    onPurchase: () -> Unit,
+    onRestore: () -> Unit,
+) {
     var analyticsEnabled by remember { mutableStateOf(true) }
     LazyColumn(
         modifier = Modifier.fillMaxSize().padding(horizontal = 22.dp),
@@ -294,8 +383,28 @@ private fun SettingsScreen() {
         item { SettingsRow("Narration Style", "Single Narrator") }
         item { SettingsRow("Narration Resources", "Not prepared") }
         item { SettingsHeader("Purchases") }
-        item { Button(onClick = {}, modifier = Modifier.fillMaxWidth()) { Text("Unlock Full Zhuangzi") } }
-        item { TextButton(onClick = {}, modifier = Modifier.fillMaxWidth()) { Text("Restore Purchases") } }
+        item {
+            Button(
+                onClick = onPurchase,
+                enabled = PurchaseAvailabilityPolicy.canPurchase(purchaseState),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text("Unlock Full Zhuangzi · ${purchaseState.price}")
+            }
+        }
+        item {
+            TextButton(
+                onClick = onRestore,
+                enabled = !purchaseState.loading,
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text("Restore Purchases") }
+        }
+        purchaseState.message?.let { message ->
+            item { Text(purchaseMessage(message), color = Muted, fontSize = 12.sp) }
+        }
+        if (purchaseState.unlocked) {
+            item { Text("Full Zhuangzi unlocked", color = Jade, fontWeight = FontWeight.SemiBold) }
+        }
         item { SettingsHeader("Privacy") }
         item {
             Row(Modifier.fillMaxWidth().padding(vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -305,6 +414,23 @@ private fun SettingsScreen() {
         }
         item { TextButton(onClick = {}, modifier = Modifier.fillMaxWidth()) { Text("Delete Product Analytics Data", color = Ember) } }
     }
+}
+
+private fun purchaseMessage(message: PurchaseMessage): String = when (message) {
+    PurchaseMessage.BillingUnavailable -> "This purchase is not available in the current storefront."
+    PurchaseMessage.PurchaseCancelled -> "Purchase cancelled."
+    PurchaseMessage.PurchasePending -> "Purchase pending approval."
+    PurchaseMessage.PurchaseFailed -> "The purchase could not be completed."
+    PurchaseMessage.RestoreFailed -> "Purchases could not be restored."
+    PurchaseMessage.Restored -> "Your purchase has been restored."
+    PurchaseMessage.NothingToRestore -> "No previous purchase was found for this Google Account."
+    PurchaseMessage.ConfirmationFailed -> "The purchase was made but confirmation is still pending."
+}
+
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
 }
 
 @Composable

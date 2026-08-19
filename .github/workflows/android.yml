@@ -70,6 +70,7 @@ jobs:
           :core:contracts:testDebugUnitTest
           :core:content:testDebugUnitTest
           :core:modeldelivery:testDebugUnitTest
+          :core:purchases:testDebugUnitTest
           :core:platform:testDebugUnitTest
           :apps:zhuangzi:testDebugUnitTest
           :apps:zhuangzi:lintDebug
