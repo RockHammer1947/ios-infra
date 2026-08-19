@@ -1,7 +1,7 @@
 # 经典独立 App 矩阵架构方案
 
-状态：Proposal / 待产品与技术评审
-版本：0.3
+状态：Proposal / 已完成首轮问题修订，待产品与技术批准
+版本：0.4
 日期：2026-08-19
 适用产品：Chang Dao、Zhuangzi，以及后续单作品经典 App
 
@@ -274,7 +274,9 @@ AccessGrant
 - validator 必须确认授权区间非空、引用存在、start/end 属于同一 Section、ordinal 顺序合法、只属于当前产品、没有越界或意外重叠，并与 PRD 要求的免费样本数量一致；
 - 购买完整权益后由 entitlement 覆盖范围判断，不逐条改写 AccessGrant。
 
-权限不能只由 UI 判断。`AccessContext` 必须包含 `productId`、当前 entitlement 和已激活 grant IDs，并作为读取正文、全文搜索、编译朗读计划和写入合成缓存的必传参数；缺失、跨产品或状态未知时默认拒绝。Parable 的 title、alias、theme、人物和锁定提纲可被发现和搜索，但未授权正文不得进入全文索引、snippet、NarrationPlan 或 cache key。
+权限不能只由 UI 判断。`AccessContext` 必须包含 `productId`、当前 entitlement 和已激活 grant IDs，并作为列出带授权状态的阅读单元、读取正文、全文搜索、编译朗读计划和写入合成缓存的必传参数；缺失、跨产品或状态未知时默认拒绝。Parable 的 title、alias、theme、人物和锁定提纲可被发现和搜索，但未授权正文不得进入全文索引、snippet、NarrationPlan 或 cache key。
+
+目录 API 只能返回经过授权裁剪的 `AuthorizedReadingUnitSummary`。它可以包含稳定 ID、ordinal、标题、分部、预计时长、锁定提纲和当前 access state，但不得包含 `Section`、`ContentBlock`、正文 snippet、朗读文本或可直接写入合成缓存的 payload。完整内容只能通过带 `AccessContext` 的 `unit(id:access:)` 取得；contract test 必须证明目录 API 不能成为锁区正文旁路。
 
 ### 7.2 稳定 ID
 
@@ -339,7 +341,7 @@ protocol ClassicContentRepository: Sendable {
     func unitSummaries(
         in divisionID: DivisionID?,
         access: AccessContext
-    ) -> [ReadingUnitSummary] // metadata + lock state；不含 Section/ContentBlock
+    ) -> [AuthorizedReadingUnitSummary]
     func unit(id: UnitID, access: AccessContext) -> AuthorizedReadingUnit?
     func search(_ query: SearchQuery, access: AccessContext) -> [ContentSearchResult]
 }
@@ -473,7 +475,7 @@ narrationPlanHash / voiceMapHash / segmentId?
 - Settings 提供 `Remove Narration Resources`，清理后文本和购买权益不受影响；
 - 矩阵官网和 App 内存储说明必须披露“每个 App 独立占用空间”，不能暗示跨 App 共享。
 
-首次启动需要附加声音资源时，无论 Wi-Fi 或蜂窝网络，都先披露总大小和用途并取得用户明确确认；不能在确认前静默下载。确认后，Wi-Fi 可后台续传；蜂窝网络按 ProductSpec 在首次 Listen intent 再次提示或等待 Wi-Fi。具体阈值和蜂窝行为是产品配置，不得隐藏大额下载。
+首次启动需要附加声音资源时，无论 Wi-Fi 或蜂窝网络，都先披露总大小和用途并取得用户明确确认；不能在确认前静默下载。确认后，Wi-Fi 可后台续传；蜂窝网络按 ProductSpec 再次提示或等待 Wi-Fi。consent 至少按 `productId + resourcePackId + modelRelease + installedSize` 隔离，Not Now/deferred 必须持久化；新 pack、新 release 或大小变化不能复用旧 consent。撤销 consent 会暂停在途传输，删除已安装资源必须是另一个明确操作。具体阈值和蜂窝行为是产品配置，不得隐藏大额下载。
 
 ### 11.1 Pending narration 生命周期
 
@@ -526,7 +528,7 @@ iOS 使用 background `URLSession` 完成已获同意的资源续传，并持久
 
 - ProductSpec schema 与跨平台 contract test；
 - 内容 ID 唯一性、引用完整性和版本 hash；
-- ProductContracts、共享 Core 或公共接口变更必须编译全部 iOS/Android 产品 App Target，并运行受影响单测；产品私有变更才只构建对应产品；
+- ProductContracts、共享 Core、共享模块公共 API 或共享资源规则变更时，所有产品均视为受影响：PR 必须编译全部独立 iOS/Android 产品 App Targets，并运行受影响单测，不能推迟到 Nightly 才发现产品装配破坏；仅产品私有目录或产品专属 Feature 变化时，才只构建对应产品；
 - lint、静态 package/resource 白名单和模型 payload 检查；
 - 持久化迁移 fixture；
 - 商品 ID、Bundle ID 和 Application ID 冲突检查；

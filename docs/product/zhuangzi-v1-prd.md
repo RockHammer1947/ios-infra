@@ -1,28 +1,30 @@
 # 《庄子》独立 App PRD
 
-状态：v0.3 / 待审核，不进入开发
+状态：v0.4 / 核心产品决策已确认，仍不进入开发
 首发语言：英文
 首发平台：iOS、Android
 发行地区：全球，暂不含中国大陆
 工作名称：Zhuangzi
 商业模式：免费下载 + 一次性完整解锁，无订阅、无广告、无登录
 
-## 0. 本次需要确认的决策
+## 0. 产品决策记录
 
 | 决策 | 推荐方案 | 备选 | 状态 |
 |---|---|---|---|
-| 商店名称 | `Zhuangzi: Taoist Stories` | `Zhuangzi: Stories of Freedom` | 待确认 |
+| 商店名称 | `Zhuangzi: Taoist Stories` | `Zhuangzi: Stories of Freedom` | 已确认 |
 | Subtitle | `Read & Listen to Chuang Tzu` | 后续 ASO 调研后定稿 | 待确认 |
-| 首发内容 | 完整 33 篇，不发布残缺版 | 先发 7 篇内篇 | 推荐完整，待确认 |
-| 中文原文 | 默认收起，仅用户主动打开；全部 UI 仍为英文 | 首版完全不提供中文原文 | 待确认 |
-| 免费范围 | 5 个精选寓言，而非前 5 篇 | 前 3 篇 | 推荐精选寓言，待确认 |
-| 美国价格 | 一次性 $2.99 | $3.99 / $4.99 | 待确认 |
-| 多角色朗读 | 列为核心体验，但先通过声音模型 feasibility gate | 首版只做单旁白 | 待确认 |
-| 声音资源策略 | 首次先披露大小并取得确认；之后 Wi-Fi 后台续传，蜂窝在首次 Listen intent 再确认 | 仅在首次播放时提示并下载 | 待确认 |
-| 产品分析 | 本文行为 KPI 要求 app-scoped pseudonymous analytics；事件与隐私契约先固定，供应商另审 | 不接入，但删除行为 KPI，仅保留商店及单独评审的崩溃数据 | 待确认 |
-| Apple Family Sharing | V1 关闭，避免与 Android/跨平台预期混淆 | 开启并补充家庭成员验收 | 待确认 |
+| 首发内容 | 完整 33 篇，不发布残缺版 | 先发 7 篇内篇 | 已确认 |
+| 内容制作 | 先完成中文内容母稿并由产品负责人审阅；通过后按欧美读者的语境、语感和阅读习惯重写英文成稿，不做逐句直译 | 直接翻译中文母稿 | 已确认 |
+| 首发语言 | UI、English Edition、Insight 与 Narration 只发行英文；中文母稿仅用于内部编辑审核，其他语言继续 Hold | 同步制作多语言版本 | 已确认 |
+| 英文 App 内古文原文 | 把古文 Original Text 作为默认收起的参考层，仅用户主动打开 | 首版完全不提供古文原文 | 待确认 |
+| 免费范围 | 5 个精选寓言，而非前 5 篇 | 前 3 篇 | 已确认 |
+| 美国价格 | 一次性 $2.99 | $3.99 / $4.99 | 已确认 |
+| 多角色朗读 | 列为核心体验，但先通过声音模型 feasibility gate | 首版只做单旁白 | 已确认；实现仍受 gate 约束 |
+| 声音资源策略 | 首次在 Wi-Fi/蜂窝都先披露用途、大小和设备占用并取得确认；确认后才允许后台断点续传，蜂窝需单独明确授权 | 仅在首次播放时提示并下载 | 已确认 |
+| 产品分析 | 开启最小化的 app-scoped pseudonymous analytics；事件与隐私契约先固定，供应商与数据处理方案另审 | 不接入，仅保留商店及单独评审的崩溃数据 | 已确认 |
+| Apple Family Sharing | V1 关闭，避免与 Android/跨平台预期混淆 | 开启并补充家庭成员验收 | 已确认 |
 
-后文的范围、验收项和 Review Notes 以“推荐方案全部获批”为 candidate baseline，不表示这些决策已经由产品负责人确认。任一决策选择备选方案时，必须先提升 PRD 版本并重新生成对应验收、StoreSpec 和审核说明。上述决策未确认前，不创建 Store 商品，不制作正式内容，不开始 Zhuangzi Feature 开发。
+当前只剩 Subtitle 与“英文 App 内是否展示可展开的古文 Original Text”两个产品选择待确认。中文母稿不会进入发行包，不受后一个选择影响。任何已确认决策若改用备选方案，必须先提升 PRD 版本并重新生成对应验收、StoreSpec 和审核说明。在本 PRD 整体审核通过、内容样章和技术 gate 达标前，不创建 Store 商品，不制作英文正式成稿，不开始 Zhuangzi Feature 开发。
 
 ## 1. 产品定位
 
@@ -84,7 +86,7 @@
 1. **Story first**：先让用户进入故事，再解释结构与概念。
 2. **Context preserved**：寓言入口必须能回到完整篇章上下文。
 3. **Audio is a first-class mode**：朗读不是页面上的附加按钮。
-4. **Editorially authored**：译文、Insight、关系和朗读脚本经过编辑，不用运行时 AI 生成。
+4. **Editorially authored**：中文母稿、英文重写、Insight、关系和朗读脚本都经过编辑，不用运行时 AI 生成。
 5. **Private by default**：不登录，不上传正文、书签内容或可识别个人身份的信息。
 6. **Offline after preparation**：完成资源准备后，核心阅读和朗读不依赖网络。
 7. **Work-specific experience**：无法合理用于其他经典的功能，才算作品专属体验。
@@ -93,7 +95,7 @@
 
 ### 4.1 完整作品
 
-首发推荐包含完整 33 篇：
+首发包含完整 33 篇：
 
 - Inner Chapters：7 篇；
 - Outer Chapters：15 篇；
@@ -106,7 +108,7 @@ Work
 └── Division
     └── Chapter
         └── Passage
-            ├── English Translation
+            ├── English Edition
             ├── Original Text (optional presentation)
             ├── Insight
             ├── Characters
@@ -116,20 +118,30 @@ Work
 
 每篇至少包含：
 
-- 英文篇名、简介与完整译文；
+- 英文篇名、简介与完整英文重写版；
 - 按故事、对话或论述自然拆分的 passages；
 - 与具体 passage 对应的 Insight；
 - 适合朗读的编辑版脚本；
 - 人物、主题和寓言关系；
 - 来源、版本、编辑者和授权记录。
 
-### 4.2 英文内容标准
+### 4.2 中文母稿与英文重写流程
 
-- 英文译文、简介和 Insight 必须原创或有明确商业授权；
-- 不直接使用仍受版权保护的现代英文译本；
-- 译文优先保证准确、自然和可朗读，不做机械逐字翻译；
+内容按以下顺序制作：
+
+1. 先固定所据古文版本，再完成现代中文释义、故事背景、人物关系、Insight、speaker 标注和朗读节奏。完整中文母稿交由产品负责人审阅，此前不批量生成英文成稿。
+2. 中文母稿通过后，为当代欧美读者重写叙事、句式、语气、必要背景和隐喻表达。这属于 editorial adaptation / transcreation，不做逐句对照翻译。
+3. 英文可以调整表达顺序、补充最少的必要语境并使用自然英语习语，但不能改变核心论点、人物立场、故事因果和哲学张力，也不能把道家思想改成泛化的 self-help、宗教训诫或西方哲学类比。
+4. 英文成稿另做母语级可读性、可朗读性和语气审核，并根据 semantic anchors 回查中文母稿。
+
+首版内容要求：
+
+- 英文 Edition、简介和 Insight 必须原创或有明确商业授权；
+- 不直接使用或轻度改写仍受版权保护的现代英文译本；
+- 专名、人物名和关键术语使用统一 glossary；需要保留拼音或传统概念时，以简短语境说明代替生硬音译堆叠；
 - Insight 解释当前文本，不写成泛化的励志文案；
-- 中文原文若保留，只出现在用户主动打开的 Original Text 中，导航、设置、支付和提示全部为英文；
+- 中文母稿是内部编辑资产，绝不进入发行包，也不触发其他语言批量输出；
+- UI、English Edition、Insight 和 Narration 只提供英文；古文原文若最终决定保留，只作为用户主动打开的 Original Text 参考层；
 - 每个 passage 和 parable 使用稳定字符串 ID，不以显示顺序作为永久身份。
 
 ### 4.3 内容量发布门槛
@@ -138,7 +150,7 @@ Work
 - 至少 30 个经过编辑确认的 Parable 条目；
 - 至少 5 条主题路径；
 - 若多角色朗读获批，至少 20 个真实对话场景完成 speaker 标注；
-- 译文、Insight、朗读脚本的字数和预计音频时长可自动统计并纳入审核材料。
+- 中文母稿、英文 Edition、Insight、朗读脚本的字数和预计音频时长可自动统计并纳入审核材料。
 
 ## 5. 信息架构
 
@@ -284,14 +296,14 @@ V1 配置所有权：
 1. 启动画面主按钮立即可见；
 2. 文案说明该 App 通过 stories and voices 阅读完整 Zhuangzi；
 3. 提供 `Start with The Butterfly Dream` 与 `Explore the Chapters`；
-4. 用户可立即阅读；首次声音资源卡片先披露用途、预计下载大小和预计设备占用，并提供 `Prepare Narration` / `Not Now`；
-5. 只有用户确认后，且可用空间满足“资源大小 + 500 MB 安全余量”时，Wi-Fi 才开始后台续传；
-6. 用户选择 Not Now 后不下载；首次点击 Listen 时再次出现同一披露与确认；
+4. 用户可立即阅读；首次声音资源卡片先披露当前 resource pack 及依赖项的用途、预计下载大小和设备占用，并提供 `Prepare Narration` / `Not Now`；
+5. 只有用户确认后，且可用空间满足“资源大小 + 500 MB 安全余量”时，Wi-Fi 才开始后台续传；确认按 pack 和 release 持久化；
+6. 用户选择 Not Now 后记为 deferred，不下载、重启后也不反复弹首次卡片；首次点击 Listen 时再次出现同一披露与确认；
 7. 设置页可查看 Narration readiness 和存储占用；
 8. 若用户在已确认但尚未准备完成时点击播放，300 ms 内进入明确进度状态；
 9. 准备完成后按 10.3 的 pending narration 平台规则继续，不要求用户盲目重复点击。
 
-Wi-Fi 也不能在首次披露和确认前静默下载。蜂窝网络下首次 Listen intent 还需显示当前网络与大小，并遵循用户在第 0 节确认的策略。面向用户的状态文案使用 `Preparing narration…`，不把内部模型实现作为主界面概念。Privacy / About 中仍需准确说明声音资源下载后在设备上离线运行。
+Wi-Fi 也不能在首次披露和确认前静默下载。每条 consent 以 `resourcePackId + modelRelease + installedSize` 为 key，状态至少包括 `notDecided`、`deferred`、`wifiApproved` 与 `cellularApproved`；批准 Single Narrator 不能授权 Story Cast，新 release 或大小变化必须重新披露。Wi-Fi 授权不自动授权蜂窝；下载中途从 Wi-Fi 切到蜂窝时先暂停，显示剩余大小，并由用户选择 `Wait for Wi-Fi` 或 `Use Cellular`。已经明确授权蜂窝后不重复弹窗。用户在 Settings 撤销时立即暂停在途传输，已校验 partial 和已 Ready 资源默认保留；删除它们需要另点 `Remove Narration Resources`。面向用户的状态文案使用 `Preparing narration…`，不把内部模型实现作为主界面概念。Privacy / About 中仍需准确说明声音资源下载后在设备上离线运行。
 
 ### 8.2 从 Parable Atlas 进入
 
@@ -328,13 +340,13 @@ Wi-Fi 也不能在首次披露和确认前静默下载。蜂窝网络下首次 L
 - 临时离线可使用最近一次已验证 entitlement；成功联网对账后的退款/撤销必须回收付费访问；
 - 购买成功后立即开放所有内容，不要求重启；
 - 删除重装后，只能使用同一平台、同一 Apple/Google 商店账号恢复；iOS 与 Android 不能互相恢复，也没有自有账号跨平台同步；
-- Candidate baseline 关闭 Apple Family Sharing；若第 0 节改为开启，另加家庭成员购买/撤销/恢复验收；
+- V1 关闭 Apple Family Sharing：一次性解锁只属于购买所用的 Apple Account，不承诺家庭成员共享；同一 Apple Account 的 Restore Purchases 仍须正常工作；
 - 不要求创建账号；
 - 所有价格来自 StoreKit / Play Billing，不在 UI 硬编码 `$2.99`。
 
 ## 9. 免费与付费范围
 
-推荐免费提供以下 5 个完整寓言的 Translation、Insight 和 Narration：
+免费提供以下 5 个完整寓言的 English Edition、Insight 和 Narration：
 
 - The Butterfly Dream；
 - Cook Ding；
@@ -352,7 +364,7 @@ zhuangzi.free.happy-fish
 zhuangzi.free.frog-in-the-well
 ```
 
-Parable 只是发现实体，不能直接作为付费授权。每个 ID 必须在内容 manifest 中映射到明确的同产品 Section/Block ranges，并只允许这些 ranges 的 Translation、Insight 和 Narration。用户从免费寓言进入完整篇章时可以看到篇名、当前位置和锁定提纲，但相邻付费正文不得被渲染、搜索、缓存或朗读。ProductSpec 引用上述 5 个 AccessGrant ID，不使用“前 N 篇”或 parable ID 硬编码。
+Parable 只是发现实体，不能直接作为付费授权。每个 ID 必须在内容 manifest 中映射到明确的同产品 Section/Block ranges，并只允许这些 ranges 的 English Edition、Insight 和 Narration。用户从免费寓言进入完整篇章时可以看到篇名、当前位置和锁定提纲，但相邻付费正文不得被渲染、搜索、缓存或朗读。ProductSpec 引用上述 5 个 AccessGrant ID，不使用“前 N 篇”或 parable ID 硬编码。
 
 完整解锁包括：
 
@@ -361,7 +373,7 @@ Parable 只是发现实体，不能直接作为付费授权。每个 ID 必须�
 - 所有 Insight；
 - 全部可用朗读模式与离线使用。
 
-首发建议仍采用一次性购买。美国 base price `$2.99` 待第 0 节确认，其他市场使用商店返回的本地化价格。
+首发采用一次性购买。美国 base price 为 `$2.99`，其他市场使用商店返回的本地化价格。
 
 ## 10. TTS 与播放要求
 
@@ -397,7 +409,7 @@ Parable 只是发现实体，不能直接作为付费授权。每个 ID 必须�
 
 ## 11. 数据与指标
 
-本文列出的产品行为 KPI 需要 app-scoped pseudonymous product analytics 才能计算；它不是严格“匿名数据”。App Store / Google Play 原生报表只能提供商店展示、产品页、下载等聚合数据，不能回答“读了多久、读了几段、是否开启音频”。事件契约先独立于供应商，供应商、数据地区和隐私披露须单独评审。如果最终选择不接入产品分析，则删除本节行为 KPI 和对应验收项，只保留商店聚合及单独评审的崩溃/性能数据，不以猜测值代替。
+V1 已确认接入最小化的 app-scoped pseudonymous product analytics；它不是严格“匿名数据”。App Store / Google Play 原生报表只能提供商店展示、产品页、下载等聚合数据，不能回答“读了多久、读了几段、是否开启音频”。事件契约先独立于供应商；供应商、数据地区、同意机制和隐私披露仍须单独通过评审。任一项未通过都会阻止 V1 提交，不能把无 analytics 的发行构建当成降级路径；若产品决定关闭，必须先升级 PRD 并删除对应 KPI 和事件。
 
 隐私与身份规则：
 
@@ -483,14 +495,14 @@ Parable 只是发现实体，不能直接作为付费授权。每个 ID 必须�
 - 连续播放完成率；
 - Paywall 到购买成功转化率；
 - Restore 成功率；
-- Crash-free sessions；
+- Crash-free launches；
 - 各篇章、寓言和主题的使用分布。
 
 计算口径：首次会话以首次前台打开至连续后台 30 分钟为结束；有效阅读由前台可见且有滚动/翻页的心跳累计，有效收听只累计实际播放时间；暂停、缓冲和准备时间不计入；转化默认看首次安装后 7 天。所有比例以去重 `installation_id` 为分母，不称为“真实用户人数”。
 
 ## 12. 商店增长与发布契约
 
-架构获批后创建 `Products/Zhuangzi/Store/store.json`；本轮不创建该实现文件。它保存 desired state，外部商店返回的商品状态、territories 和本地化价格权威。schema 至少包含两端 app/package ID、IAP ID/type/目标状态、US base price candidate、primary locale、四类 territories、metadata/assets version、privacy/support URL 和 release/rollout policy。首发建立 5–15 个真实搜索意图 cluster，初始建议：
+架构获批后创建 `Products/Zhuangzi/Store/store.json`；本轮不创建该实现文件。它保存 desired state，外部商店返回的商品状态、territories 和本地化价格权威。schema 至少包含两端 app/package ID、IAP ID/type/目标状态、已确认的 US base price、primary locale、四类 territories、metadata/assets version、privacy/support URL 和 release/rollout policy。首发建立 5–15 个真实搜索意图 cluster，初始建议：
 
 - `Zhuangzi` / `Chuang Tzu`；
 - `Taoist stories`；
@@ -517,7 +529,7 @@ Parable 只是发现实体，不能直接作为付费授权。每个 ID 必须�
 
 发布门禁必须对账 App Store Connect / Google Play 的商品 ID、类型、平台原生状态、metadata、素材版本和 deep link。`CHN` 排除必须分别覆盖 Apple App、Apple IAP、Google App countries、Google one-time product availability。API 无法读取的字段使用带时间戳的导出或人工签字 snapshot。商品未达到各平台要求状态、任一 territory 包含中国大陆、价格读取失败、素材或链接不一致时不得提交。
 
-增长漏斗为 store impression → product page → install → first story → paywall → purchase。前三段使用平台聚合报表；App 内阶段只有在第 0 节批准 pseudonymous product analytics 后计算。
+增长漏斗为 store impression → product page → install → first story → paywall → purchase。前三段使用平台聚合报表；App 内阶段通过已确认的 pseudonymous product analytics 计算，并受供应商与隐私上线 gate 约束。
 
 ## 13. 非功能要求
 
@@ -543,7 +555,7 @@ Parable 只是发现实体，不能直接作为付费授权。每个 ID 必须�
 
 ### 13.2 可靠性
 
-- 接入批准的会话分析/崩溃上报后，Crash-free sessions ≥ 99.8%；若不接入会话分析，只报告平台可提供的 crash-free launches，不能声称达成 session KPI；
+- Crash-free launches ≥ 99.8%，默认使用平台可验证口径；只有诊断方案另行批准 session denominator 及其关联字段后，才允许增加 Crash-free sessions 指标；
 - 资源准备支持断网、退出 App、杀进程和重启后的断点续传；
 - 校验失败的文件永远不能进入 Ready；
 - 权益读取临时失败不能永久降级已购买用户；
@@ -584,7 +596,7 @@ Parable 只是发现实体，不能直接作为付费授权。每个 ID 必须�
 - 不上传正文和用户书签内容；
 - 崩溃与分析实现必须与 App Store / Play 隐私披露一致；
 - 声音资源的大小、存储与离线处理方式在合适位置透明说明；
-- 英文译文、Insight、音频和插画保留来源及授权记录；
+- 中文母稿、英文 Edition、Insight、音频和插画保留来源、审阅记录及授权记录；
 - 商店销售地区明确排除中国大陆。
 
 ## 14. 明确不做
@@ -592,7 +604,7 @@ Parable 只是发现实体，不能直接作为付费授权。每个 ID 必须�
 V1 不包含：
 
 - 中文 UI 或中文 TTS；
-- 其他语言翻译；
+- 其他语言版本；
 - 多个英文译本切换；
 - AI 聊天、即时生成 Insight 或问答；
 - 社区、评论、关注和用户投稿；
@@ -608,17 +620,20 @@ V1 不包含：
 
 ## 15. 验收标准
 
-以下 checklist 对应第 0 节推荐 candidate baseline；若产品负责人选择任一备选项，必须先修订本节，不允许跳过不适用项后沿用旧 Review Notes。
+以下 checklist 对应第 0 节已经确认的决策；若产品负责人改变任一已确认项，必须先修订本节，不允许跳过不适用项后沿用旧 Review Notes。
 
 ### 15.1 内容
 
 - [ ] 存在完整 33 篇，准确分为 7 / 15 / 11。
-- [ ] 每篇包含简介、完整英文译文、passages、Insight 和 Narration Script。
+- [ ] 完整中文内容母稿先通过产品负责人审阅；未通过前不批量制作英文成稿。
+- [ ] 每篇包含简介、完整 English Edition、passages、Insight 和 Narration Script。
+- [ ] 英文成稿是面向欧美读者的独立编辑重写，不是逐句直译；忠实性复核确认核心论点、人物立场、故事因果和哲学张力未被改写。
+- [ ] 每篇都有英语编辑 sign-off，记录审阅人、日期和 content revision，并确认英语自然、适合朗读、文化语境足够且全书语气一致。
 - [ ] 所有永久实体使用稳定字符串 ID。
-- [ ] 所有实际发行的 Translation、Insight、Narration 及可选 Original segments 具有可校验的 semantic-anchor mapping；未发行 Original 时不要求空映射。
+- [ ] 所有实际发行的 English Edition、Insight、Narration 及可选 Original segments 具有可校验的 semantic-anchor mapping；未发行 Original 时不要求空映射。
 - [ ] Parable Atlas 至少有 30 个编辑确认条目。
-- [ ] 所有可见 UI 为英文；若保留中文原文，只能由用户主动展开。
-- [ ] 无 TODO、占位段落、空章节或未授权的现代译文。
+- [ ] UI、English Edition、Insight 和 Narration 全部为英文；中文母稿不在发行包内；若保留古文 Original Text，只能由用户主动展开。
+- [ ] 无 TODO、占位段落、空章节、轻度改写的未授权现代英文译本或运行时生成内容。
 - [ ] 内容版本、来源与授权记录可追踪。
 
 ### 15.2 Story Path
@@ -673,7 +688,7 @@ V1 不包含：
 ### 15.6 资源准备与离线
 
 - [ ] 设置或准备状态可查看资源大小和进度。
-- [ ] 首次下载前在 Wi-Fi/蜂窝都显示用途、总大小和设备占用，并需用户确认；Not Now 后网络请求为零。
+- [ ] 首次下载前在 Wi-Fi/蜂窝都显示用途、总大小和设备占用，并需用户确认；Not Now 持久化为 deferred，重启后不重复弹首次卡片且网络请求为零，用户明确点击 Listen 时才再次询问。
 - [ ] 断网后进入可理解的等待/重试状态。
 - [ ] 下载约 30% 时杀进程，重启后从已有进度续传。
 - [ ] 哈希校验失败不能进入 Ready。
@@ -682,7 +697,9 @@ V1 不包含：
 - [ ] IPA/AAB 不包含声音模型 payload 或其他产品内容。
 - [ ] 必需声音资源 installed size ≤ 250 MB，合成缓存达到 80 MB 后可回收且绝不超过 100 MB。
 - [ ] `Remove Narration Resources` 可回收模型与缓存，不影响正文、书签、进度和权益。
-- [ ] 已确认后的 Wi-Fi 后台续传、蜂窝首次 Listen intent 二次提示与磁盘不足三种策略均有真机验收。
+- [ ] consent 按 `resourcePackId + modelRelease + installedSize` 隔离；批准 Single Narrator 不会启动 Story Cast，新 release 或大小变化会重新披露。
+- [ ] `wifiApproved` 下可后台续传但切到蜂窝会暂停；显示剩余大小并取得 `cellularApproved` 后才用蜂窝继续；磁盘不足路径也完成真机验收。
+- [ ] Settings 撤销 consent 会立即暂停在途传输并保留已校验 partial；已 Ready 资源不会被暗中删除，用户只有通过 `Remove Narration Resources` 才清除资源和 partial。
 
 ### 15.7 支付
 
@@ -696,12 +713,12 @@ V1 不包含：
 - [ ] pending/ask-to-buy 不解锁；success、pending、cancel、fail、refund/revoke 和无历史购买有不同状态。
 - [ ] Android PURCHASED 在三天内 acknowledge，启动/回前台 query purchases；iOS current entitlements/transaction updates 可处理 revoke/refund。
 - [ ] 同一平台、同一商店账号删除重装后 Restore 可恢复；iOS 购买不能在 Android 恢复，反之亦然。
-- [ ] Candidate baseline 下 Apple Family Sharing 关闭，Paywall/FAQ 不暗示家庭或跨平台共享。
+- [ ] Apple Family Sharing 关闭，Paywall/FAQ 不暗示家庭或跨平台共享；同一 Apple Account 的 Restore Purchases 正常。
 - [ ] 展示价格来自商店，不是硬编码。
 
 ### 15.8 数据、质量与上架
 
-- [ ] 若批准 pseudonymous product analytics，iOS/Android 相同动作产生相同事件名和 event-specific schema；若不批准，行为 KPI 与对应事件已从 V1 范围删除。
+- [ ] pseudonymous product analytics 的供应商与隐私 gate 已通过，发行构建包含获批实现，iOS/Android 对相同动作产生相同事件名和 event-specific schema；gate 未通过时不得提交 V1。
 - [ ] `installation_id` 只限本 App 且可重置；session/event ID 可去重，不能跨 App、跨设备或重装关联。
 - [ ] opt-out 会停止新事件并清空队列，delete request 可删除供应商原始数据；Reset Identifier 不冒充删除。
 - [ ] 事件不含正文、书签文本、搜索词、邮箱、硬件标识或广告标识；IP/default SDK fields、保留期、地区 consent 和最小样本规则已验证。
@@ -748,16 +765,16 @@ V1 不包含：
 
 ## 17. 商店审核证据
 
-送审前按最终获批 ProductSpec/StoreSpec 生成证据，不能把 candidate baseline 直接复制到控制台。若 33 篇、5 个样本或 Voices in Debate 任一决策改变，下面的数量、截图、视频和 Review Notes 必须同步重生成。
+送审前按最终获批 ProductSpec/StoreSpec 生成证据，不能把草稿直接复制到控制台。若 33 篇、5 个样本、英文重写策略或 Voices in Debate 任一决策改变，下面的数量、截图、视频和 Review Notes 必须同步重生成。
 
 送审前准备：
 
 - Chang Dao / Zhuangzi 功能差异矩阵；
 - 2–3 分钟无剪辑演示视频；
 - 视频展示 Story Path、Atlas 筛选和朗读风格切换；
-- 33 篇目录、译文字数、Insight 字数、Parable 数量和预计收听时长；
+- 33 篇目录、中文母稿和英文 Edition 字数、Insight 字数、Parable 数量和预计收听时长；
 - 至少 30 个 Parable 和 20 个多角色场景清单；
-- 翻译、Insight、声音模型和插画的原创/授权证明；
+- 中文母稿来源、英文重写审阅记录、Insight、声音模型和插画的原创/授权证明；
 - 5 个免费寓言及解锁范围；
 - 购买和 Restore 审核步骤；
 - 声音资源准备、断点续传和离线运行说明；
@@ -765,15 +782,15 @@ V1 不包含：
 - 独立截图，至少两张突出 Zhuangzi 专属体验；
 - 全球销售地区配置截图，明确不含中国大陆。
 
-Apple Review Notes candidate 骨架（仅推荐方案全部通过时使用）：
+Apple Review Notes 草稿骨架（剩余产品选择与最终功能通过后再使用）：
 
 ```text
 This is a standalone, interactive English study edition of Zhuangzi.
 
 It contains all 33 chapters, organized as the Inner, Outer, and
-Miscellaneous Chapters, with an original or commercially licensed English
-translation, passage-specific insights, work-specific narration, and more
-than 30 indexed parables.
+Miscellaneous Chapters, with an original English adaptation written for
+contemporary readers, passage-specific insights, work-specific narration,
+and more than 30 indexed parables.
 
 Its primary experiences are:
 1. Story Path — long chapters are organized into navigable passages.
@@ -793,7 +810,7 @@ No login is required.
 
 | 风险 | 影响 | 处理 |
 |---|---|---|
-| 33 篇翻译和 Insight 工作量大 | 延期或内容质量不足 | 开发前先完成内容样章、字数和编辑排期 |
+| 33 篇中文母稿、英文重写和 Insight 工作量大 | 延期或内容质量不足 | 开发前先完成内容样章、字数和两阶段编辑排期 |
 | 现有模型没有足够角色音色 | 核心体验无法成立 | 先做 voice feasibility gate，再锁技术方案 |
 | 新模型体积或内存过高 | 老设备体验差 | 量化、按需 voice pack、参考真机性能门禁 |
 | 多个独立 App 重复占用模型空间 | 用户设备累计占用过高 | 每 App 预算、按需 role pack、LRU 与用户可移除资源 |
@@ -802,23 +819,23 @@ No login is required.
 | iOS 挂起后无法合法主动首响 | 用户以为 Ready 仍没播放 | 持久化 pending，改为 Ready notification + 用户动作启动 |
 | 首次附加资源未经确认即下载 | App Review 4.2.3(ii) 风险 | Wi-Fi/蜂窝都先披露大小并明确确认 |
 | 与 Chang Dao 视觉/流程过近 | 商店重复内容风险 | 差异化 Gate、独立截图与审核证据 |
-| 英文译文版权不清 | 无法发布或被投诉 | 内容进入仓库前完成来源和商业授权审计 |
+| 英文成稿与受版权保护的现代译本过近 | 无法发布或被投诉 | 保留中文母稿、独立重写记录，并在内容进入仓库前完成来源和商业授权审计 |
 | 行为分析披露不一致 | 隐私审核风险 | 供应商选型单独评审，事件白名单和商店披露同步 |
 
 ## 19. 开发启动条件
 
 只有以下条件全部满足，才进入实现：
 
-- 第 0 节产品决策已确认；
-- 至少一个完整 Chapter 的 Translation、Insight、passage 拆分和关系数据样章通过审核；
+- 第 0 节所有产品决策已确认；
+- 至少一个完整 Chapter 依次完成中文母稿审核、English Edition 重写、Insight、passage 拆分和关系数据样章审核；
 - Voices in Debate feasibility gate 有结论；
 - ProductSpec / StoreSpec schema、AccessRange/Grant/Context、ReadingPosition/Progress、TTS cache identity 和迁移架构通过技术评审；
 - Android Media3 后台/锁屏共享能力通过 Chang Dao 回归和 Zhuangzi 原型验证；
-- pseudonymous product analytics 是否接入已明确；若接入，供应商/子处理者、数据地区、IP/默认字段、地区 consent、事件 schema、opt-out/delete、保留期和隐私披露获批；若不接入，行为 KPI 已删除；
+- pseudonymous product analytics 的供应商/子处理者、数据地区、IP/默认字段、地区 consent、事件 schema、opt-out/delete、保留期和隐私披露获批；
 - 崩溃/性能上报方案独立完成字段、供应商、保留期、隐私和 SDK manifest 评审；
 - 声音资源 activation policy、250 MB 必需资源预算和 100 MB cache 上限获批；
 - 首次声音资源大小披露、确认文案和 iOS/Android pending lifecycle 获批；
-- Non-Consumable/one-time product 生命周期、同平台恢复边界和 Apple Family Sharing 决策获批；
+- StoreSpec 明确 Apple Family Sharing 为 disabled，Paywall/FAQ 不暗示家庭共享，同一 Apple Account 的 Restore Purchases 已验证；
 - 内容制作、版权和编辑排期明确；
 - Chang Dao 基线测试与数据迁移 fixture 已冻结；
 - iOS 与 Android 的 V1 范围、验收设备和发布负责人明确。
