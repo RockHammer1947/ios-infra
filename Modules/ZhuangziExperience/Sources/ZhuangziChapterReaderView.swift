@@ -9,11 +9,27 @@ private enum ChineseReaderSection: String, CaseIterable, Identifiable {
 }
 
 struct ChapterReaderView: View {
-    let chapter: ZhuangziChapter
+    private let initialChapter: ZhuangziChapter
     let chapters: [ZhuangziChapter]
     @Bindable var saved: ZhuangziSavedStore
     @AppStorage("zhuangzi.review.textSize") private var textSize = ZhuangziReadingTextSize.standard.rawValue
     @State private var section = ChineseReaderSection.overview
+    @State private var chapterID: String
+
+    init(chapter: ZhuangziChapter, chapters: [ZhuangziChapter], saved: ZhuangziSavedStore) {
+        initialChapter = chapter
+        self.chapters = chapters
+        self.saved = saved
+        _chapterID = State(initialValue: chapter.id)
+    }
+
+    private var chapter: ZhuangziChapter {
+        chapters.first { $0.id == chapterID } ?? initialChapter
+    }
+
+    private var chapterIndex: Int? {
+        chapters.firstIndex { $0.id == chapter.id }
+    }
 
     private var readingSize: CGFloat {
         ZhuangziReadingTextSize(rawValue: textSize)?.pointSize ?? ZhuangziReadingTextSize.standard.pointSize
@@ -36,6 +52,7 @@ struct ChapterReaderView: View {
             }
             .padding(22)
         }
+        .id(chapter.id)
         .background(ZhuangziTheme.background.ignoresSafeArea())
         .navigationTitle("第 \(chapter.number) 篇")
         .navigationBarTitleDisplayMode(.inline)
@@ -131,15 +148,19 @@ struct ChapterReaderView: View {
 
     private var chapterNavigation: some View {
         HStack(spacing: 12) {
-            if chapter.number > 1 {
-                NavigationLink(value: chapters[chapter.number - 2]) {
+            if let chapterIndex, chapterIndex > chapters.startIndex {
+                Button {
+                    showChapter(at: chapters.index(before: chapterIndex))
+                } label: {
                     Label("上一篇", systemImage: "chevron.left")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
             }
-            if chapter.number < chapters.count {
-                NavigationLink(value: chapters[chapter.number]) {
+            if let chapterIndex, chapterIndex < chapters.index(before: chapters.endIndex) {
+                Button {
+                    showChapter(at: chapters.index(after: chapterIndex))
+                } label: {
                     Label("下一篇", systemImage: "chevron.right")
                         .frame(maxWidth: .infinity)
                 }
@@ -149,5 +170,10 @@ struct ChapterReaderView: View {
             }
         }
         .padding(.top, 8)
+    }
+
+    private func showChapter(at index: Int) {
+        section = .overview
+        chapterID = chapters[index].id
     }
 }
