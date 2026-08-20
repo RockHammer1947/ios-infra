@@ -74,4 +74,14 @@ struct ZhuangziExperienceTests {
 
         #expect(try ZhuangziChineseReviewCatalog.load().map(\.title) == expectedTitles)
     }
+
+    @Test("Free and Easy Wandering has full editorial commentary")
+    func freeAndEasyWanderingHasFormalCommentary() throws {
+        let chapter = try #require(ZhuangziChineseReviewCatalog.load().first)
+
+        #expect(chapter.insight.count >= 1_200)
+        for anchor in ["有所待", "无所待", "无己", "无功", "无名", "五石之瓠", "无用"] {
+            #expect(chapter.insight.contains(anchor))
+        }
+    }
 }

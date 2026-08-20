@@ -10,16 +10,25 @@ public struct ZhuangziRoot: View {
         TabView {
             NavigationStack {
                 WanderView(chapters: chapters, saved: saved)
+                    .navigationDestination(for: ZhuangziChapter.self) { chapter in
+                        ChapterReaderView(chapter: chapter, chapters: chapters, saved: saved)
+                    }
             }
             .tabItem { Label("漫游", systemImage: "sparkles") }
 
             NavigationStack {
                 ChaptersView(chapters: chapters, saved: saved)
+                    .navigationDestination(for: ZhuangziChapter.self) { chapter in
+                        ChapterReaderView(chapter: chapter, chapters: chapters, saved: saved)
+                    }
             }
             .tabItem { Label("篇章", systemImage: "books.vertical") }
 
             NavigationStack {
                 SavedView(chapters: chapters, saved: saved)
+                    .navigationDestination(for: ZhuangziChapter.self) { chapter in
+                        ChapterReaderView(chapter: chapter, chapters: chapters, saved: saved)
+                    }
             }
             .tabItem { Label("书签", systemImage: "bookmark") }
 
@@ -94,9 +103,6 @@ private struct WanderView: View {
             .padding(22)
         }
         .background(ZhuangziTheme.background.ignoresSafeArea())
-        .navigationDestination(for: ZhuangziChapter.self) { chapter in
-            ChapterReaderView(chapter: chapter, chapters: chapters, saved: saved)
-        }
     }
 
     private var reviewBanner: some View {
@@ -213,7 +219,9 @@ private struct ChaptersView: View {
 
                     LazyVStack(spacing: 11) {
                         ForEach(results) { chapter in
-                            NavigationLink(value: chapter) {
+                            NavigationLink {
+                                ChapterReaderView(chapter: chapter, chapters: chapters, saved: saved)
+                            } label: {
                                 ChapterRow(chapter: chapter, isSaved: saved.contains(chapter))
                             }
                             .buttonStyle(.plain)
@@ -224,9 +232,6 @@ private struct ChaptersView: View {
             }
         }
         .searchable(text: $searchText, prompt: "篇名、主题或内容")
-        .navigationDestination(for: ZhuangziChapter.self) { chapter in
-            ChapterReaderView(chapter: chapter, chapters: chapters, saved: saved)
-        }
     }
 
     private var divisionPicker: some View {
@@ -300,7 +305,9 @@ private struct SavedView: View {
                 ScrollView {
                     LazyVStack(spacing: 11) {
                         ForEach(savedChapters) { chapter in
-                            NavigationLink(value: chapter) {
+                            NavigationLink {
+                                ChapterReaderView(chapter: chapter, chapters: chapters, saved: saved)
+                            } label: {
                                 ChapterRow(chapter: chapter, isSaved: true)
                             }
                             .buttonStyle(.plain)
@@ -311,8 +318,5 @@ private struct SavedView: View {
             }
         }
         .navigationTitle("书签")
-        .navigationDestination(for: ZhuangziChapter.self) { chapter in
-            ChapterReaderView(chapter: chapter, chapters: chapters, saved: saved)
-        }
     }
 }
