@@ -27,8 +27,8 @@ public extension Settings {
     static var base: Settings {
         var settings: SettingsDictionary = [
             "SWIFT_VERSION": SettingValue(stringLiteral: Constants.swiftVersion),
-            "MARKETING_VERSION": "1.0.0",
-            "CURRENT_PROJECT_VERSION": "5",
+            "MARKETING_VERSION": "1.0.1",
+            "CURRENT_PROJECT_VERSION": "6",
             "ENABLE_USER_SCRIPT_SANDBOXING": "YES",
             "SWIFT_STRICT_CONCURRENCY": "complete",
             // Xcode 16's explicitly-built modules can start compiling a
