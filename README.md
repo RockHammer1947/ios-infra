@@ -1,7 +1,12 @@
-# Chang Dao mobile
+# Classics mobile — Chang Dao & Zhuangzi
 
-The iOS and Android implementations of **Tao Te Ching: Chang Dao**, plus shared
-versioned book content. The English edition ships first on both stores.
+The iOS and Android implementations of **Tao Te Ching: Chang Dao** and
+**Zhuangzi: Taoist Stories**, with shared versioned book content and product contracts.
+
+**New machine / project handoff:** start with
+[研发交接与下一步计划（中文，2026-12-11）](docs/DEVELOPMENT_HANDOFF.zh-CN.md).
+It distinguishes code from shipped releases, lists private build/media inputs,
+and records the French-first iOS work remaining before Android alignment.
 
 Long-form content has one source of truth under `SharedContent/`. iOS bundles it
 through `Modules/DaodejingContent`; Android packages the same English JSON into
@@ -11,10 +16,11 @@ the app. Run `python3 scripts/validate_shared_content.py` before either build.
 
 | Layer | Tooling | Where |
 |---|---|---|
-| Android app | Kotlin, Jetpack Compose, Play Billing | `android/` |
+| iOS apps | SwiftUI, StoreKit | `apps/DaodejingReader/`, `apps/Zhuangzi/` |
+| Android apps | Kotlin, Jetpack Compose, Play Billing | `android/app/`, `android/apps/zhuangzi/` |
 | Shared book content | Versioned JSON editions + manifest + schema | `SharedContent/` |
 | Project generation | [Tuist](https://tuist.dev) (Swift manifests + scaffold templates) | `Tuist/`, `Workspace.swift`, `apps/*/Project.swift` |
-| Shared code | Static-framework modules | `Modules/AppCore`, `Modules/DesignSystem` |
+| Shared code | Swift dynamic frameworks and Kotlin core modules | `Modules/`, `android/core/` |
 | Tests | Swift Testing (unit) + XCUITest (UI) + coverage | `apps/*/Tests`, `apps/*/UITests` |
 | Lint/format | SwiftLint + SwiftFormat | `.swiftlint.yml`, `.swiftformat` |
 | Signing | fastlane **match** + App Store Connect API key | `fastlane/Matchfile`, `fastlane/Fastfile` |
@@ -22,12 +28,12 @@ the app. Run `python3 scripts/validate_shared_content.py` before either build.
 | CI/CD | GitHub Actions, reusable workflows | `.github/workflows/` |
 | Toolchain pinning | mise + Bundler | `.mise.toml`, `Gemfile` |
 
-## Quick start (macOS, Xcode 16+)
+## Quick start (macOS)
 
 ```bash
 git clone https://github.com/RockHammer1947/ios-infra.git
 cd ios-infra
-scripts/bootstrap.sh        # tools + gems + sherpa-onnx + workspace
+bash scripts/bootstrap.sh   # tools + gems + sherpa-onnx + workspace
 open iOSInfra.xcworkspace
 ```
 
@@ -78,8 +84,9 @@ paths are missing. The model staging step is not required for an app build.
 
 ### Run / debug locally
 
-- **On the Mac** (no signing needed): pick the `DaodejingReader` scheme, choose the
-  **My Mac** destination, `⌘R`.
+- **In an iPhone simulator** (no signing needed): pick the `DaodejingReader` or
+  `Zhuangzi` scheme, choose an installed iPhone simulator, then `⌘R`.
+  Both app targets currently support iPhone, not a standalone My Mac destination.
 - **On a real iPhone**: export your Apple Developer **Team ID** before generating so
   it's baked into the project (never committed) and survives regeneration:
 
@@ -142,14 +149,19 @@ app until the product decisions and migration gates in the PRD are approved.
 
 ## Shipping to the App Store
 
-The release pipeline is fully wired but ships with **placeholder secrets**. To
-make TestFlight/App Store uploads real, follow
-[docs/app-store-setup.md](docs/app-store-setup.md) — create an Apple Developer
-account, an App Store Connect API key, and a private `match` certificates repo,
-then add the secrets to GitHub. CI/CD details: [docs/ci-cd.md](docs/ci-cd.md).
+Release lanes exist, but private signing credentials and verified media stages
+are not stored in Git. On a new machine, recover the authorized existing identities
+and follow the [handoff](docs/DEVELOPMENT_HANDOFF.zh-CN.md); do not recreate the
+already registered apps, products or Android upload keys from an old checklist.
+The [original setup guide](docs/app-store-setup.md) and
+[CI/CD guide](docs/ci-cd.md) provide background, not current store-status evidence.
 
 ## Status
 
-- ✅ Build + lint + test pipeline runs on every PR (no secrets required).
-- ⏳ TestFlight/App Store upload lanes are wired and waiting on real Apple
-  credentials (see setup doc).
+- Both products have iOS and Android implementations; the new prerecorded
+  French edition is iOS-first, not existing Android feature parity.
+- Current build/test results, remaining lint issues, Android dependency limits
+  and last verified channel states are recorded in the
+  [dated handoff](docs/DEVELOPMENT_HANDOFF.zh-CN.md).
+- Earlier setup/status sections may describe historical stages. A source-tree
+  version, successful build or uploaded artifact is not proof of a public release.
