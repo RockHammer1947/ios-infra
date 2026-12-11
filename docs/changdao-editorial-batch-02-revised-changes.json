@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "kind": "internal-editorial-proposals-not-approval",
+  "chapters": [8, 38],
+  "patches": [
+    {"id":"W1","locale":"es-ES","chapter":8,"path":["original",1],"before":"en la palabra, la confianza","after":"al hablar, cumplir lo dicho","syncQuote":2},
+    {"id":"W2R","locale":"fr-FR","chapter":8,"path":["original",1],"before":"dans la parole, la fidélité","after":"quand on s'engage, tenir parole","syncQuote":2},
+    {"id":"W3","locale":"pt-BR","chapter":8,"path":["original",1],"before":"nas palavras, a confiança","after":"ao falar, cumprir a palavra","syncQuote":2},
+    {"id":"V1R","locale":"es-ES","chapter":38,"path":["vernacular",3],"before":"En esta lectura, presumir de anticipar los acontecimientos es una forma de exhibir la propia inteligencia.","after":"En esta lectura, quien cree saber ya lo que va a ocurrir se queda en la superficie del Camino. Ahí empieza la necedad."},
+    {"id":"V2R","locale":"it-IT","chapter":38,"path":["vernacular",3],"before":"In questa lettura, vantarsi di prevedere gli eventi è un modo di mettere in mostra la propria intelligenza.","after":"In questa lettura, chi crede di sapere già come andranno le cose si ferma all'apparenza della Via. È qui che comincia la stoltezza."},
+    {"id":"V3R","locale":"pt-PT","chapter":38,"path":["vernacular",3],"before":"Nesta leitura, gabar-se de prever os acontecimentos é uma forma de exibir a própria inteligência.","after":"Nesta leitura, quem julga saber de antemão o que vai acontecer não vai além da aparência do Caminho. É aí que começa a insensatez."},
+    {"id":"V4R","locale":"pt-BR","chapter":38,"path":["vernacular",3],"before":"Nesta leitura, quem se gaba de prever os acontecimentos está exibindo a própria inteligência.","after":"Nesta leitura, quem acha que já sabe o que vai acontecer fica só na aparência do Caminho. É aí que começa a insensatez."},
+    {"id":"V5R","locale":"fr-FR","chapter":38,"path":["original",1],"before":"Celui qui est pleinement humain agit sans calcul.","after":"Qui agit avec la plus grande humanité le fait sans calcul.","syncQuote":2},
+    {"id":"V6R","locale":"pt-BR","chapter":38,"path":["interpretation",1,"heading"],"before":"Não contar a própria virtude como crédito","after":"Sem se atribuir o mérito"},
+    {"id":"V7","locale":"fr-FR","chapter":38,"path":["vernacular",3],"before":"Selon cette lecture, se vanter de prévoir les événements relève de l'étalage d'intelligence.","after":"Selon cette lecture, celui qui croit déjà savoir ce qui va se passer reste à la surface de la Voie."}
+  ]
+}

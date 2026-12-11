@@ -1,5 +1,6 @@
 #if canImport(UIKit)
     import AVFoundation
+    import DaodejingContent
     import DesignSystem
     import SwiftUI
     import UIKit
@@ -67,6 +68,7 @@
     /// `AVPlayerLooper` gives a gap-free loop. A backdrop color identical to the
     /// system launch screen fills the width-fit letterbox so there is no flash.
     struct LaunchScreenView: View {
+        @Environment(\.appLanguage) private var lang
         /// Invoked when the reader taps the enter button.
         let onFinish: () -> Void
 
@@ -99,7 +101,7 @@
 
         private func enterButton(frame: CGRect) -> some View {
             Button(action: onFinish) {
-                Text("Begin")
+                Text(lang.ui("Begin"))
                     .font(DSFont.serif(16.5, weight: .medium))
                     .tracking(3)
                     .foregroundStyle(Self.gold)

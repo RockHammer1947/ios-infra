@@ -21,7 +21,7 @@ struct TrialGateCard: View {
                 Text(lang.pick("免费试读", "Free preview"))
                     .font(DSFont.serif(22, weight: .semibold))
                     .foregroundStyle(DSColor.textPrimary)
-                Text(lang.pick("阅读本章将用掉 1 次试读 · 还剩 \(remaining) 次", "Reading this uses 1 free read · \(remaining) left"))
+                Text(lang.pick("阅读本章将用掉 1 次试读 · 还剩 \(remaining) 次", lang.ui("Reading this uses 1 free read · %d left", remaining)))
                     .font(DSFont.sans(12.5))
                     .multilineTextAlignment(.center)
                     .foregroundStyle(DSColor.textTertiary)

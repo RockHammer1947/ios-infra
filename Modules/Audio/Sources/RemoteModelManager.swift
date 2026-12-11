@@ -1,15 +1,5 @@
 import Foundation
 
-@MainActor
-public protocol RemoteModelManaging: AnyObject {
-    var state: ModelDownloadState { get }
-    var readyDirectory: URL? { get }
-    var isApplicationActive: Bool { get }
-    func startIfNeeded()
-    func retry()
-    func setAllowsCellularAccess(_ allowed: Bool)
-}
-
 /// Coordinates durable store scanning, one background Range transfer, and the
 /// observable state consumed by playback and SwiftUI.
 @MainActor
@@ -45,6 +35,8 @@ public final class RemoteModelManager: RemoteModelManaging {
     var modelDownloadInterval: AudioPerformanceInterval?
     var activeVerifiedBytes: Int64 = 0
     private var bootstrapping = false
+    var isDownloadAuthorized = true
+    private var installationInspection: Task<Void, Never>?
     var retryCounts: [RemoteModelTransferDescriptor: Int] = [:]
     var connectivityRetryCounts: [RemoteModelTransferDescriptor: Int] = [:]
     var validationFailureCounts: [String: Int] = [:]
@@ -102,6 +94,10 @@ public final class RemoteModelManager: RemoteModelManaging {
 
     public func startIfNeeded() {
         if case .ready = state.phase { return }
+        guard isDownloadAuthorized else {
+            Task { [weak self] in await self?.inspectLocalInstallation() }
+            return
+        }
         guard !bootstrapping, activeTransfer == nil else { return }
         guard initializationFailure == nil, manifest != nil, store != nil else {
             state.transition(to: .failed(.manifest))
@@ -131,6 +127,10 @@ public final class RemoteModelManager: RemoteModelManaging {
     }
 
     public func retry() {
+        guard isDownloadAuthorized else {
+            Task { [weak self] in await self?.inspectLocalInstallation() }
+            return
+        }
         guard state.canRetry || state.phase == .waitingForNetwork else { return }
         retryGeneration += 1
         retryCounts.removeAll()
@@ -145,6 +145,47 @@ public final class RemoteModelManager: RemoteModelManaging {
 
     public func setAllowsCellularAccess(_ allowed: Bool) {
         transferDriver.allowsCellularAccess = allowed
+    }
+
+    /// Product-scoped consent gates every network entry, not just its UI.
+    /// Other products may keep their existing outer consent controller.
+    public func setDownloadAuthorization(_ allowed: Bool) {
+        isDownloadAuthorized = allowed
+        if !allowed {
+            retryGeneration += 1
+            (transferDriver as? any SuspendableRemoteModelTransferDriving)?.setSuspended(true)
+        }
+    }
+
+    /// Inspects existing files and completes an interrupted local installation
+    /// without restoring, resuming or creating URLSession tasks.
+    public func inspectLocalInstallation() async {
+        guard readyDirectory == nil, !bootstrapping, activeTransfer == nil else { return }
+        if let installationInspection { await installationInspection.value; return }
+        let task = Task { @MainActor [weak self] in
+            guard let self else { return }
+            guard let manifest = self.manifest, let store = self.store else {
+                self.state.transition(to: .failed(.manifest))
+                return
+            }
+            do {
+                let scan = try await store.scan()
+                guard self.readyDirectory == nil, !self.bootstrapping, self.activeTransfer == nil else { return }
+                if scan.isReady, let directory = scan.installedDirectory {
+                    self.publishReady(directory, manifest: manifest)
+                } else if scan.verifiedBytes == manifest.installedSize,
+                          let directory = try await store.installIfComplete() {
+                    guard self.readyDirectory == nil, !self.bootstrapping, self.activeTransfer == nil else { return }
+                    self.publishReady(directory, manifest: manifest)
+                } else {
+                    self.state.transition(to: self.state.phase, downloadedBytes: scan.verifiedBytes,
+                        totalBytes: manifest.installedSize)
+                }
+            } catch { self.fail(error) }
+        }
+        installationInspection = task
+        await task.value
+        installationInspection = nil
     }
 
     public func setApplicationActive(_ active: Bool) {
@@ -200,7 +241,14 @@ public final class RemoteModelManager: RemoteModelManaging {
         }
 
         let restored = await transferDriver.restoredTransfers()
+        guard isDownloadAuthorized else {
+            bootstrapping = false
+            state.transition(to: .notInstalled, downloadedBytes: scan.verifiedBytes)
+            finishModelDownloadMeasurement()
+            return
+        }
         guard hasCapacity(for: scan, manifest: manifest, restored: restored) else { return }
+        (transferDriver as? any SuspendableRemoteModelTransferDriving)?.setSuspended(false)
         if restoreTransfer(from: restored, scan: scan, manifest: manifest) { return }
 
         cancelTransfers(restored)
@@ -295,6 +343,13 @@ public final class RemoteModelManager: RemoteModelManaging {
             publishReady(directory, manifest: manifest)
             return
         }
+        guard isDownloadAuthorized else {
+            activeTransfer = nil
+            state.transition(to: .notInstalled, downloadedBytes: scan.verifiedBytes)
+            finishModelDownloadMeasurement()
+            return
+        }
+        (transferDriver as? any SuspendableRemoteModelTransferDriving)?.setSuspended(false)
         let descriptors = allDescriptors(manifest: manifest)
         if let next = descriptors.first(where: {
             !scan.completedChunks.contains(

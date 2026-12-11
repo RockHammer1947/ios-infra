@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "revision": 2,
+  "scope": "native-reading-and-contextual-reflection-guidance-not-semantic-or-native-approval",
+  "locales": {
+    "de-DE": {"daoReadingName": "der Weg", "virtueReadingName": "Tugend", "unforcedAction": "Handeln ohne Zwang", "forbiddenDaoReadingTokens": ["Dao", "Tao"]},
+    "fr-FR": {"daoReadingName": "la Voie", "virtueReadingName": "la vertu", "unforcedAction": "agir sans forcer", "forbiddenDaoReadingTokens": ["Dao", "Tao"]},
+    "es-ES": {"daoReadingName": "el Camino", "virtueReadingName": "la virtud", "unforcedAction": "actuar sin forzar", "forbiddenDaoReadingTokens": ["Dao", "Tao"]},
+    "it-IT": {"daoReadingName": "la Via", "virtueReadingName": "la virtù", "unforcedAction": "agire senza forzare", "forbiddenDaoReadingTokens": ["Dao", "Tao"]},
+    "pt-PT": {"daoReadingName": "o Caminho", "virtueReadingName": "a virtude", "unforcedAction": "agir sem forçar", "forbiddenDaoReadingTokens": ["Dao", "Tao"]},
+    "pt-BR": {"daoReadingName": "o Caminho", "virtueReadingName": "a virtude", "unforcedAction": "agir sem forçar", "forbiddenDaoReadingTokens": ["Dao", "Tao"]}
+  },
+  "reflectionPolicy": "Use each edition's native Dao-name in ordinary Reflection prose, including when explaining a translated quotation. Retain dao when explicitly discussing a Chinese word, named expression, distinct homophone or book title. Every occurrence still requires contextual review; a surface inventory does not establish meaning or native-language approval. Do not erase ordinary path metaphors, classical variants or legitimate contextual renderings.",
+  "releaseApproval": false
+}

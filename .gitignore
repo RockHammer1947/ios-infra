@@ -78,6 +78,7 @@ node_modules/
 artifacts/
 build-ios/
 tmp/
+*.srl
 
 ## Android / Gradle
 android/.gradle/
@@ -105,7 +106,9 @@ android/local-maven/**/*.aar
 *.keystore
 
 ## Vendored binary frameworks (fetched by scripts/fetch-sherpa-onnx.sh)
-Modules/Audio/Vendor/
+Modules/Audio/Vendor
 
 ## Bundled TTS voice models (staged by scripts/fetch-tts-models.sh)
 apps/DaodejingReader/BundledTTS/
+# Machine-specific production configuration, queue databases and private logs.
+.local/

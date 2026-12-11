@@ -10,7 +10,10 @@ import ProjectDescriptionHelpers
 // all engine code is wrapped in `#if os(iOS)`.
 let project = Project.module(
     name: "Audio",
+    resources: ["Resources/PrivacyInfo.xcprivacy"],
     dependencies: [
+        .project(target: "ModelDelivery", path: "../ModelDelivery"),
+        .project(target: "ProductContracts", path: "../ProductContracts"),
         .xcframework(
             path: "Vendor/sherpa-onnx/sherpa-onnx.xcframework",
             status: .required,

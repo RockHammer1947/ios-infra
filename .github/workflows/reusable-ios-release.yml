@@ -13,6 +13,11 @@ on:
         description: "fastlane lane: beta or release"
         required: true
         type: string
+      version:
+        description: "Explicit X.Y.Z for dispatch; pushed release tags supply the version"
+        required: false
+        default: ""
+        type: string
       runner:
         required: false
         type: string
@@ -48,6 +53,9 @@ jobs:
     runs-on: ${{ inputs.runner }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          # Chang Dao checks the pinned, previously shipped English resources.
+          fetch-depth: ${{ inputs.scheme == 'DaodejingReader' && '0' || '1' }}
 
       - name: Select Xcode ${{ inputs.xcode-version }}
         uses: maxim-lobanov/setup-xcode@v1
@@ -62,6 +70,27 @@ jobs:
         with:
           ruby-version: "3.3"
           bundler-cache: true
+
+      - name: Resolve explicit app version
+        shell: bash
+        env:
+          DISPATCH_VERSION: ${{ inputs.version }}
+          RELEASE_LANE: ${{ inputs.lane }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          tool=scripts/store/ios_artifact_identity.py
+          if [[ "$EVENT_NAME" == push && "$REF_TYPE" == tag ]]; then
+            if [[ "$RELEASE_LANE" == beta ]]; then
+              version=$(python3 "$tool" version --tag --beta -- "$REF_NAME")
+            else
+              version=$(python3 "$tool" version --tag -- "$REF_NAME")
+            fi
+          else
+            version=$(python3 "$tool" version -- "$DISPATCH_VERSION")
+          fi
+          printf 'APP_VERSION=%s\n' "$version" >> "$GITHUB_ENV"
 
       - name: Run ${{ inputs.lane }} lane
         env:

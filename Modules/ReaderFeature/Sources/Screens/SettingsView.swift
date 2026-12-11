@@ -17,9 +17,12 @@ struct SettingsView: View {
     @AppStorage("reminderOn") private var reminderOn = false
     @AppStorage("reminderHour") private var reminderHour = 21
     @Environment(SpeechPlayer.self) private var speech
+    @Environment(TrialAccess.self) private var trial
     @Environment(\.appLanguage) private var lang
     @Environment(\.dismiss) private var dismiss
-    @State private var audition = VoiceAudition()
+    @State private var audition = VoiceAudition(modelManager: EnglishNarrationServices.preparation)
+    @State private var voicePreparation = EnglishNarrationServices.preparation
+    @State private var voiceConsent: ModelPreparationConsent?
 
     private var themeBinding: Binding<DSTheme> {
         Binding(
@@ -30,7 +33,7 @@ struct SettingsView: View {
 
     private var langBinding: Binding<ContentLanguage> {
         Binding(
-            get: { ContentLanguage(rawValue: langRaw) ?? .zh },
+            get: { ContentLanguage(rawValue: langRaw) ?? .en },
             set: { langRaw = $0.rawValue }
         )
     }
@@ -42,7 +45,25 @@ struct SettingsView: View {
                 header
                 ScrollView {
                     VStack(alignment: .leading, spacing: 22) {
-                        voiceCard
+                        if ContentLanguage.readerEditions.count > 1 {
+                            languageCard
+                        }
+                        if trial.allowsFullReview(for: lang) {
+                            card("Private book review") {
+                                Text("All chapters are open for review. Only selected readings have audio.")
+                                    .font(DSFont.sans(13))
+                                    .foregroundStyle(DSColor.textBody)
+                            }
+                        } else {
+                            card(lang.ui("Purchases")) {
+                                RestorePurchasesButton(remainingFreeReads: trial.remaining, showsOutcome: true)
+                            }
+                            if lang.usesRecordedNarration {
+                                NarrationStorageCard()
+                            } else {
+                                voiceCard
+                            }
+                        }
                         appearanceCard
                         readingCard
                         speechCard
@@ -55,6 +76,22 @@ struct SettingsView: View {
             }
         }
         .onDisappear { audition.stop() }
+        .onChange(of: voicePreparation.consent) { _, consent in
+            voiceConsent = consent?.purpose == .voicePreview ? consent : nil
+        }
+        .sheet(item: $voiceConsent) { consent in
+            NarrationPreparationSheet(bytes: consent.additionalBytes,
+                detail: lang.ui("Prepare narration for offline listening. You can keep reading while it downloads.")) { cellular in
+                if voicePreparation.confirmPreparation(id: consent.id, allowsCellularAccess: cellular) {
+                    voiceConsent = nil
+                }
+            } cancel: {
+                guard voicePreparation.consent?.id == consent.id else { return }
+                voicePreparation.deferPreparation(id: consent.id)
+                voiceConsent = nil
+            }
+            .onDisappear { voicePreparation.deferPreparation(id: consent.id) }
+        }
     }
 
     private var header: some View {
@@ -73,10 +110,14 @@ struct SettingsView: View {
 
     private var languageCard: some View {
         card(lang.pick("语言", "Language")) {
-            DSSegmentedControl(
-                selection: langBinding,
-                options: ContentLanguage.allCases.map { ($0, $0.displayName) }
-            )
+            Picker(lang.pick("阅读语言", "Reading language"), selection: langBinding) {
+                ForEach(ContentLanguage.readerEditions) { language in
+                    Text(language.displayName).tag(language)
+                }
+            }
+            .pickerStyle(.menu)
+            .tint(DSColor.accent)
+            .accessibilityIdentifier("settings-language")
         }
     }
 
@@ -84,7 +125,7 @@ struct SettingsView: View {
         card(lang.pick("外观", "Appearance")) {
             DSSegmentedControl(
                 selection: themeBinding,
-                options: DSTheme.allCases.map { ($0, $0.label) }
+                options: DSTheme.allCases.map { ($0, lang.ui($0.label)) }
             )
         }
     }
@@ -246,7 +287,7 @@ struct SettingsView: View {
                     Stepper(value: $reminderHour, in: 6 ... 23) {
                         Text(lang.pick(
                             "每天 \(String(format: "%02d", reminderHour)):00",
-                            "Every day at \(String(format: "%02d", reminderHour)):00"
+                            lang.ui("Every day at %02d:00", reminderHour)
                         ))
                         .font(DSFont.sans(13)).foregroundStyle(DSColor.textSecondary)
                     }
@@ -266,7 +307,7 @@ struct SettingsView: View {
 
     private func applyReminder(on: Bool, hour: Int) {
         if on {
-            ReminderScheduler.enable(hour: hour)
+            ReminderScheduler.enable(hour: hour, localeIdentifier: lang.localeIdentifier)
         } else {
             ReminderScheduler.disable()
         }

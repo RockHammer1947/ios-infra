@@ -1,0 +1,223 @@
+{
+  "schemaVersion": 1,
+  "status": "draft-not-for-upload",
+  "appID": "6801332005",
+  "bundleID": "com.rockhammerlabs.daodejing",
+  "iapID": "com.rockhammerlabs.daodejing.fullaccess",
+  "publishApproved": false,
+  "changeLiveStore": false,
+  "changeLivePrice": false,
+  "commercialContract": {
+    "freeCanonicalChapterIDs": 5,
+    "trialSharedAcrossEditions": true,
+    "onePermanentUnlockForAllEditions": true,
+    "futureUSUnlockPrice": "5.99",
+    "priceOnlyAfterPublicMultilingualRelease": true,
+    "excludeMainlandChina": true
+  },
+  "readerEditions": ["en-US", "de-DE", "fr-FR", "es-ES", "it-IT", "pt-PT", "pt-BR"],
+  "languageCount": 6,
+  "requiredAcceptance": [
+    "complete-content", "native-prose", "approved-narration", "word-cues",
+    "device-download-playback", "localized-screenshots", "purchase-and-restore",
+    "support-privacy-pages", "store-name-availability"
+  ],
+  "strategy": {
+    "scope": "Copy for the complete future multilingual iOS release, not the currently public English-only version.",
+    "namePattern": "Book search intent first, retained Chang Dao brand second. Tao Te King is a proposed German/French spelling, not a measured keyword-volume winner.",
+    "keywordEvidence": "First-party public Apple search snapshots from 2026-11-05 show title spellings only. Irrelevant results are not competitors. No keyword search volume, conversion lift or native editorial approval is claimed.",
+    "keywordBudget": "Use the stricter 100 UTF-8 byte Connect field-reference limit, although Apple's product-page overview describes 100 characters.",
+    "languageBoundary": "English plus German, French, Spanish, Italian and Portuguese are six languages. Separate Portugal/Brazil content and narration make seven reader editions. English UK metadata uses the existing English reader.",
+    "audioBoundary": "English keeps four on-device voice choices. Each other edition requires an approved prerecorded narrator and full Text/Reflection audio catalog. Do not copy English four-voice claims into those screenshots.",
+    "commercialBoundary": "Any five canonical chapter IDs share one allowance across editions. The existing permanent purchase covers all included editions and remains restorable for previous buyers. Never imply cross-platform purchase portability.",
+    "priceBoundary": "Keep numbers out of public copy. Apply the authorized future US reference price only after public multilingual availability is verified. This draft changes no live price.",
+    "privacyBoundary": "Do not claim no data collection, tracking certification, therapy benefits, a human narrator or a native accent without separate evidence.",
+    "captureBoundary": "Caption plans are not screenshots. Capture the actual final localized iPhone UI, including real cues and download consent. Never fabricate controls, playback state, a price or an approved voice. Keep at least one genuine dark-mode image."
+  },
+  "policySources": [
+    "https://developer.apple.com/app-store/product-page/",
+    "https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information",
+    "https://developer.apple.com/help/app-store-connect/reference/app-information/app-store-localizations",
+    "https://developer.apple.com/help/app-store-connect/reference/in-app-purchases-and-subscriptions/in-app-purchase-information",
+    "https://developer.apple.com/app-store/review/guidelines/#accurate-metadata",
+    "https://docs.fastlane.tools/actions/deliver/"
+  ],
+  "localizations": [
+    {
+      "storeLocale": "en-US",
+      "readerLocale": "en-US",
+      "name": "Tao Te Ching: Chang Dao",
+      "subtitle": "Read, listen and reflect",
+      "promotionalText": "Try five chapters free. Read or listen, then unlock all 81 with a one-time purchase.",
+      "description": "Read the Tao Te Ching one chapter at a time, with reflections that help you follow Laozi's ideas. Chang Dao brings all 81 chapters together in a reader you can return to at your own pace.\n\nRead a chapter, then open its reflection for a closer look at the words and the Chinese ideas behind them. Save a chapter with a bookmark when you want to come back to it.\n\nPrefer to listen? Play the text or the reflection and follow the highlighted words. English offers four voices. The other editions use recorded narration. Before the app prepares audio, it shows the download size and asks for your permission. Once the audio is ready, you can listen without an internet connection.\n\nChoose English, German, French, Spanish, Italian, or Portuguese. The Portuguese editions have separate wording and narration for Portugal and Brazil.\n\nRead and listen to any five chapters free. Your choices count once across editions, so switching languages does not spend another free chapter on the same chapter. One permanent purchase unlocks the full book and its audio in every included edition. There is no subscription. Previous buyers keep access and can restore their purchase in Settings.",
+      "whatsNew": "Read the full book in German, French, Spanish, Italian, and Portuguese, with separate editions for Portugal and Brazil. The new editions include text and reflections with downloadable narration.\n\nFollow the words during playback. Audio preparation shows its size, asks for permission, and can resume an interrupted download. Your existing full-book purchase covers every included edition.",
+      "keywords": "laozi,lao tzu,taoism,daodejing,philosophy,audiobook,wisdom,commentary",
+      "iapDisplayName": "Unlock the full book",
+      "iapDescription": "All chapters and audio in every edition.",
+      "nativeEditorialApproved": false,
+      "screenshotReviewApproved": false,
+      "screenshots": [
+        {"id": "reading", "headline": "Read Laozi, one chapter at a time", "body": "Unlock all 81 chapters and their reflections with one purchase.", "captureStatus": "not-captured"},
+        {"id": "reflection", "headline": "Go beyond the verse", "body": "Read the chapter, then follow its ideas in the reflection.", "captureStatus": "not-captured"},
+        {"id": "follow-audio", "headline": "Listen and follow the words", "body": "Downloaded narration highlights your place as it plays.", "captureStatus": "not-captured"},
+        {"id": "offline", "headline": "Keep listening offline", "body": "Prepare narration while online, then listen without a connection.", "captureStatus": "not-captured"},
+        {"id": "bookmarks", "headline": "Return to a passage", "body": "Save a chapter with a bookmark when you want to read it again.", "captureStatus": "not-captured"},
+        {"id": "five-free", "headline": "Try five chapters free", "body": "Pick any five. One purchase unlocks all 81 across editions.", "captureStatus": "not-captured"}
+      ]
+    },
+    {
+      "storeLocale": "en-GB",
+      "readerLocale": "en-US",
+      "name": "Tao Te Ching: Chang Dao",
+      "subtitle": "Read, listen and reflect",
+      "promotionalText": "Choose five chapters to read or listen to for free. One purchase unlocks all 81.",
+      "description": "Spend a little time with the Tao Te Ching. Chang Dao pairs all 81 chapters with reflections that help you follow Laozi's ideas and the Chinese words behind them.\n\nRead at your own pace, move from a chapter to its reflection, and bookmark the passages you want to return to. You can also listen to the text or the reflection while the words are highlighted on screen.\n\nEnglish offers four voices. The other editions use recorded narration. The app shows the size of an audio download and asks for your permission before it begins. Once your audio is ready, listening works without an internet connection.\n\nThe book is available in English, German, French, Spanish, Italian and Portuguese. Portugal and Brazil have separate Portuguese editions, each with its own wording and narration.\n\nChoose any five chapters to read and listen to free. The allowance is shared across editions: opening the same chapter in another language does not use another free choice. One permanent purchase unlocks the full book and its audio in every included edition. There is no subscription. If you have already bought the full book, you keep access and can restore your purchase in Settings.",
+      "whatsNew": "Read the complete book in German, French, Spanish, Italian and Portuguese, with separate editions for Portugal and Brazil. Text and reflections in the new editions have downloadable narration.\n\nFollow the words as you listen. Audio downloads show their size, ask for permission and can resume after an interruption. Your existing full-book purchase covers every included edition.",
+      "keywords": "laozi,lao tzu,taoism,daodejing,philosophy,audiobook,wisdom,commentary",
+      "iapDisplayName": "Unlock the full book",
+      "iapDescription": "All chapters and audio in every edition.",
+      "nativeEditorialApproved": false,
+      "screenshotReviewApproved": false,
+      "screenshots": [
+        {"id": "reading", "headline": "Read Laozi, one chapter at a time", "body": "One purchase unlocks all 81 chapters and their reflections.", "captureStatus": "not-captured"},
+        {"id": "reflection", "headline": "Go beyond the verse", "body": "Read the chapter, then follow its ideas in the reflection.", "captureStatus": "not-captured"},
+        {"id": "follow-audio", "headline": "Listen and follow the words", "body": "Downloaded narration highlights your place as it plays.", "captureStatus": "not-captured"},
+        {"id": "offline", "headline": "Keep listening offline", "body": "Prepare narration while online, then listen without a connection.", "captureStatus": "not-captured"},
+        {"id": "bookmarks", "headline": "Return to a favourite chapter", "body": "Save a chapter with a bookmark when you want to read it again.", "captureStatus": "not-captured"},
+        {"id": "five-free", "headline": "Choose five chapters to try free", "body": "Pick any five. One purchase unlocks all 81 across editions.", "captureStatus": "not-captured"}
+      ]
+    },
+    {
+      "storeLocale": "de-DE",
+      "readerLocale": "de-DE",
+      "name": "Tao Te King: Chang Dao",
+      "subtitle": "Lesen, hören und verstehen",
+      "promotionalText": "Lies oder höre fünf Kapitel deiner Wahl kostenlos. Ein einmaliger Kauf schaltet alle 81 Kapitel frei.",
+      "description": "Lies Laozis Tao Te King und geh den Gedanken hinter den kurzen Versen nach. Chang Dao enthält alle 81 Kapitel mit Erläuterungen, die sich am Text und seinem chinesischen Hintergrund orientieren.\n\nLies ein Kapitel in deinem Tempo und wechsle anschließend zu den Erläuterungen. Ein Lesezeichen hilft dir, ein Kapitel später wiederzufinden.\n\nDu kannst dir den Text oder die Erläuterungen auch vorlesen lassen. Dabei siehst du anhand der Hervorhebung, welche Wörter gerade zu hören sind. Bevor eine Lesung heruntergeladen wird, zeigt die App die Größe an und fragt nach deiner Zustimmung. Nach dem Download kannst du ohne Internet zuhören.\n\nDas Buch gibt es auf Deutsch, Englisch, Französisch, Spanisch, Italienisch und Portugiesisch. Für Portugal und Brasilien gibt es eigene portugiesische Fassungen mit jeweils eigener Lesung. In der englischen Ausgabe stehen vier Stimmen zur Wahl.\n\nFünf Kapitel deiner Wahl kannst du kostenlos lesen und hören. Die Auswahl gilt für alle Ausgaben: Dasselbe Kapitel in einer anderen Sprache verbraucht kein weiteres Freikapitel. Mit einem einmaligen Kauf schaltest du das ganze Buch samt Audio in allen enthaltenen Ausgaben dauerhaft frei. Es gibt kein Abonnement. Wenn du das Buch bereits gekauft hast, bleibt dein Zugang bestehen. Deinen Kauf kannst du in den Einstellungen wiederherstellen.",
+      "whatsNew": "Das ganze Buch ist jetzt auch auf Deutsch, Französisch, Spanisch, Italienisch und Portugiesisch verfügbar. Portugal und Brasilien haben eigene Fassungen. Zu Text und Erläuterungen der neuen Ausgaben gibt es Lesungen zum Herunterladen.\n\nBeim Hören werden die gesprochenen Wörter hervorgehoben. Audio-Downloads zeigen ihre Größe an, beginnen erst nach deiner Zustimmung und lassen sich nach einer Unterbrechung fortsetzen. Dein bisheriger Kauf gilt für alle enthaltenen Ausgaben.",
+      "keywords": "ching,laotse,laozi,daoismus,daodejing,philosophie,hörbuch,weisheit",
+      "iapDisplayName": "Das ganze Buch freischalten",
+      "iapDescription": "Alle Kapitel und Audio in jeder Ausgabe.",
+      "nativeEditorialApproved": false,
+      "screenshotReviewApproved": false,
+      "screenshots": [
+        {"id": "reading", "headline": "Laozi auf Deutsch lesen", "body": "Ein einmaliger Kauf schaltet alle 81 Kapitel samt Erläuterungen frei.", "captureStatus": "not-captured"},
+        {"id": "reflection", "headline": "Den Gedanken weiter folgen", "body": "Lies die Erläuterungen zu den Ideen und dem chinesischen Kontext des Kapitels.", "captureStatus": "not-captured"},
+        {"id": "follow-audio", "headline": "Zuhören und mitlesen", "body": "Die Hervorhebung zeigt dir die gerade gesprochenen Wörter.", "captureStatus": "not-captured"},
+        {"id": "offline", "headline": "Auch ohne Internet hören", "body": "Lade die Lesung für das gewünschte Kapitel vorab herunter.", "captureStatus": "not-captured"},
+        {"id": "bookmarks", "headline": "Lieblingskapitel wiederfinden", "body": "Setze ein Lesezeichen für die Kapitel, zu denen du zurückkehren möchtest.", "captureStatus": "not-captured"},
+        {"id": "five-free", "headline": "Fünf Kapitel kostenlos testen", "body": "Die fünf Kapitel wählst du selbst. Ein Kauf öffnet alle 81 in jeder Ausgabe.", "captureStatus": "not-captured"}
+      ]
+    },
+    {
+      "storeLocale": "fr-FR",
+      "readerLocale": "fr-FR",
+      "name": "Tao Te King: Chang Dao",
+      "subtitle": "Lire, écouter, comprendre",
+      "promotionalText": "Choisissez cinq chapitres à lire ou à écouter gratuitement. Un achat unique donne accès aux 81 chapitres.",
+      "description": "Lire le Tao Te King de Laozi, un chapitre à la fois, et prendre le temps d'en suivre les idées. Chang Dao réunit les 81 chapitres et des commentaires qui éclairent le texte et son contexte chinois.\n\nPassez du chapitre à son commentaire pour poursuivre la lecture. Un signet vous permet de retrouver les chapitres auxquels vous souhaitez revenir.\n\nVous pouvez aussi écouter le texte ou le commentaire et suivre les mots surlignés à l'écran. Avant de télécharger une lecture, l'app en indique la taille et vous demande votre accord. Une fois l'audio prêt, vous pouvez l'écouter sans connexion.\n\nLe livre est proposé en français, en anglais, en allemand, en espagnol, en italien et en portugais. Le Portugal et le Brésil disposent chacun d'une version portugaise avec sa propre rédaction et sa propre lecture audio. La version anglaise propose quatre voix.\n\nChoisissez cinq chapitres à lire et à écouter gratuitement. Votre sélection est commune à toutes les versions : consulter le même chapitre dans une autre langue ne consomme pas un nouveau choix. Un achat unique débloque durablement le livre complet et son audio dans toutes les versions incluses, sans abonnement. Si vous avez déjà acheté le livre, vous conservez votre accès et pouvez restaurer votre achat dans les réglages.",
+      "whatsNew": "Le livre complet est désormais proposé en allemand, en français, en espagnol, en italien et en portugais, avec des versions distinctes pour le Portugal et le Brésil. Le texte et les commentaires des nouvelles versions disposent d'une lecture audio à télécharger.\n\nSuivez les mots surlignés pendant l'écoute. Les téléchargements indiquent leur taille, demandent votre accord et peuvent reprendre après une interruption. Votre achat du livre complet couvre toutes les versions incluses.",
+      "keywords": "ching,lao tseu,laozi,taoïsme,daodejing,philosophie,livre,audio,sagesse",
+      "iapDisplayName": "Débloquer le livre complet",
+      "iapDescription": "Le livre et l'audio, toutes les versions.",
+      "nativeEditorialApproved": false,
+      "screenshotReviewApproved": false,
+      "screenshots": [
+        {"id": "reading", "headline": "Laozi, à lire en français", "body": "Un achat unique donne accès aux 81 chapitres et à leurs commentaires.", "captureStatus": "not-captured"},
+        {"id": "reflection", "headline": "Prolonger la lecture", "body": "Retrouvez les idées du chapitre et leur contexte dans le commentaire.", "captureStatus": "not-captured"},
+        {"id": "follow-audio", "headline": "Écouter et suivre le texte", "body": "Les mots se surlignent au fil de la lecture audio.", "captureStatus": "not-captured"},
+        {"id": "offline", "headline": "Écouter hors connexion", "body": "Téléchargez l'audio du chapitre à l'avance pour l'écouter hors connexion.", "captureStatus": "not-captured"},
+        {"id": "bookmarks", "headline": "Retrouver un passage", "body": "Gardez un signet sur les chapitres que vous souhaitez relire.", "captureStatus": "not-captured"},
+        {"id": "five-free", "headline": "Cinq chapitres gratuits au choix", "body": "Choisissez vos cinq chapitres. Un achat donne accès aux 81 dans toutes les versions.", "captureStatus": "not-captured"}
+      ]
+    },
+    {
+      "storeLocale": "es-ES",
+      "readerLocale": "es-ES",
+      "name": "Tao Te Ching: Chang Dao",
+      "subtitle": "Lee, escucha y comprende",
+      "promotionalText": "Lee o escucha gratis cinco capítulos a tu elección. Desbloquea los 81 con una sola compra.",
+      "description": "Lee el Tao Te Ching de Laozi a tu ritmo, con comentarios que ayudan a seguir las ideas de cada capítulo. Chang Dao reúne los 81 capítulos con comentarios sobre sus palabras y su contexto chino.\n\nPuedes pasar del capítulo al comentario cuando quieras profundizar en la lectura. Guarda un marcador en los capítulos a los que te apetezca volver.\n\nSi prefieres escuchar, reproduce el texto o el comentario y sigue las palabras resaltadas en pantalla. Antes de descargar el audio, la aplicación muestra su tamaño y te pide permiso. Cuando esté listo, podrás escucharlo sin conexión a internet.\n\nEl libro está disponible en español, inglés, alemán, francés, italiano y portugués. Portugal y Brasil cuentan con versiones portuguesas distintas, cada una con su propia redacción y narración. La versión inglesa permite elegir entre cuatro voces.\n\nElige cinco capítulos para leer y escuchar gratis. La selección se comparte entre las versiones: abrir el mismo capítulo en otro idioma no consume otra elección gratuita. Una sola compra desbloquea de forma permanente el libro completo y su audio en todas las versiones incluidas. No hay suscripción. Si ya compraste el libro, conservas el acceso y puedes restaurar la compra desde los ajustes.",
+      "whatsNew": "El libro completo ya se puede leer en alemán, francés, español, italiano y portugués, con versiones distintas para Portugal y Brasil. El texto y los comentarios de las nuevas versiones incluyen narraciones descargables.\n\nSigue las palabras resaltadas mientras escuchas. Las descargas muestran su tamaño, piden permiso antes de empezar y pueden continuar tras una interrupción. Tu compra del libro completo cubre todas las versiones incluidas.",
+      "keywords": "laozi,lao tse,taoísmo,filosofía,audiolibro,sabiduría,daodejing",
+      "iapDisplayName": "Desbloquear el libro completo",
+      "iapDescription": "Capítulos y audio de todas las versiones.",
+      "nativeEditorialApproved": false,
+      "screenshotReviewApproved": false,
+      "screenshots": [
+        {"id": "reading", "headline": "Lee a Laozi en español", "body": "Una sola compra da acceso a los 81 capítulos y sus comentarios.", "captureStatus": "not-captured"},
+        {"id": "reflection", "headline": "Sigue el hilo de cada capítulo", "body": "Pasa del texto al comentario para conocer mejor sus ideas y su contexto.", "captureStatus": "not-captured"},
+        {"id": "follow-audio", "headline": "Escucha y sigue las palabras", "body": "Las palabras se resaltan a medida que avanza la narración.", "captureStatus": "not-captured"},
+        {"id": "offline", "headline": "Escucha sin conexión", "body": "Descarga antes el audio del capítulo para escucharlo sin conexión.", "captureStatus": "not-captured"},
+        {"id": "bookmarks", "headline": "Vuelve a tus capítulos", "body": "Guarda un marcador en los capítulos que quieras releer.", "captureStatus": "not-captured"},
+        {"id": "five-free", "headline": "Elige cinco capítulos gratis", "body": "Elige los cinco que quieras. Una compra abre los 81 en todas las versiones.", "captureStatus": "not-captured"}
+      ]
+    },
+    {
+      "storeLocale": "it",
+      "readerLocale": "it-IT",
+      "name": "Tao Te Ching: Chang Dao",
+      "subtitle": "Leggi, ascolta, comprendi",
+      "promotionalText": "Leggi o ascolta gratis cinque capitoli a tua scelta. Un solo acquisto sblocca tutti gli 81 capitoli.",
+      "description": "Leggi il Tao Te Ching di Laozi al tuo ritmo. Chang Dao raccoglie tutti gli 81 capitoli e li accompagna con commenti che aiutano a seguirne le idee e a riconoscerne il contesto cinese.\n\nPassa dal capitolo al commento quando vuoi soffermarti sul significato di un passo. Un segnalibro ti aiuta a ritrovare i capitoli che desideri rileggere.\n\nPuoi anche ascoltare il testo o il commento seguendo le parole evidenziate sullo schermo. Prima di scaricare l'audio, l'app ne mostra le dimensioni e chiede il tuo consenso. Una volta pronto, puoi ascoltarlo senza connessione.\n\nIl libro è disponibile in italiano, inglese, tedesco, francese, spagnolo e portoghese. Portogallo e Brasile hanno due versioni portoghesi distinte, ciascuna con il proprio testo e la propria lettura audio. La versione inglese offre quattro voci.\n\nScegli cinque capitoli da leggere e ascoltare gratis. La scelta vale per tutte le versioni: aprire lo stesso capitolo in un'altra lingua non consuma un altro capitolo gratuito. Un solo acquisto sblocca in modo permanente il libro completo e l'audio in tutte le versioni incluse. Non c'è un abbonamento. Se hai già acquistato il libro, mantieni l'accesso e puoi ripristinare l'acquisto nelle impostazioni.",
+      "whatsNew": "Il libro completo è ora disponibile anche in tedesco, francese, spagnolo, italiano e portoghese, con versioni distinte per Portogallo e Brasile. I testi e i commenti delle nuove versioni hanno letture audio da scaricare.\n\nSegui le parole evidenziate durante l'ascolto. I download mostrano le dimensioni, richiedono il consenso e possono riprendere dopo un'interruzione. Il tuo acquisto del libro completo vale per tutte le versioni incluse.",
+      "keywords": "laozi,lao tzu,taoismo,filosofia,audiolibro,saggezza,daodejing",
+      "iapDisplayName": "Sblocca il libro completo",
+      "iapDescription": "Tutti i capitoli e l'audio di ogni edizione.",
+      "nativeEditorialApproved": false,
+      "screenshotReviewApproved": false,
+      "screenshots": [
+        {"id": "reading", "headline": "Leggi Laozi in italiano", "body": "Un solo acquisto sblocca tutti gli 81 capitoli con i relativi commenti.", "captureStatus": "not-captured"},
+        {"id": "reflection", "headline": "Dai versi alla riflessione", "body": "Il commento ti aiuta a seguire le idee e il contesto di ogni capitolo.", "captureStatus": "not-captured"},
+        {"id": "follow-audio", "headline": "Ascolta e segui le parole", "body": "Le parole si evidenziano mentre procede la lettura audio.", "captureStatus": "not-captured"},
+        {"id": "offline", "headline": "Ascolta anche senza rete", "body": "Scarica prima l'audio del capitolo per ascoltarlo senza connessione.", "captureStatus": "not-captured"},
+        {"id": "bookmarks", "headline": "Ritrova un capitolo", "body": "Aggiungi un segnalibro ai capitoli che desideri rileggere.", "captureStatus": "not-captured"},
+        {"id": "five-free", "headline": "Scegli cinque capitoli gratuiti", "body": "Scegli i cinque che preferisci. Un acquisto sblocca tutti gli 81 in ogni edizione.", "captureStatus": "not-captured"}
+      ]
+    },
+    {
+      "storeLocale": "pt-PT",
+      "readerLocale": "pt-PT",
+      "name": "Tao Te Ching: Chang Dao",
+      "subtitle": "Lê, ouve e compreende",
+      "promotionalText": "Lê ou ouve gratuitamente cinco capítulos à tua escolha. Uma única compra desbloqueia os 81 capítulos.",
+      "description": "Lê o Tao Te Ching de Laozi ao teu ritmo. O Chang Dao reúne os 81 capítulos com comentários sobre as palavras e o contexto chinês de cada um.\n\nPassa do capítulo ao comentário quando quiseres demorar-te num tema. Guarda um marcador nos capítulos que te apeteça voltar a ler.\n\nTambém podes ouvir o texto ou o comentário e acompanhar as palavras realçadas no ecrã. Antes de descarregar o áudio, a aplicação mostra o tamanho e pede a tua autorização. Depois de preparado, podes ouvi-lo sem ligação à internet.\n\nO livro está disponível em português, inglês, alemão, francês, espanhol e italiano. Portugal e Brasil têm versões portuguesas distintas, cada uma com a sua própria redação e leitura em áudio. A versão inglesa oferece quatro vozes.\n\nEscolhe cinco capítulos para leres e ouvires gratuitamente. A escolha é partilhada entre versões: abrir o mesmo capítulo noutra língua não gasta outro capítulo gratuito. Uma única compra desbloqueia de forma permanente o livro completo e o áudio em todas as versões incluídas. Não há subscrição. Se já compraste o livro, manténs o acesso e podes restaurar a compra nas definições.",
+      "whatsNew": "O livro completo passa a estar disponível em alemão, francês, espanhol, italiano e português, com versões distintas para Portugal e Brasil. Os textos e comentários das novas versões incluem leituras áudio para descarregar.\n\nAcompanha as palavras realçadas durante a leitura. Os downloads mostram o tamanho, pedem autorização e podem continuar após uma interrupção. A tua compra do livro completo abrange todas as versões incluídas.",
+      "keywords": "laozi,laotse,taoismo,filosofia,audiolivro,sabedoria,daodejing",
+      "iapDisplayName": "Desbloquear o livro completo",
+      "iapDescription": "O livro e o áudio completos em cada edição.",
+      "nativeEditorialApproved": false,
+      "screenshotReviewApproved": false,
+      "screenshots": [
+        {"id": "reading", "headline": "Lê Laozi em português", "body": "Uma única compra desbloqueia os 81 capítulos e os respetivos comentários.", "captureStatus": "not-captured"},
+        {"id": "reflection", "headline": "Aprofunda a leitura", "body": "Passa ao comentário para acompanhar as ideias e o contexto de cada capítulo.", "captureStatus": "not-captured"},
+        {"id": "follow-audio", "headline": "Ouve e acompanha o texto", "body": "As palavras ficam realçadas à medida que a leitura avança.", "captureStatus": "not-captured"},
+        {"id": "offline", "headline": "Ouve mesmo sem internet", "body": "Descarrega primeiro o áudio do capítulo para o ouvires sem ligação.", "captureStatus": "not-captured"},
+        {"id": "bookmarks", "headline": "Volta aos teus capítulos", "body": "Guarda um marcador nos capítulos que queres voltar a ler.", "captureStatus": "not-captured"},
+        {"id": "five-free", "headline": "Escolhe cinco capítulos gratuitos", "body": "Escolhe os cinco que quiseres. Uma compra desbloqueia os 81 em todas as edições.", "captureStatus": "not-captured"}
+      ]
+    },
+    {
+      "storeLocale": "pt-BR",
+      "readerLocale": "pt-BR",
+      "name": "Tao Te Ching: Chang Dao",
+      "subtitle": "Leia, ouça e compreenda",
+      "promotionalText": "Leia ou ouça de graça cinco capítulos à sua escolha. Uma única compra libera todos os 81 capítulos.",
+      "description": "Leia o Tao Te Ching de Laozi no seu ritmo. O Chang Dao reúne os 81 capítulos com comentários sobre as palavras e o contexto chinês de cada um.\n\nPasse do capítulo para o comentário quando quiser se aprofundar em uma ideia. Use um marcador para guardar os capítulos que você quer reler.\n\nVocê também pode ouvir o texto ou o comentário enquanto acompanha as palavras destacadas na tela. Antes de baixar o áudio, o aplicativo mostra o tamanho do download e pede sua permissão. Depois que o áudio estiver pronto, você pode ouvir sem conexão com a internet.\n\nO livro está disponível em português, inglês, alemão, francês, espanhol e italiano. Brasil e Portugal têm versões portuguesas distintas, cada uma com seu próprio texto e sua própria narração. A versão em inglês oferece quatro vozes.\n\nEscolha cinco capítulos para ler e ouvir de graça. A seleção vale para todas as versões: abrir o mesmo capítulo em outro idioma não usa outra escolha gratuita. Uma única compra libera de forma permanente o livro completo e o áudio em todas as versões incluídas. Não há assinatura. Quem já comprou o livro mantém o acesso e pode restaurar a compra nas configurações.",
+      "whatsNew": "O livro completo agora está disponível em alemão, francês, espanhol, italiano e português, com versões distintas para o Brasil e Portugal. Os textos e comentários das novas versões têm narração para baixar.\n\nAcompanhe as palavras destacadas durante a reprodução. Os downloads mostram o tamanho, pedem permissão antes de começar e podem continuar após uma interrupção. Sua compra do livro completo vale para todas as versões incluídas.",
+      "keywords": "laozi,lao tsé,taoismo,filosofia,audiolivro,sabedoria,daodejing",
+      "iapDisplayName": "Desbloquear o livro completo",
+      "iapDescription": "Todos os capítulos e áudios de cada edição.",
+      "nativeEditorialApproved": false,
+      "screenshotReviewApproved": false,
+      "screenshots": [
+        {"id": "reading", "headline": "Leia Laozi em português", "body": "Uma única compra libera os 81 capítulos e seus comentários.", "captureStatus": "not-captured"},
+        {"id": "reflection", "headline": "Continue a reflexão", "body": "O comentário ajuda a entender as ideias e o contexto de cada capítulo.", "captureStatus": "not-captured"},
+        {"id": "follow-audio", "headline": "Ouça e acompanhe as palavras", "body": "As palavras ficam destacadas conforme a narração avança.", "captureStatus": "not-captured"},
+        {"id": "offline", "headline": "Ouça mesmo sem internet", "body": "Baixe antes o áudio do capítulo para ouvir sem conexão.", "captureStatus": "not-captured"},
+        {"id": "bookmarks", "headline": "Volte aos seus capítulos", "body": "Use marcadores para guardar os capítulos que você quer reler.", "captureStatus": "not-captured"},
+        {"id": "five-free", "headline": "Escolha cinco capítulos gratuitos", "body": "Escolha os cinco que quiser. Uma compra libera os 81 em todas as edições.", "captureStatus": "not-captured"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "status": "draft-not-for-upload",
+  "releaseScope": "french-first",
+  "appID": "6801332005",
+  "bundleID": "com.rockhammerlabs.daodejing",
+  "iapID": "com.rockhammerlabs.daodejing.fullaccess",
+  "publishApproved": false,
+  "changeLiveStore": false,
+  "changeLivePrice": false,
+  "updateExistingIAPMetadata": false,
+  "commercialContract": {
+    "freeCanonicalChapterIDs": 5,
+    "trialSharedAcrossEditions": true,
+    "onePermanentUnlockForAllEditions": true,
+    "futureUSUnlockPrice": "5.99",
+    "priceOnlyAfterPublicMultilingualRelease": true,
+    "excludeMainlandChina": true
+  },
+  "readerEditions": ["en-US", "fr-FR"],
+  "languageCount": 2,
+  "requiredAcceptance": [
+    "complete-content", "native-prose", "approved-narration", "word-cues",
+    "device-download-playback", "localized-screenshots", "purchase-and-restore",
+    "support-privacy-pages", "store-name-availability"
+  ],
+  "localizations": [
+    {
+      "storeLocale": "en-US",
+      "readerLocale": "en-US",
+      "name": "Tao Te Ching: Chang Dao",
+      "subtitle": "Read, listen and reflect",
+      "promotionalText": "Read Laozi in English or French. Start with any five chapters, with commentary and audio.",
+      "description": "Read Laozi’s Tao Te Ching one chapter at a time. Chang Dao includes all 81 chapters in English and French, with commentary that explains the ideas in each passage and puts them in context.\n\nListen to the text or commentary and follow the highlighted words. Choose from four English voices, or download French narration for offline listening. The app shows the download size and lets you choose Wi-Fi only or mobile data. Save chapters with bookmarks so you can find them again.\n\nRead and listen to any five chapters for free. Your choices are shared between English and French, so opening the same chapter in both editions counts once. A one-time purchase unlocks all 81 chapters and their audio in both editions. If you already own the full book, you can restore your purchase in Settings.",
+      "whatsNew": "All 81 chapters and their commentaries are now available in French. Download the French text or commentary narration to listen offline, and follow the highlighted words as you listen. Your existing full-book purchase includes the French edition.",
+      "keywords": "laozi,lao tzu,taoism,daodejing,philosophy,audiobook,wisdom,commentary",
+      "iapDisplayName": "Unlock the full book",
+      "iapDescription": "All 81 chapters and audio in both editions.",
+      "nativeEditorialApproved": false,
+      "screenshotReviewApproved": false,
+      "screenshots": [
+        {"id": "reading", "headline": "Read Laozi at your own pace", "body": "All 81 chapters in English and French.", "captureStatus": "not-captured"},
+        {"id": "reflection", "headline": "Go beyond the verse", "body": "Read the commentary for context on each chapter.", "captureStatus": "not-captured"},
+        {"id": "follow-audio", "headline": "Listen and follow the words", "body": "See where you are in the text as French narration plays.", "captureStatus": "not-captured"},
+        {"id": "offline", "headline": "Listen offline in French", "body": "Download the text or commentary narration before you go.", "captureStatus": "not-captured"},
+        {"id": "bookmarks", "headline": "Return to a passage", "body": "Bookmark a chapter you want to read again.", "captureStatus": "not-captured"},
+        {"id": "five-free", "headline": "Try five chapters free", "body": "Pick any five. The same choices apply in both editions.", "captureStatus": "not-captured"}
+      ]
+    },
+    {
+      "storeLocale": "fr-FR",
+      "readerLocale": "fr-FR",
+      "name": "Tao Te King: Chang Dao",
+      "subtitle": "Lire, écouter, comprendre",
+      "promotionalText": "Redécouvrez le Tao Te King de Laozi. Cinq chapitres au choix, à lire ou à écouter gratuitement.",
+      "description": "Lisez le Tao Te King de Laozi à votre rythme. Chang Dao réunit les 81 chapitres en français et en anglais. Chaque chapitre est accompagné d’un commentaire qui en éclaire les idées et les replace dans leur contexte.\n\nÉcoutez le texte ou le commentaire : les mots se surlignent au fil de la lecture. Téléchargez les lectures en français pour les écouter hors connexion. L’app indique la taille du téléchargement et vous laisse choisir le Wi-Fi uniquement ou les données mobiles. Un signet vous permet de retrouver un chapitre à relire.\n\nChoisissez cinq chapitres à lire ou à écouter gratuitement. Le même chapitre ne compte qu’une fois, même si vous le consultez dans les deux langues. Un achat unique donne accès aux 81 chapitres et à leur audio dans les deux éditions. Si vous avez déjà acheté le livre complet, vous pouvez restaurer votre achat dans les réglages.",
+      "whatsNew": "Les 81 chapitres du Tao Te King et leurs commentaires sont désormais disponibles en français. Téléchargez la lecture du texte ou du commentaire pour l’écouter hors connexion. Les mots se surlignent à mesure que la lecture avance. Si vous avez déjà acheté le livre complet, votre achat inclut aussi l’édition française.",
+      "keywords": "ching,lao tseu,laozi,taoïsme,daodejing,philosophie,livre,audio,sagesse",
+      "iapDisplayName": "Débloquer le livre complet",
+      "iapDescription": "Les 81 chapitres et l’audio en deux langues.",
+      "nativeEditorialApproved": false,
+      "screenshotReviewApproved": false,
+      "screenshots": [
+        {"id": "reading", "headline": "Lisez Laozi en français", "body": "Retrouvez les 81 chapitres du Tao Te King.", "captureStatus": "not-captured"},
+        {"id": "reflection", "headline": "Au-delà du texte", "body": "Un commentaire éclaire les idées de chaque chapitre.", "captureStatus": "not-captured"},
+        {"id": "follow-audio", "headline": "Écoutez et suivez les mots", "body": "Les mots se surlignent au fil de la lecture.", "captureStatus": "not-captured"},
+        {"id": "offline", "headline": "Écoutez hors connexion", "body": "Téléchargez la lecture du texte ou du commentaire avant de partir.", "captureStatus": "not-captured"},
+        {"id": "bookmarks", "headline": "Retrouvez un passage", "body": "Ajoutez un signet aux chapitres que vous souhaitez relire.", "captureStatus": "not-captured"},
+        {"id": "five-free", "headline": "Cinq chapitres gratuits au choix", "body": "Vos cinq choix restent les mêmes en français et en anglais.", "captureStatus": "not-captured"}
+      ]
+    }
+  ]
+}

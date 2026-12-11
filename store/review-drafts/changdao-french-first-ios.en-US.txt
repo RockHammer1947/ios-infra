@@ -1,0 +1,18 @@
+INTERNAL DRAFT. Do not paste into App Store Connect until the selected TestFlight build passes the checks below. Remove this internal header and the checklist before submitting.
+
+App Review notes
+
+This update adds the French edition to the existing English reader. No account registration or app login is required. The permanent full-book unlock remains the existing non-consumable, com.rockhammerlabs.daodejing.fullaccess. It covers both editions. The update does not require a second purchase.
+
+1. Open Me > Settings (Profil > Réglages in French). Choose Français under Reading language. English remains available in the same menu.
+2. Open Texte, select chapter 1, La porte de l'invisible, and tap Lire ce chapitre if it has not already been selected. The five free chapters are shared across English and French. Selecting the same chapter in both editions does not use another free chapter.
+3. On the Texte tab, tap the audio play icon (accessibility label: Écouter). The app shows the download size and asks whether to use Wi-Fi only or allow mobile data. On Wi-Fi, choose Wi-Fi uniquement. When preparation finishes, playback starts and highlights follow the recording. Open Réflexion to try the commentary; if the recording is already available, no further download confirmation is needed.
+4. Once a reading has played, stop the audio, turn off Wi-Fi and mobile data, and reopen that chapter. The prepared recording can play offline. Any recording that has not yet been prepared still requires a connection to download.
+5. Restore Purchases (Restaurer les achats) is available under Settings > Purchases and on the access screen. To verify an existing purchase in a supported test environment, restore the existing non-consumable; no new product is required. A valid entitlement opens the full book in both languages.
+
+Internal pre-submit checklist
+
+- Link the selected TestFlight build and its device evidence. Verify the paths and French labels above in that exact build. Confirm both chapter-one readings actually start after download and that playback advances with highlights.
+- Verify an existing non-consumable entitlement, successful restore and preserved trial choices independently of screenshots or Debug override. No production purchase is needed for these checks.
+- Verify 162 French tracks and 324 delivery objects, audio and timeline digests, French text approval, release-origin HTTPS delivery, retry and offline resume. No QA origin links, receipt data, sandbox credentials, beta-only content or DEBUG behavior belong in the review notes.
+- Read back French localized metadata and screenshots on the selected version, the privacy/support URLs, and unchanged territory, IAP and release settings. Read out only whether they match; do not apply changes implicitly from this draft.

@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "status": "draft-awaiting-market-review-and-complete-app",
+  "appStoreID": "6801332005",
+  "publishWithCompleteMultilingualReleaseOnly": true,
+  "inherits": {"en-GB": "en-US", "en-CA": "en-US", "en-AU": "en-US", "fr-CA": "fr-FR"},
+  "locales": {
+    "en-US": {
+      "name": "Tao Te Ching: Chang Dao",
+      "subtitle": "Lao Tzu, Audio & Commentary",
+      "keywords": "taoism,daoism,laozi,daodejing,wu wei,audiobook,reader,offline,philosophy,reflection",
+      "description": "Read the Tao Te Ching at your own pace. Chang Dao brings all 81 chapters together with plain meanings, thoughtful commentary, and narration that follows the words on the page.\n\nTap a passage to unfold its meaning. Move to Reflection when you want to spend more time with an idea. Listen with the screen locked, save a chapter, or return for a quiet moment the next day.\n\n• English, German, French, Spanish, Italian, European Portuguese, and Brazilian Portuguese\n• Text, plain meanings, and reflections for every chapter\n• Follow-along highlighting during narration\n• Download the narration you want and listen offline\n• Bookmarks and adjustable reading size and speed\n• No account, ads, or subscription\n\nChoose any five chapters to read and hear free. One purchase unlocks the complete book in every supported language. Existing full-access buyers receive the new editions automatically. Narration requires an initial download.",
+      "screenshotHeadlines": ["A little room to think.", "Hear the words. Follow the thought.", "Read beyond the familiar lines.", "Your language. Your pace.", "All 81 chapters, ready to return to.", "One purchase. The complete book."]
+    },
+    "de-DE": {
+      "name": "Tao Te King: Chang Dao",
+      "subtitle": "Laotse lesen und hören",
+      "keywords": "daoismus,laozi,daodejing,philosophie,hörbuch,offline,wu wei,weisheit",
+      "description": "Das Tao Te King in Ruhe lesen und hören. Chang Dao verbindet alle 81 Kapitel mit verständlichen Erläuterungen, vertiefenden Gedanken und einer ruhigen Lesung.\n\nTippe auf einen Abschnitt, um seine Bedeutung einzublenden. Lies die Betrachtung zum Kapitel, höre bei gesperrtem Bildschirm weiter oder merke dir einen Text für später.\n\n• Vollständige Ausgaben auf Deutsch und in sechs weiteren Sprachvarianten\n• Text, verständliche Erläuterung und Betrachtung zu jedem Kapitel\n• Mitlesemarkierung während der Wiedergabe\n• Gewünschte Lesungen herunterladen und offline hören\n• Lesezeichen, anpassbare Schriftgröße und Lesegeschwindigkeit\n• Ohne Konto, Werbung oder Abonnement\n\nWähle fünf beliebige Kapitel zum kostenlosen Lesen und Hören. Ein einmaliger Kauf schaltet das gesamte Buch in allen unterstützten Sprachen frei. Bereits gekaufte Vollversionen umfassen die neuen Ausgaben. Die Lesungen müssen zunächst heruntergeladen werden.",
+      "screenshotHeadlines": ["Ein wenig Raum zum Nachdenken.", "Hören und den Worten folgen.", "Die Gedanken hinter den Zeilen.", "Deine Sprache. Dein Tempo.", "Alle 81 Kapitel zum Wiederlesen.", "Ein Kauf. Das ganze Buch."]
+    },
+    "fr-FR": {
+      "name": "Tao Te King : Chang Dao",
+      "subtitle": "Lao Tseu, lecture et audio",
+      "keywords": "taoïsme,laozi,daodejing,philosophie,livre audio,hors ligne,sagesse,wu wei",
+      "description": "Prenez le temps de lire et d’écouter le Tao Te King. Chang Dao réunit les 81 chapitres, accompagnés d’explications claires, de réflexions et d’une lecture posée.\n\nTouchez un passage pour en découvrir le sens. Poursuivez avec la réflexion du chapitre, écoutez l’écran verrouillé ou gardez un texte en signet pour y revenir.\n\n• Une édition française complète et six autres versions linguistiques\n• Texte, explication et réflexion pour chaque chapitre\n• Surlignage au fil de la lecture audio\n• Lectures à télécharger pour une écoute hors ligne\n• Signets, taille du texte et vitesse de lecture réglables\n• Sans compte, publicité ni abonnement\n\nChoisissez cinq chapitres à lire et à écouter gratuitement. Un achat unique donne accès au livre complet dans toutes les langues proposées. Les personnes ayant déjà acheté la version intégrale bénéficient aussi des nouvelles éditions. Un premier téléchargement est nécessaire pour l’audio.",
+      "screenshotHeadlines": ["Un peu d’espace pour réfléchir.", "Écoutez et suivez les mots.", "Au-delà des lignes familières.", "Votre langue. Votre rythme.", "Les 81 chapitres, à retrouver.", "Un achat. Le livre complet."]
+    },
+    "es-ES": {
+      "name": "Tao Te Ching: Chang Dao",
+      "subtitle": "Lao Tse: lectura y audio",
+      "keywords": "taoísmo,laozi,daodejing,filosofía,audiolibro,sin conexión,sabiduría,wu wei",
+      "description": "Lee y escucha el Tao Te Ching sin prisa. Chang Dao reúne los 81 capítulos con explicaciones claras, reflexiones y una narración serena.\n\nToca un pasaje para desplegar su significado. Continúa con la reflexión del capítulo, escucha con la pantalla bloqueada o guarda un texto para volver a él cuando quieras.\n\n• Edición completa en español y otras seis versiones lingüísticas\n• Texto, explicación y reflexión en cada capítulo\n• Resaltado del texto al ritmo de la narración\n• Descarga las lecturas que quieras y escúchalas sin conexión\n• Marcadores, tamaño de letra y velocidad de lectura ajustables\n• Sin cuenta, anuncios ni suscripción\n\nElige cinco capítulos cualesquiera para leerlos y escucharlos gratis. Un único pago desbloquea el libro completo en todos los idiomas disponibles. Las compras anteriores de la versión completa incluyen las nuevas ediciones. El audio necesita una descarga inicial.",
+      "screenshotHeadlines": ["Un poco de espacio para pensar.", "Escucha y sigue las palabras.", "Más allá de las frases conocidas.", "Tu idioma. Tu ritmo.", "Los 81 capítulos, para volver.", "Un pago. El libro completo."]
+    },
+    "it-IT": {
+      "name": "Tao Te Ching: Chang Dao",
+      "subtitle": "Lao Tzu: lettura e ascolto",
+      "keywords": "taoismo,laozi,daodejing,filosofia,audiolibro,offline,saggezza,wu wei",
+      "description": "Leggi e ascolta il Tao Te Ching con calma. Chang Dao raccoglie tutti gli 81 capitoli, con spiegazioni chiare, riflessioni e una lettura pacata.\n\nTocca un passaggio per scoprirne il significato. Approfondisci con la riflessione del capitolo, continua ad ascoltare a schermo bloccato oppure salva un testo per ritrovarlo più avanti.\n\n• Edizione italiana completa e altre sei versioni linguistiche\n• Testo, spiegazione e riflessione per ogni capitolo\n• Parole evidenziate durante la lettura audio\n• Letture da scaricare e ascoltare offline\n• Segnalibri, dimensione del testo e velocità regolabili\n• Nessun account, pubblicità o abbonamento\n\nScegli cinque capitoli da leggere e ascoltare gratuitamente. Un solo acquisto sblocca il libro completo in tutte le lingue disponibili. Chi ha già acquistato la versione integrale riceve anche le nuove edizioni. Per l’audio è necessario un primo download.",
+      "screenshotHeadlines": ["Un po’ di spazio per pensare.", "Ascolta e segui le parole.", "Oltre le frasi che già conosci.", "La tua lingua. Il tuo ritmo.", "Tutti gli 81 capitoli, da ritrovare.", "Un acquisto. Il libro completo."]
+    },
+    "pt-PT": {
+      "name": "Tao Te Ching: Chang Dao",
+      "subtitle": "Lao Tsé: ler e ouvir",
+      "keywords": "taoismo,laozi,daodejing,filosofia,audiolivro,offline,sabedoria,wu wei",
+      "description": "Leia e ouça o Tao Te Ching com tempo. O Chang Dao reúne os 81 capítulos, acompanhados de explicações claras, reflexões e uma leitura tranquila em português de Portugal.\n\nToque numa passagem para descobrir o seu significado. Aprofunde a leitura na reflexão do capítulo, continue a ouvir com o ecrã bloqueado ou guarde um texto para voltar a ele mais tarde.\n\n• Edições completas em português de Portugal, português do Brasil e cinco outras línguas\n• Texto, explicação e reflexão em cada capítulo\n• Texto realçado ao acompanhar a leitura áudio\n• Descarregue as leituras pretendidas e ouça sem ligação à Internet\n• Marcadores, tamanho do texto e velocidade ajustáveis\n• Sem conta, publicidade ou subscrição\n\nEscolha cinco capítulos para ler e ouvir gratuitamente. Uma compra única desbloqueia o livro completo em todas as línguas disponíveis. Quem já comprou a versão integral recebe também as novas edições. O áudio requer uma transferência inicial.",
+      "screenshotHeadlines": ["Um pouco de espaço para pensar.", "Ouça e acompanhe as palavras.", "Para lá das frases conhecidas.", "A sua língua. O seu ritmo.", "Os 81 capítulos, para regressar.", "Uma compra. O livro completo."]
+    },
+    "pt-BR": {
+      "name": "Tao Te Ching: Chang Dao",
+      "subtitle": "Lao Tsé: leia e ouça",
+      "keywords": "taoismo,laozi,daodejing,filosofia,audiolivro,offline,sabedoria,wu wei",
+      "description": "Leia e ouça o Tao Te Ching sem pressa. O Chang Dao reúne os 81 capítulos com explicações claras, reflexões e uma narração tranquila em português brasileiro.\n\nToque em uma passagem para descobrir seu significado. Aprofunde a leitura na reflexão do capítulo, continue ouvindo com a tela bloqueada ou salve um texto para voltar a ele depois.\n\n• Edições completas em português brasileiro, português de Portugal e cinco outros idiomas\n• Texto, explicação e reflexão em cada capítulo\n• Texto destacado no ritmo da narração\n• Baixe as leituras que quiser e ouça sem internet\n• Marcadores, tamanho do texto e velocidade ajustáveis\n• Sem conta, anúncios ou assinatura\n\nEscolha quaisquer cinco capítulos para ler e ouvir de graça. Uma compra única libera o livro completo em todos os idiomas disponíveis. Quem já comprou a versão completa também recebe as novas edições. O áudio precisa de um download inicial.",
+      "screenshotHeadlines": ["Um pouco de espaço para pensar.", "Ouça e acompanhe as palavras.", "Além das frases que você conhece.", "Seu idioma. Seu ritmo.", "Os 81 capítulos, para revisitar.", "Uma compra. O livro completo."]
+    }
+  }
+}

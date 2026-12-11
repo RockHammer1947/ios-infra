@@ -116,4 +116,13 @@
             )
         }
     }
+#else
+    // Model-store/HTTP coordination is platform-independent. MetricKit is not
+    // available on macOS, so the same call sites retain a no-upload no-op sink.
+    enum AudioPerformanceOperation { case modelDownload, modelLoad, synthesis, firstSynthesis }
+    final class AudioPerformanceInterval: @unchecked Sendable { func finish() {} }
+    final class AudioPerformanceRecorder: @unchecked Sendable {
+        static let shared = AudioPerformanceRecorder()
+        func begin(_: AudioPerformanceOperation) -> AudioPerformanceInterval { AudioPerformanceInterval() }
+    }
 #endif

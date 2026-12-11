@@ -1,5 +1,6 @@
 import AppCore
 import Audio
+import DaodejingContent
 import ReaderFeature
 import SwiftUI
 import UIKit
@@ -10,9 +11,14 @@ struct DaodejingReaderApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
-        // Version 1 is English-only. This also migrates development installs
-        // that may still have the old Chinese preference saved.
-        UserDefaults.standard.set("en", forKey: "contentLanguage")
+        // Preserve existing English installs. Only brand-new installs follow
+        // the system language; the Chinese editorial source is not a release UI.
+        let defaults = UserDefaults.standard
+        if defaults.string(forKey: "contentLanguage") == nil {
+            defaults.set(ContentLanguage.deviceDefault.rawValue, forKey: "contentLanguage")
+        } else if defaults.string(forKey: "contentLanguage") == "zh" {
+            defaults.set(ContentLanguage.en.rawValue, forKey: "contentLanguage")
+        }
 
         #if os(iOS) && DEBUG
             // Headless on-device TTS benchmark: launch with `run-tts-bench` to
@@ -25,13 +31,34 @@ struct DaodejingReaderApp: App {
 
     var body: some Scene {
         WindowGroup {
+            #if DEBUG && targetEnvironment(simulator)
+            if Self.shouldIsolateLocalStoreKitTestHost(environment: ProcessInfo.processInfo.environment) {
+                Color.clear.onAppear { print("Chang Dao local StoreKit test host isolated: ReaderRoot not mounted") }
+            } else {
+                ReaderRoot()
+            }
+            #else
             ReaderRoot()
+            #endif
         }
         .onChange(of: scenePhase, initial: true) { _, phase in
             AppSceneActivity.update(phase)
+            if phase == .active {
+                SandboxStoreKitQA.onActivation()
+            }
         }
         #if os(macOS)
         .defaultSize(width: 420, height: 820)
+        #endif
+    }
+
+    static func shouldIsolateLocalStoreKitTestHost(environment: [String: String]) -> Bool {
+        #if DEBUG && targetEnvironment(simulator)
+        environment["XCTestConfigurationFilePath"] != nil
+            && environment["RUN_STOREKIT_FLOW_TESTS"] == "1"
+            && environment["CHANGDAO_ISOLATE_STOREKIT_HOST"] == "1"
+        #else
+        false
         #endif
     }
 }
@@ -53,14 +80,18 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         didFinishLaunchingWithOptions _: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
         LocalMetricMonitor.shared.start()
+        let preparation = EnglishNarrationServices.preparation
         let manager = RemoteModelManager.shared
         manager.setApplicationActive(application.applicationState == .active)
+        Task { await RecordedNarrationServices.restoreDownloads() }
         let process = ProcessInfo.processInfo
         if Self.shouldStartModelDownload(
             arguments: process.arguments,
             environment: process.environment
         ) {
-            manager.startIfNeeded()
+            // Restore only a previously accepted download. A new install and
+            // chapter prefetch must not infer permission from connectivity.
+            Task { await preparation.restoreIfAuthorized() }
         }
         return true
     }
@@ -86,6 +117,11 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
         handleEventsForBackgroundURLSession identifier: String,
         completionHandler: @escaping () -> Void
     ) {
+        if let downloads = RecordedNarrationServices.downloads,
+           identifier == downloads.backgroundSessionIdentifier {
+            downloads.registerBackgroundCompletion(identifier: identifier, completion: completionHandler)
+            return
+        }
         RemoteModelManager.shared.registerBackgroundCompletion(
             identifier: identifier,
             completion: completionHandler

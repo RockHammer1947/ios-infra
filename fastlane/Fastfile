@@ -17,6 +17,8 @@ REPOSITORY_ROOT = [
 raise "Could not locate the repository root" unless REPOSITORY_ROOT
 
 WORKSPACE = File.join(REPOSITORY_ROOT, "iOSInfra.xcworkspace")
+ARTIFACT_IDENTITY_TOOL = File.join(REPOSITORY_ROOT, "scripts/store/ios_artifact_identity.py")
+CHANGDAO_STAGE_TOOL = File.join(REPOSITORY_ROOT, "scripts/store/stage_changdao_release.py")
 
 platform :ios do
   # --- Quality gates ---------------------------------------------------------
@@ -67,13 +69,17 @@ platform :ios do
 
   # --- Distribution ----------------------------------------------------------
 
-  desc "Build and upload a build to TestFlight"
+  desc "Build and upload a verified TestFlight candidate"
   lane :beta do
+    version = distribution_version
+    stage = verified_changdao_stage(allow_local_diagnostic: true)
     api_key = load_api_key
     setup_signing(api_key: api_key)
-    build_archive(api_key: api_key)
+    ipa_path = build_archive(api_key: api_key, version: version, stage: stage)
+    verify_staged_ipa(ipa: ipa_path, stage: stage) if stage
     upload_to_testflight(
       api_key: api_key,
+      ipa: ipa_path,
       skip_waiting_for_build_processing: true,
       distribute_external: false
     )
@@ -81,24 +87,69 @@ platform :ios do
 
   desc "Build and upload a release candidate (review submission stays manual)"
   lane :release do
+    version = distribution_version
+    stage = verified_changdao_stage(allow_local_diagnostic: false)
     api_key = load_api_key
     setup_signing(api_key: api_key)
-    build_archive(api_key: api_key)
+    ipa_path = build_archive(api_key: api_key, version: version, stage: stage)
+    verify_staged_ipa(ipa: ipa_path, stage: stage) if stage
     upload_to_app_store(
       api_key: api_key,
+      ipa: ipa_path,
+      app_version: version,
       force: true,                       # skip interactive HTML preview
       precheck_include_in_app_purchases: false,
       # Keep the irreversible review handoff explicit in App Store Connect,
       # especially because version 1 must include its first IAP submission.
       submit_for_review: false,
       automatic_release: false,
-      skip_screenshots: false,
-      skip_metadata: false,
+      # Chang Dao's existing Fastlane files are not the approved multilingual
+      # listing. Keep its version draft, text and screenshots separate from
+      # binary upload. The operator will use the exact TestFlight-tested build.
+      skip_app_version_update: APP_SCHEME == "DaodejingReader",
+      skip_screenshots: APP_SCHEME == "DaodejingReader",
+      skip_metadata: APP_SCHEME == "DaodejingReader",
       run_precheck_before_submit: false
     )
   end
 
   # --- Private helpers -------------------------------------------------------
+
+  # Validate the explicit marketing version before accessing Apple credentials.
+  private_lane :distribution_version do
+    sh("python3", ARTIFACT_IDENTITY_TOOL, "version", ENV.fetch("APP_VERSION", "")).strip
+  end
+
+  private_lane :verified_changdao_stage do |options|
+    if APP_SCHEME == "DaodejingReader"
+      UI.user_error!("Private listening QA cannot be distributed to Apple") unless ENV.fetch("TUIST_CHANGDAO_LISTENING_QA_STAGE", "").empty?
+      name = ENV.fetch("CHANGDAO_RELEASE_STAGE", "")
+      evidence = ENV.fetch("CHANGDAO_RELEASE_EVIDENCE_DIR", "")
+      diagnostic = ENV.fetch("CHANGDAO_DIAGNOSTIC_BETA", "")
+      scope = ENV.fetch("CHANGDAO_RELEASE_SCOPE", "french-first")
+      UI.user_error!("CHANGDAO_RELEASE_SCOPE must be french-first or all-regions") unless %w[french-first all-regions].include?(scope)
+      unless diagnostic.empty?
+        UI.user_error!("CHANGDAO_DIAGNOSTIC_BETA=1 is only for an explicit local TestFlight diagnostic") unless
+          diagnostic == "1" && options[:allow_local_diagnostic] && !ENV["CI"] && !ENV["GITHUB_ACTIONS"]
+        UI.user_error!("Do not mix diagnostic beta with a release stage or receipts") unless name.empty? && evidence.empty?
+        UI.important("English-only diagnostic: do not select this build for App Review")
+        nil
+      else
+        UI.user_error!("Set CHANGDAO_RELEASE_STAGE to a verified .local staging directory name") unless name.match?(/\A[a-zA-Z0-9][a-zA-Z0-9._-]{0,79}\z/)
+        UI.user_error!("Set CHANGDAO_RELEASE_EVIDENCE_DIR to the trusted edition receipts") if evidence.empty?
+        path = File.join(REPOSITORY_ROOT, ".local", name)
+        evidence = File.expand_path(evidence, REPOSITORY_ROOT)
+        sh("python3", CHANGDAO_STAGE_TOOL, "verify", "--stage", path, "--evidence-dir", evidence, "--scope", scope)
+        { name: name, path: path, evidence: evidence, scope: scope }
+      end
+    end
+  end
+
+  private_lane :verify_staged_ipa do |options|
+    stage = options.fetch(:stage)
+    sh("python3", CHANGDAO_STAGE_TOOL, "verify", "--stage", stage.fetch(:path),
+       "--evidence-dir", stage.fetch(:evidence), "--scope", stage.fetch(:scope), "--artifact", options.fetch(:ipa))
+  end
 
   desc "Install deps, then generate the Xcode workspace with Tuist"
   private_lane :generate_project do
@@ -129,15 +180,33 @@ platform :ios do
 
   # Regenerates the project then archives it. Build number is injected from CI.
   private_lane :build_archive do |options|
-    generate_project
+    version = options.fetch(:version)
+    identifier = ENV["APP_IDENTIFIER"] || "com.rockhammerlabs.daodejing"
     build_number = ENV["BUILD_NUMBER"] ||
-                   (latest_testflight_build_number(api_key: options[:api_key]).to_i + 1).to_s
+                   (latest_testflight_build_number(api_key: options[:api_key],
+                                                   app_identifier: identifier, version: version).to_i + 1).to_s
+    UI.user_error!("BUILD_NUMBER must be a positive integer") unless build_number.match?(/\A[1-9][0-9]{0,11}\z/)
+    previous_stage = ENV.delete("TUIST_CHANGDAO_RELEASE_STAGE")
+    previous_scope = ENV.delete("TUIST_CHANGDAO_RELEASE_SCOPE")
+    begin
+      if options[:stage]
+        ENV["TUIST_CHANGDAO_RELEASE_STAGE"] = options[:stage].fetch(:name)
+        ENV["TUIST_CHANGDAO_RELEASE_SCOPE"] = options[:stage].fetch(:scope)
+      end
+      generate_project
+    ensure
+      ENV["TUIST_CHANGDAO_RELEASE_STAGE"] = previous_stage
+      ENV["TUIST_CHANGDAO_RELEASE_SCOPE"] = previous_scope
+    end
     ipa_path = build_app(
       workspace: WORKSPACE,
       scheme: APP_SCHEME,
       export_method: "app-store",
-      xcargs: "CURRENT_PROJECT_VERSION=#{build_number}"
+      xcargs: "MARKETING_VERSION=#{version} CURRENT_PROJECT_VERSION=#{build_number}"
     )
+    sh("python3", ARTIFACT_IDENTITY_TOOL, "check", ipa_path,
+       "--bundle-id", identifier, "--version", version, "--build", build_number)
     sh("bash", File.join(REPOSITORY_ROOT, "scripts/check-no-bundled-tts-models.sh"), ipa_path)
+    ipa_path
   end
 end

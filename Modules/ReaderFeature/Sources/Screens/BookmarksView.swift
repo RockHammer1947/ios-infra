@@ -44,7 +44,7 @@ struct BookmarksView: View {
                     .buttonStyle(.plain)
                     .contextMenu {
                         Button(role: .destructive) {
-                            modelContext.delete(bookmark)
+                            LibraryStore(modelContext).removeBookmark(bookmark.chapterNumber)
                         } label: {
                             Label(lang.pick("移除书签", "Remove bookmark"), systemImage: "bookmark.slash")
                         }
@@ -86,7 +86,7 @@ private struct BookmarkCard: View {
     let lang: ContentLanguage
 
     private var chapterLine: String {
-        lang.pick("第\(ChineseNumber.of(chapter))章", "Chapter \(chapter)")
+        lang.pick("第\(ChineseNumber.of(chapter))章", lang.ui("Chapter %d", chapter))
     }
 
     var body: some View {

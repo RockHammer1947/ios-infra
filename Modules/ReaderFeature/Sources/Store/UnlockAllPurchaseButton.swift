@@ -1,3 +1,4 @@
+import DaodejingContent
 import DesignSystem
 import Purchases
 import SwiftUI
@@ -184,8 +185,8 @@ struct UnlockAllPurchaseButton: View {
             )
         case .productUnavailable:
             lang.pick(
-                "当前 App Store 账号所在地区暂不提供此解锁项目，请检查账号地区后重试。",
-                "Unlock All isn't available for this App Store account's region. Check the account region and try again."
+                "当前暂时无法购买此解锁项目，请稍后重试。",
+                "This purchase is currently unavailable. Please try again later."
             )
         case .productRequestFailed:
             lang.pick(
@@ -223,12 +224,26 @@ struct UnlockAllPurchaseButton: View {
 /// free read and does not depend on the product catalog being loaded.
 struct RestorePurchasesButton: View {
     let remainingFreeReads: Int
+    var showsOutcome = false
 
     @Environment(StoreModel.self) private var store
     @Environment(\.appLanguage) private var lang
     @State private var requestInFlight = false
+    @State private var feedback: RestorePurchaseFeedback?
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            restoreButton
+            if showsOutcome, !isBusy, let feedback {
+                Text(lang.ui(feedback.key))
+                    .font(DSFont.sans(12))
+                    .foregroundStyle(DSColor.textBody)
+                    .accessibilityIdentifier("restore-purchases-feedback")
+            }
+        }
+    }
+
+    private var restoreButton: some View {
         Button {
             Task { await restore() }
         } label: {
@@ -239,10 +254,12 @@ struct RestorePurchasesButton: View {
                 }
                 Text(buttonTitle)
             }
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .font(DSFont.sans(12))
-        .foregroundStyle(DSColor.textTertiary)
+        .foregroundStyle(showsOutcome ? DSColor.readableAccent : DSColor.textTertiary)
         .disabled(!canTriggerRestore)
         .accessibilityIdentifier("restore-purchases")
         .accessibilityLabel(Text(buttonTitle))
@@ -276,6 +293,28 @@ struct RestorePurchasesButton: View {
         guard canTriggerRestore else { return }
         requestInFlight = true
         defer { requestInFlight = false }
-        await store.restore()
+        feedback = nil
+        let restored = await store.restore()
+        feedback = RestorePurchaseFeedback(restored: restored, issue: store.lastIssue)
+    }
+}
+
+enum RestorePurchaseFeedback: Equatable {
+    case available, notFound, failed
+
+    init(restored: Bool, issue: StoreIssue?) {
+        if issue == .restoreFailed {
+            self = .failed
+        } else {
+            self = restored ? .available : .notFound
+        }
+    }
+
+    var key: String {
+        switch self {
+        case .available: "Full Access is available."
+        case .notFound: "No previous purchase found for this Apple Account."
+        case .failed: "Restore Purchase failed. Check your connection and try again."
+        }
     }
 }

@@ -13,7 +13,7 @@ public struct SpeechAudio: Sendable {
 
 /// Which text of a chapter is being read aloud. Each mode is cached and
 /// progress-tracked independently: the 原文 and its 解读 are different audio.
-public enum ReadingMode: String, Sendable, CaseIterable {
+public enum ReadingMode: String, Codable, Sendable, CaseIterable {
     case original // 原文
     case vernacular // 白话（今日页）
     case interpretation // 详细解读

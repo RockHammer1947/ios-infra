@@ -98,9 +98,29 @@ paths are missing. The model staging step is not required for an app build.
 ```bash
 bundle exec fastlane ios lint     # SwiftLint --strict + SwiftFormat --lint
 bundle exec fastlane ios test     # generate + unit/UI tests on a simulator
-bundle exec fastlane ios beta     # build + upload to TestFlight  (needs secrets)
-bundle exec fastlane ios release  # build + submit to App Store    (needs secrets)
+APP_VERSION=1.1.0 bundle exec fastlane ios beta     # verified candidate to TestFlight (needs secrets and release stage)
+APP_VERSION=1.1.0 bundle exec fastlane ios release  # build + upload to Connect; review submission stays manual
 ```
+
+For the French-first Chang Dao update, both upload lanes default to
+`CHANGDAO_RELEASE_SCOPE=french-first` (shipped English plus France French)
+and require
+`CHANGDAO_RELEASE_STAGE` and `CHANGDAO_RELEASE_EVIDENCE_DIR` on the trusted
+release machine. Prepare and verify this stage with `--scope french-first`.
+The separate `all-regions` scope is not the current release. Use the `beta`
+lane for the actual candidate, then select
+that same TestFlight-tested build in App Store Connect for review; do not
+run a new archive just to submit it. The Chang Dao `release` lane uploads
+the binary only; it does not apply the repository's existing listing files
+or update the draft version. Hosted CI does not receive the private
+staging evidence. The multilingual stage uses the shipped 1.0.1 (6) English
+chapter bytes rather than the editable English draft. The release check
+also pins the English edition metadata and voice model contract. Recreate
+any old local stage that does not contain `content/chapters-en.json`; do not
+copy the editable draft into it. A deliberately English-only diagnostic may use
+`CHANGDAO_DIAGNOSTIC_BETA=1` locally, without either release input. It is not
+an App Review candidate. Never distribute the separate listening QA build
+to Apple via these lanes.
 
 ## Adding a new app
 

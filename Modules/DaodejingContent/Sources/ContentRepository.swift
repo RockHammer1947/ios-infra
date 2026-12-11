@@ -21,25 +21,96 @@ private struct ContentManifest: Decodable {
 public enum ContentLanguage: String, Sendable, CaseIterable, Identifiable {
     case zh
     case en
+    case de = "de-DE"
+    case fr = "fr-FR"
+    case es = "es-ES"
+    case it = "it-IT"
+    case ptPortugal = "pt-PT"
+    case ptBrazil = "pt-BR"
 
     public var id: String { rawValue }
 
     /// The bundled JSON resource for this edition.
-    var resourceName: String { self == .zh ? "chapters" : "chapters-en" }
+    var resourceName: String {
+        switch self {
+        case .zh: "chapters"
+        case .en: "chapters-en"
+        default: "chapters-\(localeIdentifier)"
+        }
+    }
 
-    var localeIdentifier: String { self == .zh ? "zh-Hans" : "en-US" }
+    public var localeIdentifier: String {
+        switch self {
+        case .zh: "zh-Hans"
+        case .en: "en-US"
+        default: rawValue
+        }
+    }
+
+    public var usesRecordedNarration: Bool { self != .en && self != .zh }
 
     var fallbackQuoteSpeechPrefix: String {
-        self == .zh ? "原文是：" : "The original passage reads: "
+        switch self {
+        case .zh: "原文是："
+        case .en: "The original passage reads: "
+        case .de: "Im Text heißt es: "
+        case .fr: "Le texte dit : "
+        case .es: "El texto dice: "
+        case .it: "Il testo dice: "
+        case .ptPortugal, .ptBrazil: "O texto diz: "
+        }
     }
 
     /// Native name for a language picker.
-    public var displayName: String { self == .zh ? "中文" : "English" }
+    public var displayName: String {
+        switch self {
+        case .zh: "中文"
+        case .en: "English"
+        case .de: "Deutsch"
+        case .fr: "Français"
+        case .es: "Español"
+        case .it: "Italiano"
+        case .ptPortugal: "Português (Portugal)"
+        case .ptBrazil: "Português (Brasil)"
+        }
+    }
 
-    /// Version 1 ships as an English-only edition. Keep the language enum and
-    /// Chinese source data so a later bilingual release can restore the picker.
+    /// Only audited editions included in this binary's release manifest are
+    /// selectable. The Chinese editorial source remains available to tests.
+    public static var availableEditions: [Self] {
+        guard let url = Bundle.module.url(forResource: "content-manifest", withExtension: "json"),
+              let data = try? Data(contentsOf: url),
+              let manifest = try? JSONDecoder().decode(ContentManifest.self, from: data)
+        else { return [.en] }
+        let locales = Set(manifest.editions.map(\.locale))
+        return allCases.filter { language in
+            language != .zh && locales.contains(language.localeIdentifier)
+                && Bundle.module.url(forResource: language.resourceName, withExtension: "json") != nil
+        }
+    }
+
     public static var deviceDefault: ContentLanguage {
-        .en
+        preferredEdition(for: Locale.preferredLanguages, available: availableEditions)
+    }
+
+    public static func preferredEdition(for preferences: [String], available: [Self]) -> Self {
+        for preference in preferences {
+            let normalized = preference.replacingOccurrences(of: "_", with: "-").lowercased()
+            if let exact = available.first(where: { $0.localeIdentifier.lowercased() == normalized }) {
+                return exact
+            }
+            let base = normalized.split(separator: "-").first.map(String.init)
+            if base == "pt" {
+                let regional: Self = normalized.contains("br") ? .ptBrazil : .ptPortugal
+                if available.contains(regional) { return regional }
+                // Do not silently substitute the other Portuguese regional edition.
+                continue
+            }
+            if let generic = available.first(where: { $0.localeIdentifier.lowercased().split(separator: "-").first.map(String.init) == base }) {
+                return generic
+            }
+        }
+        return .en
     }
 }
 

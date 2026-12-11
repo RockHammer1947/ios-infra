@@ -44,4 +44,19 @@ struct DaodejingReaderTests {
         #expect(!AppSceneActivity.isActive(.inactive))
         #expect(!AppSceneActivity.isActive(.background))
     }
+
+    @Test("The isolated StoreKit host requires an opt-in XCTest simulator launch")
+    func storeKitHostIsolationPolicy() {
+        let requested = ["RUN_STOREKIT_FLOW_TESTS": "1", "CHANGDAO_ISOLATE_STOREKIT_HOST": "1"]
+        #expect(!DaodejingReaderApp.shouldIsolateLocalStoreKitTestHost(environment: requested))
+        #expect(!DaodejingReaderApp.shouldIsolateLocalStoreKitTestHost(
+            environment: ["XCTestConfigurationFilePath": "/tmp/tests.xctestconfiguration"]
+        ))
+        let host = requested.merging(["XCTestConfigurationFilePath": "/tmp/tests.xctestconfiguration"]) { _, new in new }
+        #if DEBUG && targetEnvironment(simulator)
+        #expect(DaodejingReaderApp.shouldIsolateLocalStoreKitTestHost(environment: host))
+        #else
+        #expect(!DaodejingReaderApp.shouldIsolateLocalStoreKitTestHost(environment: host))
+        #endif
+    }
 }

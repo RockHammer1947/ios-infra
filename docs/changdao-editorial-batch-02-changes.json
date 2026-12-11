@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "kind": "internal-editorial-proposals-not-approval",
+  "chapters": [8, 38],
+  "patches": [
+    {"id":"W1","locale":"es-ES","chapter":8,"path":["original",1],"before":"en la palabra, la confianza","after":"al hablar, cumplir lo dicho","syncQuote":2},
+    {"id":"W2","locale":"fr-FR","chapter":8,"path":["original",1],"before":"dans la parole, la fidélité","after":"dans la parole, le respect des engagements","syncQuote":2},
+    {"id":"W3","locale":"pt-BR","chapter":8,"path":["original",1],"before":"nas palavras, a confiança","after":"ao falar, cumprir a palavra","syncQuote":2},
+    {"id":"V1","locale":"es-ES","chapter":38,"path":["vernacular",3],"before":"una forma de exhibir la propia inteligencia.","after":"una forma de exhibir la propia inteligencia. Ahí empieza la necedad."},
+    {"id":"V2","locale":"it-IT","chapter":38,"path":["vernacular",3],"before":"un modo di mettere in mostra la propria intelligenza.","after":"un modo di mettere in mostra la propria intelligenza. Da qui comincia la stoltezza."},
+    {"id":"V3","locale":"pt-PT","chapter":38,"path":["vernacular",3],"before":"uma forma de exibir a própria inteligência.","after":"uma forma de exibir a própria inteligência. É aí que começa a insensatez."},
+    {"id":"V4","locale":"pt-BR","chapter":38,"path":["vernacular",3],"before":"está exibindo a própria inteligência.","after":"está exibindo a própria inteligência. É aí que começa a insensatez."},
+    {"id":"V5","locale":"fr-FR","chapter":38,"path":["original",1],"before":"Celui qui est pleinement humain agit sans calcul.","after":"La plus haute humanité agit sans calcul.","syncQuote":2},
+    {"id":"V6","locale":"pt-BR","chapter":38,"path":["interpretation",1,"heading"],"before":"Não contar a própria virtude como crédito","after":"Sem contar os próprios méritos"}
+  ]
+}

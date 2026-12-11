@@ -1,0 +1,47 @@
+diff --git a/src/pages/daodejing/privacy.astro b/src/pages/daodejing/privacy.astro
+--- a/src/pages/daodejing/privacy.astro
++++ b/src/pages/daodejing/privacy.astro
+@@ -8,7 +8,7 @@ const sections = [
+   {
+     title: 'Information Chang Dao collects',
+     paragraphs: [
+-      'Chang Dao does not collect personal information, usage analytics, advertising identifiers, precise location, contacts, photos, or browsing history.',
++      'Chang Dao does not collect in-app usage analytics, advertising identifiers, precise location, contacts, photos, or browsing history. See the voice downloads section for information about network request logs.',
+       'The app does not require an account and does not include advertising or third-party analytics SDKs.',
+     ],
+   },
+@@ -22,6 +22,9 @@ const sections = [
+   {
+-    title: 'Speech and offline processing',
++    title: 'Voice downloads and offline processing',
+     paragraphs: [
++      'When Chang Dao for iOS downloads English voice files, our delivery provider Cloudflare records request information, including the source IP address, the requested file path, and the time of the request. These logs can be accessed after the download request has finished.',
++      'Rockhammer Labs uses these logs only to deliver downloads, protect the service, and troubleshoot problems. We do not use them for analytics, advertising, or to identify individual readers.',
++      'Cloudflare may derive an approximate country from the network address. Chang Dao does not request precise device location for voice downloads.',
+       'Tao Te Ching text and reflections are read using speech technology that runs on the device. Chang Dao does not upload reading text or generated audio to a Rockhammer Labs server.',
+     ],
+   },
+@@ -41,6 +44,13 @@ const sections = [
++  {
++    title: 'Voice download records and privacy requests',
++    paragraphs: [
++      'Cloudflare keeps request records after serving downloads. Retention is governed by its logging settings and policies. Deleting the app does not remove these records.',
++      'To ask about or request deletion of data relating to Chang Dao, use the contact below. We will review your request and explain what data we can locate or delete.',
++    ],
++  },
+   {
+     title: 'Children',
+     paragraphs: [
+-      'Chang Dao is a general-audience reading app. Because the app does not collect personal information, it does not knowingly collect information from children.',
++      'Chang Dao is a general-audience reading app. We do not ask readers to create an account or provide their age. The voice download request logging described above does not depend on the reader’s age.',
+     ],
+   },
+@@ -83,7 +93,7 @@
+         <h1 class="mt-6 font-heading text-4xl text-foreground sm:text-5xl">Privacy Policy</h1>
+         <p class="mt-4 text-sm text-muted-foreground">Last updated: August 19, 2026</p>
+         <p class="mt-6 text-lg leading-relaxed text-foreground">
+-          Chang Dao is designed to work without an account or a Rockhammer Labs server. The app does not collect or track your personal information.
++          Chang Dao works without an app account. English speech is generated on your device after the voice files are ready. This policy explains what stays on your device and what is logged when the app downloads voice files.
+         </p>
+       </header>
+ 

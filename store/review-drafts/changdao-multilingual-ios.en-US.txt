@@ -1,0 +1,12 @@
+Chang Dao is a reader for all 81 chapters of the Tao Te Ching. This update adds German, French, Spanish, Italian, and two Portuguese editions (Portugal and Brazil), alongside the existing English edition. Text and Reflection are included in the app. No Chang Dao login is required.
+
+To try the new narration:
+1. On an English interface, open Me > Settings > Language and choose Deutsch. Tap Fertig to close Settings. German labels below are included to make the test easy to follow.
+2. Open Text, select Chapter 1 (Kapitel 1), and choose Dieses Kapitel lesen to use one free preview. You may choose any five distinct chapters. The same chapters stay unlocked when you switch languages.
+3. Tap the speaker button at the bottom of the chapter. The audio sheet shows the download size. Choose Nicht jetzt to keep reading without downloading, or Nur WLAN verwenden to prepare the chapter over Wi-Fi. The third option permits mobile data. When the files are ready and the app is active, the reading can play with text highlighting. Try Text and Deutung (Reflection) separately. After preparation, playback works offline.
+4. Under Profil > Einstellungen, the audio card shows storage and preparation controls. A free reader can prepare the chosen preview chapters. A reader who owns Full Access can prepare all 81 in the selected edition. Removing narration does not remove reading access or bookmarks.
+
+In-app purchase:
+Full Access is the existing non-consumable, com.rockhammerlabs.daodejing.fullaccess. It permanently unlocks every chapter in all editions on this platform; there is no subscription. On a review account without Full Access, open a chapter you have not yet previewed and tap Unlock all (Alles freischalten in German). The app displays the price from StoreKit. Review the purchase in Apple's review environment. To check an existing purchase, use Me > Settings > Restore Purchases (Profil > Einstellungen > Käufe wiederherstellen), using the same store account. Restore is also offered on the free-preview and locked-chapter screens. Access can already be present if StoreKit has returned the entitlement automatically.
+
+The added editions download prerecorded audio and highlighting files from our Cloudflare-hosted storage. English continues to synthesize speech on the device after its voice files are prepared. Neither path sends reading text to a speech service.
