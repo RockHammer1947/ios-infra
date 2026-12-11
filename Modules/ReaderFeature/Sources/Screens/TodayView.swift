@@ -9,19 +9,14 @@ private struct TodayResumePrompt {
     let total: Int
 }
 
-/// Keeps Today on the same narration source as the full reader. The English
-/// edition's Text tab is `original`; Chinese Today intentionally reads the
-/// easier 白话 text.
 struct TodayNarration: Equatable {
     let mode: ReadingMode
     let lines: [String]
 
     static func resolve(chapter: Chapter, language: ContentLanguage) -> Self {
-        if language == .en {
-            Self(mode: .original, lines: chapter.original)
-        } else {
-            Self(mode: .vernacular, lines: chapter.vernacular)
-        }
+        language == .zh
+            ? Self(mode: .vernacular, lines: chapter.vernacular)
+            : Self(mode: .original, lines: chapter.original)
     }
 }
 
@@ -60,7 +55,7 @@ struct TodayView: View {
                             chapterBlock(daily)
                         }
                         .buttonStyle(.plain)
-                        if Features.audio { listenRow(daily) }
+                        if Features.audio, hasListeningAudio(daily) { listenRow(daily) }
                     }
                     Spacer(minLength: 24)
                     NavigationLink(value: 1) { continueCard }
@@ -79,7 +74,7 @@ struct TodayView: View {
             if let prompt = resumePrompt, let daily {
                 Button(lang.pick(
                     "继续播放（第 \(prompt.spoken + 1)/\(prompt.total) 句）",
-                    "Resume (line \(prompt.spoken + 1)/\(prompt.total))"
+                    lang.ui("Resume (line %d/%d)", prompt.spoken + 1, prompt.total)
                 )) {
                     start(daily, from: prompt.spoken)
                 }
@@ -117,7 +112,7 @@ struct TodayView: View {
                 .font(DSFont.serif(34, weight: .semibold))
                 .foregroundStyle(DSColor.textPrimary)
                 .padding(.top, 14)
-            Text(lang.pick("第\(chapter.chineseNumeral)章", "Chapter \(chapter.number)"))
+            Text(lang.pick("第\(chapter.chineseNumeral)章", lang.ui("Chapter %d", chapter.number)))
                 .font(DSFont.serif(12.5))
                 .foregroundStyle(DSColor.textFaint)
                 .padding(.top, 7)
@@ -133,16 +128,25 @@ struct TodayView: View {
         }
     }
 
-    /// 聆听 follows the same access rule as reading: a chapter must be
-    /// trial-unlocked or purchased before it can be read aloud. Gated tap
-    /// routes into the chapter, where the trial gate / paywall lives.
+    private func hasListeningAudio(_ chapter: Chapter) -> Bool {
+        !trial.allowsFullReview(for: lang) || speech.narrationDownloads?.includesReading(
+            locale: lang.localeIdentifier, chapter: chapter.number,
+            mode: TodayNarration.resolve(chapter: chapter, language: lang).mode
+        ) == true
+    }
+
+    /// Gated Listen routes into the chapter's trial offer or paywall.
     private func listenRow(_ chapter: Chapter) -> some View {
-        let gated = trial.needsGate(chapter.number, purchased: store.isUnlocked)
+        let gated = trial.needsGate(chapter.number, purchased: store.isUnlocked, language: lang)
         let narration = TodayNarration.resolve(chapter: chapter, language: lang)
         let selected = speech.isActive(chapter: chapter.number, mode: narration.mode)
         let active = selected && speech.isPlaying
         let preparing = selected && speech.isPreparing
-        return HStack(spacing: 13) {
+        return Group {
+        if selected && speech.usesRecordedNarration {
+            RecordedListenBar(chapter: chapter.number)
+        } else {
+        HStack(spacing: 13) {
             if gated {
                 NavigationLink(value: chapter.number) {
                     listenLabel(icon: "lock", text: lang.pick("聆听今日", "Listen"), isLoading: false)
@@ -160,9 +164,7 @@ struct TodayView: View {
                         icon: active ? "pause.fill" : "play.fill",
                         text: preparing
                             ? lang.pick("正在准备声音", "Preparing narration")
-                            : active
-                                ? lang.pick("朗读中", "Playing")
-                                : lang.pick("聆听今日", "Listen"),
+                            : active ? lang.pick("朗读中", "Playing") : lang.pick("聆听今日", "Listen"),
                         isLoading: preparing
                     )
                 }
@@ -171,11 +173,12 @@ struct TodayView: View {
                 .accessibilityIdentifier("today-listen")
             }
         }
+        }
+        }
         .padding(.top, 26)
     }
 
-    /// A saved part-way point asks 继续/从头 before starting the edition's
-    /// canonical Today narration.
+    /// The published Text reading is shared with the full chapter reader.
     private func listen(_ chapter: Chapter) {
         let narration = TodayNarration.resolve(chapter: chapter, language: lang)
         speech.rateScale = speechRate
@@ -199,21 +202,14 @@ struct TodayView: View {
     private func start(_ chapter: Chapter, from index: Int) {
         let narration = TodayNarration.resolve(chapter: chapter, language: lang)
         withAnimation(.easeOut(duration: 0.25)) {
-            speech.start(
-                chapter: chapter.number,
-                mode: narration.mode,
-                lines: narration.lines,
-                startIndex: index
-            )
+            speech.start(chapter: chapter.number, mode: narration.mode, lines: narration.lines, startIndex: index)
         }
     }
 
     private func listenLabel(icon: String, text: String, isLoading: Bool) -> some View {
         HStack(spacing: 9) {
             if isLoading {
-                ProgressView()
-                    .controlSize(.mini)
-                    .tint(DSColor.accentSoft)
+                ProgressView().controlSize(.mini).tint(DSColor.accentSoft)
             } else {
                 Image(systemName: icon).font(.system(size: 11))
             }
@@ -256,8 +252,8 @@ struct TodayView: View {
 
     private var englishDate: String {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US")
-        formatter.dateFormat = "EEEE, MMM d"
+        formatter.locale = Locale(identifier: lang.localeIdentifier)
+        formatter.setLocalizedDateFormatFromTemplate("EEEE MMM d")
         return formatter.string(from: Date())
     }
 }

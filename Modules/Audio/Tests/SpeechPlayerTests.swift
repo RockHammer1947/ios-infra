@@ -7,6 +7,7 @@ private struct FakeSpokenRequest {
     let mode: ReadingMode
     let startIndex: Int
     let rate: Double
+    let passageID: Int?
 }
 
 /// Scripted engine for `SpeechPlayer` tests: records speak calls; the test
@@ -26,7 +27,8 @@ private final class FakeEngine: NeuralTTSEngine {
             chapter: request.chapter,
             mode: request.mode,
             startIndex: startIndex,
-            rate: rateScale
+            rate: rateScale,
+            passageID: request.passageID
         ))
         isPaused = false
         return true
@@ -291,6 +293,24 @@ struct SpeechPlayerTests {
         let saved = player.savedProgress(chapter: chapter, mode: .original)
         #expect(saved?.spoken == 1)
         #expect(saved?.total == 3)
+    }
+
+    @Test("A pending story retains its passage identity and independent resume point")
+    func pendingStoryRetainsPassage() {
+        let chapter = 975
+        defer { PlaybackProgress.clear(chapter: chapter, mode: .story, passageID: 2) }
+        let fixture = makeGatedPlayer()
+        fixture.player.start(chapter: chapter, mode: .story, lines: ["First.", "Second."], passageID: 2)
+        #expect(fixture.player.isWaitingForModel)
+        fixture.model.markReady()
+        #expect(fixture.engine.spoken.last?.passageID == 2)
+        #expect(fixture.player.isActive(chapter: chapter, mode: .story, passageID: 2))
+        #expect(!fixture.player.isActive(chapter: chapter, mode: .story))
+        fixture.engine.finishSegment()
+        fixture.player.stop()
+        #expect(fixture.player.savedProgress(chapter: chapter, mode: .story, passageID: 2)?.spoken == 1)
+        #expect(fixture.player.savedProgress(chapter: chapter, mode: .story, passageID: 1) == nil)
+        #expect(fixture.player.passageID == nil)
     }
 }
 

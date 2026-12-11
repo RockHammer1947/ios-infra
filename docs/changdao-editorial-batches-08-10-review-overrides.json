@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "replacements": {
+    "C52P3-2": [{"before":"Voir les petits signes, c’est voir clair.","after":"Voir ce qui passe inaperçu, c'est voir clair."}],
+    "C52P3-3": [{"before":"Ver los pequeños indicios es ver con claridad.","after":"Ver lo más sutil es ver con claridad."}],
+    "C52P3-4": [{"before":"Vedere i piccoli segni è vedere con chiarezza.","after":"Cogliere i dettagli più sottili è vedere con chiarezza."}],
+    "C52P3-5": [{"before":"Ver os pequenos sinais é ver com clareza.","after":"Ver o que é subtil é ver com clareza."}],
+    "C52P3-6": [{"before":"Enxergar os pequenos sinais é enxergar com clareza.","after":"Perceber o que é sutil é enxergar com clareza."}],
+    "C55P3-1": [{"before":"den Atem mit Willenskraft anzutreiben ist Erzwingen","after":"den Atem mit Willenskraft beherrschen zu wollen ist Erzwingen"}],
+    "C55P3-3": [{"before":"obligar al aliento a seguir la voluntad es forzarlo","after":"imponerle al aliento la propia voluntad es forzar las cosas"}],
+    "C55P3-6": [{"before":"mandar no sopro à força de vontade é forçá-lo","after":"querer comandar o fôlego só com a vontade é forçar as coisas"}],
+    "C12P2-2": [{"before":"El galope y la persecución de las presas pueden agitarnos hasta hacernos perder la calma.","after":"Galopar tras la presa puede agitarnos hasta hacernos perder la calma."}],
+    "C12P2-3": [{"before":"Le galop et la poursuite du gibier peuvent nous faire perdre notre calme.","after":"Galoper à la poursuite du gibier peut nous faire perdre notre calme."}],
+    "C24P2-1": [{"before":"Für Laozi ist solches Verhalten so überflüssig und abstoßend wie liegen gebliebenes Essen oder ein Auswuchs am Körper.","after":"Für Laozi ist solches Verhalten so überflüssig wie liegen gebliebenes Essen oder ein Auswuchs am Körper. Es kann anderen zuwider sein."}],
+    "C24P2-2": [{"before":"Para Laozi, esas actitudes sobran y causan rechazo, como las sobras de comida o una excrecencia en el cuerpo. Quien sigue el Dao las deja de lado.","after":"Para Laozi, esas actitudes están de más, como las sobras de comida o una excrecencia en el cuerpo. Pueden provocar rechazo. Quien sigue el Camino las deja de lado."}],
+    "C24P2-3": [{"before":"Ces attitudes sont de trop et rebutent, comme des restes de nourriture ou une excroissance sur le corps.","after":"Ces attitudes sont de trop, comme des restes de nourriture ou une excroissance sur le corps. Elles peuvent rebuter."}],
+    "C24P2-4": [{"before":"Per Laozi, questi atteggiamenti sono di troppo e suscitano ripulsa, come gli avanzi di cibo o un'escrescenza sul corpo. Chi segue il Dao se ne tiene alla larga.","after":"Per Laozi, questi atteggiamenti sono di troppo, come gli avanzi di cibo o un'escrescenza sul corpo. Possono suscitare ripulsa. Chi segue la Via se ne tiene alla larga."}],
+    "C24P2-5": [{"before":"Para Laozi, essas atitudes são excessos que causam repulsa, como sobras de comida ou uma saliência no corpo. Quem segue o Dao deixa isso de lado.","after":"Para Laozi, essas atitudes são excessos, como sobras de comida ou uma saliência no corpo. Podem causar repulsa. Quem segue o Caminho deixa isso de lado."}],
+    "C24P2-6": [{"before":"Para Laozi, estas atitudes são excessos que causam repulsa, tal como os restos de comida ou uma excrescência no corpo. Quem segue o Dao afasta-se delas.","after":"Para Laozi, estas atitudes são excessos, como os restos de comida ou uma excrescência no corpo. Podem causar repulsa. Quem segue o Caminho afasta-se delas."}]
+  }
+}

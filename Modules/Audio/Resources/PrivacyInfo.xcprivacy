@@ -10,29 +10,36 @@
     <array/>
     <key>NSPrivacyAccessedAPITypes</key>
     <array>
+        <!-- Audio preferences, preparation consent and playback state are
+             read and written only in this app's defaults container. -->
         <dict>
             <key>NSPrivacyAccessedAPIType</key>
             <string>NSPrivacyAccessedAPICategoryUserDefaults</string>
             <key>NSPrivacyAccessedAPITypeReasons</key>
             <array><string>CA92.1</string></array>
         </dict>
+        <!-- LRU eviction and integrity checks inspect this app's cache files. -->
         <dict>
             <key>NSPrivacyAccessedAPIType</key>
             <string>NSPrivacyAccessedAPICategoryFileTimestamp</string>
             <key>NSPrivacyAccessedAPITypeReasons</key>
             <array><string>C617.1</string></array>
         </dict>
-        <dict>
-            <key>NSPrivacyAccessedAPIType</key>
-            <string>NSPrivacyAccessedAPICategorySystemBootTime</string>
-            <key>NSPrivacyAccessedAPITypeReasons</key>
-            <array><string>35F9.1</string></array>
-        </dict>
+        <!-- Refuse preparation with a visible storage error if there is not
+             enough room for the verified model or recorded narration files. -->
         <dict>
             <key>NSPrivacyAccessedAPIType</key>
             <string>NSPrivacyAccessedAPICategoryDiskSpace</string>
             <key>NSPrivacyAccessedAPITypeReasons</key>
             <array><string>E174.1</string></array>
+        </dict>
+        <!-- Only elapsed intervals between model-load/synthesis events are
+             measured; system boot timestamps are not retained or uploaded. -->
+        <dict>
+            <key>NSPrivacyAccessedAPIType</key>
+            <string>NSPrivacyAccessedAPICategorySystemBootTime</string>
+            <key>NSPrivacyAccessedAPITypeReasons</key>
+            <array><string>35F9.1</string></array>
         </dict>
     </array>
 </dict>

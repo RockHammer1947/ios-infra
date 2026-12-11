@@ -41,16 +41,16 @@ struct ContentsView: View {
             .padding(.top, 18)
 
             HStack(spacing: 10) {
-                Text(lang.pick("已读 \(readNumbers.count) / 81", "\(readNumbers.count) / 81 read")).font(DSFont.sans(11.5))
+                Text(lang.pick("已读 \(readNumbers.count) / 81", lang.ui("%d / 81 read", readNumbers.count))).font(DSFont.sans(11.5))
                     .foregroundStyle(DSColor.textTertiary)
                 DSProgressBar(progress: Double(readNumbers.count) / 81, height: 2)
             }
             .padding(.top, 16)
 
-            if !store.isUnlocked {
+            if !store.isUnlocked && !trial.allowsFullReview(for: lang) {
                 Text(
                     trial.remaining > 0
-                        ? lang.pick("免费试读 · 还剩 \(trial.remaining) 章（任意选）", "Free preview · \(trial.remaining) chapters left (your pick)")
+                        ? lang.pick("免费试读 · 还剩 \(trial.remaining) 章（任意选）", lang.ui("Free preview · %d chapters left (your pick)", trial.remaining))
                         : lang.pick("免费试读已用完 · 购买后畅读全本", "Free preview used up · unlock the full text")
                 )
                 .font(DSFont.sans(11))
@@ -65,7 +65,7 @@ struct ContentsView: View {
                             ChapterRow(
                                 chapter: chapter,
                                 numeral: lang.pick(chapter.chineseNumeral, "\(chapter.number)"),
-                                locked: trial.isLocked(chapter.number, purchased: store.isUnlocked),
+                                locked: trial.isLocked(chapter.number, purchased: store.isUnlocked, language: lang),
                                 read: readNumbers.contains(chapter.number)
                             )
                         }

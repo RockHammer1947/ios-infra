@@ -1,0 +1,209 @@
+{
+  "schemaVersion": 1,
+  "kind": "internal-editorial-proposals-not-approval",
+  "chapters": [
+    9,
+    12,
+    24
+  ],
+  "patches": [
+    {
+      "id": "C09P1-1",
+      "locale": "de-DE",
+      "chapter": 9,
+      "path": [
+        "vernacular",
+        0
+      ],
+      "before": "Auch eine Klinge, die bis zur äußersten Spitze geschärft wird, hält diesen Zustand nicht lange.",
+      "after": "Wer eine Klinge bis zum Äußersten schärft, wird sie nicht lange so scharf halten können."
+    },
+    {
+      "id": "C09P1-2",
+      "locale": "es-ES",
+      "chapter": 9,
+      "path": [
+        "vernacular",
+        0
+      ],
+      "before": "Una hoja llevada hasta una punta extrema tampoco puede conservar mucho tiempo ese estado.",
+      "after": "Si afilas una hoja hasta el extremo, no conservará mucho tiempo ese filo."
+    },
+    {
+      "id": "C09P1-3",
+      "locale": "fr-FR",
+      "chapter": 9,
+      "path": [
+        "vernacular",
+        0
+      ],
+      "before": "Une lame poussée jusqu'à l'extrême finesse ne peut pas non plus conserver longtemps cet état.",
+      "after": "On a beau affûter une lame à l'extrême, elle ne garde pas longtemps ce tranchant."
+    },
+    {
+      "id": "C09P1-4",
+      "locale": "it-IT",
+      "chapter": 9,
+      "path": [
+        "vernacular",
+        0
+      ],
+      "before": "Anche una lama portata a una punta estrema non può mantenere a lungo quello stato.",
+      "after": "Se affili una lama all'estremo, quel filo non durerà a lungo."
+    },
+    {
+      "id": "C09P1-5",
+      "locale": "pt-BR",
+      "chapter": 9,
+      "path": [
+        "vernacular",
+        0
+      ],
+      "before": "Uma lâmina levada a uma ponta extrema também não mantém esse estado por muito tempo.",
+      "after": "Se você afiar demais uma lâmina, ela não vai manter esse fio por muito tempo."
+    },
+    {
+      "id": "C09P1-6",
+      "locale": "pt-PT",
+      "chapter": 9,
+      "path": [
+        "vernacular",
+        0
+      ],
+      "before": "Uma lâmina levada a uma ponta extrema também não conserva esse estado por muito tempo.",
+      "after": "Se afiares demasiado uma lâmina, ela não conserva o fio por muito tempo."
+    },
+    {
+      "id": "C12P2-1",
+      "locale": "de-DE",
+      "chapter": 12,
+      "path": [
+        "vernacular",
+        1
+      ],
+      "before": "Die Erregung der Jagd zu Pferd macht das Herz rastlos.",
+      "after": "Wer im Galopp dem Wild nachsetzt, kann vor Aufregung die Fassung verlieren."
+    },
+    {
+      "id": "C12P2-2",
+      "locale": "es-ES",
+      "chapter": 12,
+      "path": [
+        "vernacular",
+        1
+      ],
+      "before": "La excitación de perseguir la caza a caballo vuelve inquieto el corazón.",
+      "after": "El galope y la persecución de las presas pueden agitarnos hasta hacernos perder la calma."
+    },
+    {
+      "id": "C12P2-3",
+      "locale": "fr-FR",
+      "chapter": 12,
+      "path": [
+        "vernacular",
+        1
+      ],
+      "before": "L'excitation de la chasse à cheval rend le cœur fébrile.",
+      "after": "Le galop et la poursuite du gibier peuvent nous faire perdre notre calme."
+    },
+    {
+      "id": "C12P2-4",
+      "locale": "it-IT",
+      "chapter": 12,
+      "path": [
+        "vernacular",
+        1
+      ],
+      "before": "L'eccitazione dell'inseguimento a cavallo rende il cuore irrequieto.",
+      "after": "Galoppare dietro alla selvaggina può agitarci fino a farci perdere la calma."
+    },
+    {
+      "id": "C12P2-5",
+      "locale": "pt-BR",
+      "chapter": 12,
+      "path": [
+        "vernacular",
+        1
+      ],
+      "before": "A excitação de perseguir a caça a cavalo deixa o coração inquieto.",
+      "after": "Quem sai a galope atrás da caça pode perder a calma de tanta agitação."
+    },
+    {
+      "id": "C12P2-6",
+      "locale": "pt-PT",
+      "chapter": 12,
+      "path": [
+        "vernacular",
+        1
+      ],
+      "before": "A excitação de perseguir a caça a cavalo deixa o coração inquieto.",
+      "after": "Galopar atrás da caça agita-nos a ponto de perdermos a calma."
+    },
+    {
+      "id": "C24P2-1",
+      "locale": "de-DE",
+      "chapter": 24,
+      "path": [
+        "vernacular",
+        1
+      ],
+      "before": "Für Laozi ist das alles ein unnötiger Zusatz, wie liegen gebliebenes Essen oder ein Auswuchs am Körper. Wer dem Weg folgt, lässt solche Zusätze bleiben.",
+      "after": "Für Laozi ist solches Verhalten so überflüssig und abstoßend wie liegen gebliebenes Essen oder ein Auswuchs am Körper. Wer dem Weg folgt, hält sich davon fern."
+    },
+    {
+      "id": "C24P2-2",
+      "locale": "es-ES",
+      "chapter": 24,
+      "path": [
+        "vernacular",
+        1
+      ],
+      "before": "Laozi considera esas conductas añadidos innecesarios, como restos que nadie quiere comer o una excrecencia en el cuerpo. Quien sigue el Dao prescinde de ellos.",
+      "after": "Para Laozi, esas actitudes sobran y causan rechazo, como las sobras de comida o una excrecencia en el cuerpo. Quien sigue el Dao las deja de lado."
+    },
+    {
+      "id": "C24P2-3",
+      "locale": "fr-FR",
+      "chapter": 24,
+      "path": [
+        "vernacular",
+        1
+      ],
+      "before": "Ces attitudes ajoutent quelque chose d'inutile, comme des restes qu'on ne veut plus manger ou une excroissance sur le corps. Celui qui suit la Voie s'en dispense.",
+      "after": "Ces attitudes sont de trop et rebutent, comme des restes de nourriture ou une excroissance sur le corps. Qui suit la Voie s'en écarte."
+    },
+    {
+      "id": "C24P2-4",
+      "locale": "it-IT",
+      "chapter": 24,
+      "path": [
+        "vernacular",
+        1
+      ],
+      "before": "Per Laozi sono aggiunte inutili, come resti che nessuno vuole mangiare o un'escrescenza sul corpo. Chi segue il Dao ne fa a meno.",
+      "after": "Per Laozi, questi atteggiamenti sono di troppo e suscitano ripulsa, come gli avanzi di cibo o un'escrescenza sul corpo. Chi segue il Dao se ne tiene alla larga."
+    },
+    {
+      "id": "C24P2-5",
+      "locale": "pt-BR",
+      "chapter": 24,
+      "path": [
+        "vernacular",
+        1
+      ],
+      "before": "Laozi trata essas condutas como acréscimos desnecessários, como sobras que ninguém quer comer ou uma excrescência no corpo. Quem segue o Dao deixa isso de lado.",
+      "after": "Para Laozi, essas atitudes são excessos que causam repulsa, como sobras de comida ou uma saliência no corpo. Quem segue o Dao deixa isso de lado."
+    },
+    {
+      "id": "C24P2-6",
+      "locale": "pt-PT",
+      "chapter": 24,
+      "path": [
+        "vernacular",
+        1
+      ],
+      "before": "Laozi vê nestas condutas acrescentos desnecessários, como restos que já ninguém quer comer ou uma excrescência no corpo. Quem segue o Dao dispensa-os.",
+      "after": "Para Laozi, estas atitudes são excessos que causam repulsa, tal como os restos de comida ou uma excrescência no corpo. Quem segue o Dao afasta-se delas."
+    }
+  ]
+}

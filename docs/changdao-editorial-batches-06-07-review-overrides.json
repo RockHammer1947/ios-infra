@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "replacements": {
+    "C36P1-1": [{"before":"lass es erst zur Geltung kommen","after":"lass es erst aufblühen"}],
+    "C57P1-1": [{"before":"Die Welt gewinnt man, indem man die Leute in Ruhe leben lässt.","after":"Wer für Ordnung sorgen will, lässt die Menschen in Ruhe leben."}],
+    "C57P1-2": [{"before":"Le monde se gagne sans troubler la vie des gens.","after":"Pour gouverner, on évite de troubler la vie des gens."}],
+    "C57P1-3": [{"before":"El mundo se gana sin trastornar la vida de la gente.","after":"Para gobernar, no se trastorna la vida de la gente."}],
+    "C57P1-4": [{"before":"Il mondo si guadagna senza turbare la vita della gente.","after":"Per governare, si lascia vivere la gente in pace."}],
+    "C57P1-5": [{"before":"Ganha-se o mundo sem perturbar a vida das pessoas.","after":"Quem governa não perturba a vida das pessoas."}],
+    "C57P1-6": [{"before":"O mundo se ganha sem perturbar a vida das pessoas.","after":"Para governar, é preciso deixar as pessoas viver em paz."}],
+    "C72P2-3": [{"before":"No arrincones a la gente en sus casas ni le quites de qué vivir. Solo si no la oprimes, no acabará por rechazarte.","after":"No reduzcas el espacio donde vive la gente ni le quites de qué vivir. Solo así evitarás que te rechace."}],
+    "C72P2-4": [{"before":"Non togliere alla gente lo spazio per vivere e non opprimerla nei suoi mezzi di sostentamento. Solo se non la opprimi, non ti volterà le spalle.","after":"Non restringere lo spazio in cui vive la gente né privarla dei mezzi per mantenersi. Solo così non ti volterà le spalle."}],
+    "C72P2-5": [{"before":"Não apertes o espaço em que as pessoas vivem nem as oprimas tirando-lhes o sustento. Só se não as oprimires é que não se voltarão contra ti.","after":"Não reduzas o espaço em que as pessoas vivem nem lhes tires o sustento. Só assim não se voltarão contra ti."}],
+    "C72P2-6": [{"before":"Não aperte o espaço onde as pessoas vivem nem tire delas o que precisam para se sustentar. Só quando você não as oprime é que elas não viram as costas para você.","after":"Não reduza o espaço em que as pessoas vivem nem tire delas o que precisam para se sustentar. Só assim elas não vão virar as costas para você."}],
+    "C60P2-3": [{"before":"la virtud de ambos redunda en su bien","after":"la virtud de ambos beneficia a la gente"}],
+    "C60P2-4": [{"before":"la virtù di entrambi va a suo beneficio","after":"la virtù di entrambi giova alla gente"}],
+    "C60P2-5": [{"before":"a virtude de ambos reverte em seu benefício","after":"a virtude de ambos faz bem às pessoas"}],
+    "C62P4-6": [{"before":"Por isso o mundo dá tanto valor a ele.","after":"É por isso que o Caminho tem tanto valor para o mundo."}],
+    "C75P3-2": [{"before":"Mieux vaut celui qui ne cherche pas à tirer toujours plus pour lui-même que celui qui ne pense qu’à bien entretenir sa propre vie.","after":"Celui qui ne cherche pas son profit vaut mieux que celui qui ne pense qu'à son propre confort."}],
+    "C79P2-6": [{"before":"Quem tem virtude cuida do acordo. Quem não tem age como um cobrador de impostos.","after":"Quem tem virtude se atém ao que foi combinado. Quem não tem só pensa em cobrar, como quem recolhe impostos."}]
+  }
+}

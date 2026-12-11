@@ -1,10 +1,12 @@
 import Foundation
+import OSLog
 import SwiftData
 
 /// Mutations on the library, kept out of the views so they can be unit-tested
 /// against an in-memory container. A thin wrapper over a `ModelContext`.
 @MainActor
 public struct LibraryStore {
+    private static let logger = Logger(subsystem: "com.rockhammerlabs.daodejing", category: "Library")
     private let context: ModelContext
 
     public init(_ context: ModelContext) {
@@ -22,11 +24,24 @@ public struct LibraryStore {
     @discardableResult
     public func toggleBookmark(_ chapterNumber: Int) -> Bool {
         if let existing = bookmark(for: chapterNumber) {
-            context.delete(existing)
+            remove(existing)
             return false
         }
         context.insert(Mark(kind: .bookmark, chapterNumber: chapterNumber))
+        saveChanges()
         return true
+    }
+
+    /// Removing a bookmark from the library uses the same durable path as
+    /// removing it from the chapter. No mark means there is nothing to write.
+    public func removeBookmark(_ chapterNumber: Int) {
+        guard let existing = bookmark(for: chapterNumber) else { return }
+        remove(existing)
+    }
+
+    private func remove(_ bookmark: Mark) {
+        context.delete(bookmark)
+        saveChanges()
     }
 
     private func bookmark(for chapterNumber: Int) -> Mark? {
@@ -48,6 +63,17 @@ public struct LibraryStore {
             existing.updatedAt = .now
         } else {
             context.insert(ChapterProgress(chapterNumber: chapterNumber, fraction: clamped))
+        }
+        saveChanges()
+    }
+
+    private func saveChanges() {
+        do {
+            try context.save()
+        } catch {
+            // Do not roll back unrelated pending changes in this context.
+            // The context retains the changes for a subsequent save.
+            Self.logger.error("Could not persist reader library changes")
         }
     }
 

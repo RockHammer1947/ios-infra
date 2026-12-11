@@ -23,7 +23,7 @@ struct ProfileView: View {
             VStack(spacing: 14) {
                 EnsoProgress(total: 81, read: readCount)
                     .frame(width: 180, height: 180)
-                Text(lang.pick("通读 \(readCount) / 81", "\(readCount) / 81 read")).font(DSFont.sans(13))
+                Text(lang.pick("通读 \(readCount) / 81", lang.ui("%d / 81 read", readCount))).font(DSFont.sans(13))
                     .foregroundStyle(DSColor.textSecondary)
                 Text(lang.pick("八十一点连成一圆，读毕则一点亮起", "Eighty-one points form a circle, one lights up with each chapter read"))
                     .font(DSFont.sans(11.5)).foregroundStyle(DSColor.textFaint)

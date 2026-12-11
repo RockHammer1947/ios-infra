@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "kind": "internal-editorial-proposals-not-approval",
+  "chapters": [1],
+  "patches": [
+    {"id":"F1","locale":"fr-FR","chapter":1,"path":["vernacular",3],"before":"Seuls leurs noms les séparent.","after":"Leurs noms seuls les distinguent."}
+  ]
+}

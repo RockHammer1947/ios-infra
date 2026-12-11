@@ -1,6 +1,10 @@
 import Foundation
 
 struct RemoteModelTransferDescriptor: Codable, Equatable, Hashable, Sendable {
+    /// Legacy model requests omit this. Recorded assets use an attempt token so
+    /// a cancelled task's late callback cannot affect its replacement.
+    var requestID: UUID?
+    var cellularAccess: Bool?
     let release: String
     let fileName: String
     let fileIndex: Int
@@ -33,9 +37,15 @@ struct RemoteModelTransferDescriptor: Codable, Equatable, Hashable, Sendable {
         var request = URLRequest(url: remoteURL)
         request.allowsCellularAccess = allowsCellularAccess
         request.allowsExpensiveNetworkAccess = allowsCellularAccess
+        request.httpShouldHandleCookies = false
         request.httpMethod = "GET"
         request.setValue("bytes=\(offset)-\(offset + size - 1)", forHTTPHeaderField: "Range")
         request.setValue("application/octet-stream", forHTTPHeaderField: "Accept")
+        if release.hasPrefix("asset-") {
+            // The prerecorded manifest and origin readback both pin ranges
+            // of the unencoded object, including the JSON cue files.
+            request.setValue("identity", forHTTPHeaderField: "Accept-Encoding")
+        }
         return request
     }
 
@@ -106,6 +116,16 @@ protocol RemoteModelTransferDriving: AnyObject {
     func start(_ descriptor: RemoteModelTransferDescriptor)
     func cancel(taskIdentifier: Int)
     func cancelWaitingWiFiOnlyTask(for descriptor: RemoteModelTransferDescriptor) async -> Bool
+}
+
+@MainActor
+protocol SuspendableRemoteModelTransferDriving: RemoteModelTransferDriving {
+    func setSuspended(_ suspended: Bool)
+    func startForeground(_ descriptor: RemoteModelTransferDescriptor)
+}
+
+extension SuspendableRemoteModelTransferDriving {
+    func startForeground(_ descriptor: RemoteModelTransferDescriptor) { start(descriptor) }
 }
 
 enum RemoteModelBackgroundSession {

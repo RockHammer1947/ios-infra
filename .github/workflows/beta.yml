@@ -10,6 +10,10 @@ on:
         required: true
         default: "DaodejingReader"
         type: string
+      version:
+        description: "Exact App version (X.Y.Z)"
+        required: true
+        type: string
 
 jobs:
   testflight:
@@ -17,4 +21,5 @@ jobs:
     with:
       scheme: ${{ github.event.inputs.scheme || 'DaodejingReader' }}
       lane: beta
+      version: ${{ inputs.version || '' }}
     secrets: inherit

@@ -3,6 +3,97 @@ import Testing
 
 @Suite("Purchases")
 struct PurchasesTests {
+    @Test("A verified checkout unlocks before acknowledgement; an unknown SKU is not acknowledged")
+    @MainActor
+    func unlockBeforeFinish() async {
+        let sku = "com.example.fullaccess"
+        let store = StoreModel(productIDs: [sku], productLoader: { _ in [] },
+            listensForTransactions: false, entitlementLoader: { [] })
+        #expect(!store.isUnlocked)
+        let unknown = await store.deliverVerifiedPurchase(productID: "other") {
+            Issue.record("Never acknowledge another product")
+        }
+        #expect(!unknown)
+        var finished = 0
+        let delivered = await store.deliverVerifiedPurchase(productID: sku) {
+            #expect(store.isUnlocked)
+            #expect(store.purchasedIDs == [sku])
+            finished += 1
+        }
+        #expect(delivered)
+        #expect(finished == 1)
+    }
+
+    @Test("An older entitlement response cannot overwrite checkout; a fresh read can revoke it")
+    @MainActor
+    func staleReadCannotUndoCheckout() async {
+        let sku = "com.example.fullaccess"
+        let started = AsyncStream<Void>.makeStream()
+        var waiting: CheckedContinuation<Set<String>, Never>?
+        var first = true
+        let store = StoreModel(productIDs: [sku], productLoader: { _ in [] },
+            listensForTransactions: false, entitlementLoader: {
+                guard first else { return [] }
+                first = false
+                return await withCheckedContinuation { continuation in
+                    waiting = continuation
+                    started.continuation.yield(())
+                }
+            })
+        let refreshing = Task { await store.refresh() }
+        var notifications = started.stream.makeAsyncIterator()
+        _ = await notifications.next()
+        started.continuation.finish()
+        _ = await store.deliverVerifiedPurchase(productID: sku) { #expect(store.isUnlocked) }
+        waiting?.resume(returning: [])
+        await refreshing.value
+        #expect(store.isUnlocked)
+        await store.refresh()
+        #expect(!store.isUnlocked)
+    }
+
+    @Test("Verified updates reconcile current rights before finishing and defer unseen purchases")
+    @MainActor
+    func updateAcknowledgementFollowsDelivery() async {
+        let sku = "com.example.fullaccess"
+        var current = Set<String>()
+        let store = StoreModel(productIDs: [sku], productLoader: { _ in [] },
+            listensForTransactions: false, entitlementLoader: { current })
+        await store.settleVerifiedUpdate(productID: sku, requiresEntitlement: true) {
+            Issue.record("Do not acknowledge a purchase that is not deliverable")
+        }
+        #expect(!store.isUnlocked)
+        current = [sku, "other"]
+        var finished = 0
+        await store.settleVerifiedUpdate(productID: sku, requiresEntitlement: true) {
+            #expect(store.isUnlocked)
+            #expect(store.purchasedIDs == [sku])
+            finished += 1
+        }
+        current = []
+        await store.settleVerifiedUpdate(productID: sku, requiresEntitlement: false) {
+            #expect(!store.isUnlocked)
+            finished += 1
+        }
+        #expect(finished == 2)
+    }
+
+    @Test("Releasing a store cancels the transaction listener it owns")
+    @MainActor
+    func releaseCancelsTransactionListener() throws {
+        var store: StoreModel? = StoreModel(
+            productIDs: ["com.example.listener-lifecycle"],
+            productLoader: { _ in [] },
+            listensForTransactions: true
+        )
+        let listener = try #require(store?.updatesTask)
+        defer { listener.cancel() }
+        weak var released = store
+        store = nil
+        #expect(released == nil)
+        #expect(listener.isCancelled, "A discarded view model must not keep finishing future transactions")
+    }
+
     @Test("Free-choice trial: N free reads, then a purchase is required")
     func gating() {
         let policy = AccessPolicy(freeLimit: 5)

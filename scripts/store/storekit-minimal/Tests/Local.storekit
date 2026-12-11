@@ -1,0 +1,27 @@
+{
+  "identifier": "CEB0997D-77E8-41FC-ADAF-BCC1180543E8",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "5.99",
+      "familyShareable": false,
+      "internalID": "16FEBE4F-0726-4266-8F97-B7166C14EFD1",
+      "localizations": [{"description": "Local non-consumable fixture only", "displayName": "Minimal Unlock", "locale": "en_US"}],
+      "productID": "org.example.minimal-storekit-qa.nonconsumable",
+      "referenceName": "Minimal non-consumable",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "0.01",
+      "familyShareable": false,
+      "internalID": "AA72D9FD-F115-4179-9F87-74DB66150556",
+      "localizations": [{"description": "Local routing fixture only", "displayName": "Local probe", "locale": "en_US"}],
+      "productID": "org.example.minimal-storekit-qa.local-probe",
+      "referenceName": "Local routing probe",
+      "type": "Consumable"
+    }
+  ],
+  "settings": {},
+  "subscriptionGroups": [],
+  "version": {"major": 3, "minor": 0}
+}

@@ -68,7 +68,7 @@ public final class VoiceAudition {
                 pendingSampleText = sampleText
                 playingVoiceID = voice.id
                 isWaitingForModel = true
-                modelManager?.startIfNeeded()
+                modelManager?.requestPreparation(for: .voicePreview)
                 return
             }
             beginSynthesis(voice, language: language, sampleText: sampleText)
@@ -117,6 +117,7 @@ public final class VoiceAudition {
             pendingLanguage = nil
             pendingSampleText = nil
             isWaitingForModel = false
+            modelManager?.cancelPreparationIntent(for: .voicePreview)
             if wasActive {
                 Task { await SynthesisScheduler.shared.auditionEnded() }
             }
@@ -157,6 +158,7 @@ public final class VoiceAudition {
 
         private func modelStateChanged() {
             guard isWaitingForModel else { return }
+            if modelManager?.isPreparationDeferred(for: .voicePreview) == true { stop(); return }
             guard modelDownloadState.phase == .ready,
                   modelManager?.isApplicationActive != false,
                   let voice = pendingVoice,

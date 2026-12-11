@@ -62,20 +62,25 @@ struct RootTabView: View {
         HStack {
             ForEach(ReaderTab.allCases) { item in
                 let isOn = item == tab
-                VStack(spacing: 4) {
-                    Image(systemName: item.symbol)
-                        .font(.system(size: 20, weight: .regular))
-                    Text(item.label(lang))
-                        .font(DSFont.sans(9.5, weight: .regular))
-                        .tracking(1)
-                }
-                .foregroundStyle(isOn ? DSColor.accent : DSColor.textFaint)
-                .frame(maxWidth: .infinity)
-                .contentShape(Rectangle())
-                .onTapGesture {
+                Button {
                     withAnimation(.easeOut(duration: 0.2)) { tab = item }
+                } label: {
+                    VStack(spacing: 4) {
+                        Image(systemName: item.symbol)
+                            .font(.system(size: 20, weight: .regular))
+                            .accessibilityHidden(true)
+                        Text(item.label(lang))
+                            .font(DSFont.sans(9.5, weight: .regular))
+                            .tracking(1)
+                    }
+                    .foregroundStyle(isOn ? DSColor.accent : DSColor.textFaint)
+                    .frame(maxWidth: .infinity, minHeight: 44)
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(.plain)
                 .accessibilityLabel(item.label(lang))
+                .accessibilityAddTraits(isOn ? .isSelected : [])
+                .accessibilityIdentifier("reader-tab-\(item.rawValue)")
             }
         }
         .padding(.top, 10)

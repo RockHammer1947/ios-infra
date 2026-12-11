@@ -20,12 +20,41 @@ private struct SpokenMatch {
     let hiddenLeadingCharacters: Int
 }
 
+#if DEBUG
+struct ListeningQAAnchor: Hashable {
+    let line: Int
+}
+#endif
+
+@MainActor
+private extension View {
+    @ViewBuilder func listeningQAAnchor(_ line: Int) -> some View {
+        #if DEBUG
+        if SpeechPlayer.isPrivateListeningQA { self.id(ListeningQAAnchor(line: line)) }
+        else { self }
+        #else
+        self
+        #endif
+    }
+}
+
 extension ReaderView {
+    #if DEBUG
+    var listeningQAActiveAnchor: ListeningQAAnchor? {
+        guard !needsGate, speech.isActive(chapter: currentNumber, mode: readingMode), let chapter else { return nil }
+        let lines = mode == .original ? chapter.original : chapter.interpretationSpeechLines(quotePrefix: quoteSpeechPrefix)
+        guard let index = speechLineLayouts(lines).firstIndex(where: { line in
+            speech.spokenCount >= line.segmentStart && speech.spokenCount < line.segmentStart + line.segments.count
+        }) else { return nil }
+        return ListeningQAAnchor(line: index)
+    }
+    #endif
+
     @ViewBuilder
     func content(_ chapter: Chapter) -> some View {
         Text(lang.pick(
             chapter.book.title + " · 第\(chapter.chineseNumeral)章",
-            "Tao Te Ching · Chapter \(chapter.number)"
+            "Tao Te Ching · " + lang.ui("Chapter %d", chapter.number)
         ))
         .font(DSFont.sans(11, weight: .medium)).tracking(4)
         .foregroundStyle(DSColor.accent)
@@ -100,6 +129,7 @@ extension ReaderView {
                         .transition(.opacity.combined(with: .move(edge: .top)))
                     }
                 }
+                .listeningQAAnchor(index)
             }
             Text(lang.pick("点按原文 · 白话就地渗开", "Tap a line to reveal its plain meaning"))
                 .font(DSFont.sans(12)).foregroundStyle(DSColor.textFaint)
@@ -123,6 +153,7 @@ extension ReaderView {
                         baseColor: DSColor.textPrimary
                     )
                     .font(DSFont.serif(bodySize + 2.5, weight: .semibold))
+                    .listeningQAAnchor(lineOffset)
                     if let quote = section.quote?.trimmingCharacters(in: .whitespacesAndNewlines),
                        !quote.isEmpty {
                         HStack(alignment: .top, spacing: 12) {
@@ -134,6 +165,7 @@ extension ReaderView {
                             )
                             .font(DSFont.serif(bodySize)).lineSpacing(6)
                         }
+                        .listeningQAAnchor(lineOffset + 1)
                     }
                     ForEach(section.paragraphs.indices, id: \.self) { paragraphIndex in
                         let paragraphOffset = lineOffset + 1 + (hasQuote ? 1 : 0) + paragraphIndex
@@ -144,6 +176,7 @@ extension ReaderView {
                         )
                         .font(DSFont.sans(bodySize - 1)).lineSpacing(8)
                         .frame(maxWidth: .infinity, alignment: .leading)
+                        .listeningQAAnchor(paragraphOffset)
                     }
                 }
             }
@@ -201,9 +234,7 @@ extension ReaderView {
             if speechLine.segments.indices.contains(currentIndex),
                let match = spokenMatch(in: text, spoken: speechLine.segments[currentIndex]) {
                 let segment = speechLine.segments[currentIndex]
-                let heardCharacters = Int(
-                    floor(Double(segment.count) * speech.currentSegmentProgress)
-                )
+                let heardCharacters = speech.highlightCharacterCount(for: segment)
                 let visibleCharacters = min(
                     text[match.range].count,
                     max(0, heardCharacters - match.hiddenLeadingCharacters)
@@ -276,7 +307,7 @@ extension ReaderView {
     /// a small audio runway. `SpeechPlayer` and the scheduler enforce the
     /// thermal/low-power and bounded-work limits.
     func prepareVisibleSpeech() {
-        guard Features.audio, !needsGate, let chapter else { return }
+        guard Features.audio, !needsGate, hasListeningAudio, let chapter else { return }
         speech.prepare(
             chapter: currentNumber,
             mode: readingMode,
@@ -287,7 +318,7 @@ extension ReaderView {
     /// Start (or pause/resume) reading the current tab's text aloud. A saved
     /// part-way point asks 继续播放 or 从头开始 first.
     func listen() {
-        guard let chapter else { return }
+        guard hasListeningAudio, let chapter else { return }
         speech.rateScale = speechRate
         // Already loaded in this mode → plain pause/resume.
         if speech.isActive(chapter: currentNumber, mode: readingMode) {

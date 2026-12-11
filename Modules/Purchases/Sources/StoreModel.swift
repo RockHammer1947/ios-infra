@@ -50,7 +50,10 @@ public final class StoreModel {
 
     private let productIDs: [String]
     @ObservationIgnored private let productLoader: @MainActor ([String]) async throws -> [Product]
-    private var updatesTask: Task<Void, Never>?
+    @ObservationIgnored private let entitlementLoader: @MainActor () async -> Set<String>
+    @ObservationIgnored private var entitlementRevision: UInt64 = 0
+    @ObservationIgnored private var appliedEntitlementRevision: UInt64 = 0
+    @ObservationIgnored private(set) var updatesTask: Task<Void, Never>?
 
     public convenience init(productIDs: [String]) {
         self.init(
@@ -65,20 +68,27 @@ public final class StoreModel {
     init(
         productIDs: [String],
         productLoader: @escaping @MainActor ([String]) async throws -> [Product],
-        listensForTransactions: Bool
+        listensForTransactions: Bool,
+        entitlementLoader: @escaping @MainActor () async -> Set<String> = StoreModel.verifiedEntitlementIDs
     ) {
         self.productIDs = productIDs
         self.productLoader = productLoader
+        self.entitlementLoader = entitlementLoader
         if listensForTransactions {
             updatesTask = Task { [weak self] in
                 for await update in Transaction.updates {
-                    if case let .verified(transaction) = update {
-                        await transaction.finish()
-                    }
-                    await self?.refresh()
+                    guard !Task.isCancelled, let self else { return }
+                    guard case let .verified(transaction) = update else { continue }
+                    await self.settleVerifiedUpdate(productID: transaction.productID,
+                        requiresEntitlement: transaction.productType == .nonConsumable && transaction.revocationDate == nil,
+                        finish: { await transaction.finish() })
                 }
             }
         }
+    }
+
+    deinit {
+        updatesTask?.cancel()
     }
 
     #if DEBUG
@@ -179,6 +189,11 @@ public final class StoreModel {
     }
 
     private func purchaseWithOutcome(_ product: Product) async -> PurchaseOutcome {
+        guard productIDs.contains(product.id) else {
+            lastIssue = .productUnavailable
+            diagnosticMessage = nil
+            return .productUnavailable
+        }
         isPurchasing = true
         lastIssue = nil
         diagnosticMessage = nil
@@ -195,12 +210,11 @@ public final class StoreModel {
 
         switch result {
         case let .success(verification):
-            if case let .verified(transaction) = verification {
-                await transaction.finish()
-                await refresh()
-                // Make the verified purchase visible immediately even if the
-                // current-entitlements sequence lags behind the purchase result.
-                purchasedIDs.insert(transaction.productID)
+            if case let .verified(transaction) = verification,
+               transaction.productID == product.id,
+               transaction.revocationDate == nil, !transaction.isUpgraded,
+               transaction.expirationDate.map({ $0 > Date() }) != false,
+               await deliverVerifiedPurchase(productID: transaction.productID, finish: { await transaction.finish() }) {
                 return .purchased
             }
             lastIssue = .verificationFailed
@@ -234,13 +248,44 @@ public final class StoreModel {
         }
     }
 
+    /// Apply the current checkout grant before acknowledging delivery to Apple.
+    /// Only called with an active, verified checkout for the requested SKU.
+    @discardableResult
+    func deliverVerifiedPurchase(productID: String, finish: @MainActor () async -> Void) async -> Bool {
+        guard productIDs.contains(productID) else { return false }
+        entitlementRevision &+= 1
+        appliedEntitlementRevision = entitlementRevision
+        purchasedIDs.insert(productID)
+        await finish()
+        return true
+    }
+
+    func settleVerifiedUpdate(productID: String, requiresEntitlement: Bool, finish: @MainActor () async -> Void) async {
+        guard productIDs.contains(productID) else { return }
+        await refresh()
+        guard !Task.isCancelled else { return }
+        // An update may be an older, unfinished purchase. Use the current
+        // StoreKit snapshot rather than granting from that update alone.
+        guard !requiresEntitlement || purchasedIDs.contains(productID) else { return }
+        await finish()
+    }
+
     public func refresh() async {
+        entitlementRevision &+= 1
+        let revision = entitlementRevision
+        let ids = await entitlementLoader()
+        guard !Task.isCancelled, revision > appliedEntitlementRevision else { return }
+        appliedEntitlementRevision = revision
+        purchasedIDs = ids.intersection(productIDs)
+    }
+
+    static func verifiedEntitlementIDs() async -> Set<String> {
         var ids = Set<String>()
         for await entitlement in Transaction.currentEntitlements {
-            if case let .verified(transaction) = entitlement {
+            if case let .verified(transaction) = entitlement, transaction.revocationDate == nil {
                 ids.insert(transaction.productID)
             }
         }
-        purchasedIDs = ids
+        return ids
     }
 }

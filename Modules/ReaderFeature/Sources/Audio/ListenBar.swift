@@ -1,4 +1,5 @@
 import Audio
+import DaodejingContent
 import DesignSystem
 import SwiftUI
 
@@ -10,6 +11,9 @@ struct ListenBar: View {
 
     @Environment(SpeechPlayer.self) private var speech
     @Environment(\.appLanguage) private var lang
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    @ScaledMetric(relativeTo: .caption) private var statusSize: CGFloat = 11.5
+    @ScaledMetric(relativeTo: .caption) private var actionSize: CGFloat = 12
     @AppStorage("contentLanguage") private var languageRaw = "en"
     @AppStorage("ttsVoice.zh") private var voiceZhId = TTSVoice.fallback(for: .zh).id
     @AppStorage("ttsVoice.en") private var voiceEnId = TTSVoice.fallback(for: .en).id
@@ -49,109 +53,35 @@ struct ListenBar: View {
     }
 
     var body: some View {
-        HStack(spacing: 14) {
-            Button {
-                if speech.isWaitingForModel {
-                    if readyToStart {
-                        _ = speech.startPendingPlaybackIfReady()
-                    } else {
-                        speech.stop()
-                    }
-                } else if speech.isPlaying {
-                    speech.pause()
-                } else {
-                    speech.resume()
-                }
-            } label: {
-                ZStack {
-                    Circle().fill(DSColor.accent)
-                    if speech.isWaitingForModel {
-                        if readyToStart {
-                            Image(systemName: "play.fill")
-                                .font(.system(size: 14))
-                                .foregroundStyle(DSColor.background)
-                        } else if modelState.canRetry {
-                            Image(systemName: "xmark")
-                                .font(.system(size: 12, weight: .semibold))
-                                .foregroundStyle(DSColor.background)
-                        } else if let progress = modelState.progress {
-                            ProgressView(value: progress)
-                                .progressViewStyle(.circular)
-                                .tint(DSColor.background)
-                        } else {
-                            ProgressView()
-                                .controlSize(.small)
-                                .tint(DSColor.background)
-                        }
-                    } else if speech.isPreparing {
-                        ProgressView()
-                            .controlSize(.small)
-                            .tint(DSColor.background)
-                    } else {
-                        Image(systemName: playingThis ? "pause.fill" : "play.fill")
-                            .font(.system(size: 14))
-                            .foregroundStyle(DSColor.background)
+        if speech.usesRecordedNarration {
+            RecordedListenBar(chapter: chapter)
+        } else {
+            synthesizedBar
+        }
+    }
+
+    private var synthesizedBar: some View {
+        Group {
+            if dynamicTypeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 10) {
+                    progressContent
+                    HStack(spacing: 14) {
+                        toggleButton
+                        Spacer(minLength: 0)
+                        retryButton
+                        voiceMenu
+                        stopButton
                     }
                 }
-                .frame(width: 38, height: 38)
-            }
-            .disabled(speech.isPreparing && !speech.isWaitingForModel)
-            .accessibilityIdentifier("listen-toggle")
-            .accessibilityLabel(
-                readyToStart
-                    ? "Start prepared narration"
-                    : speech.isWaitingForModel ? "Cancel pending playback" : "Play or pause"
-            )
-
-            VStack(alignment: .leading, spacing: 5) {
-                Text(statusText)
-                    .font(DSFont.sans(11.5)).foregroundStyle(DSColor.textTertiary)
-                if speech.isWaitingForModel, let progress = modelState.progress {
-                    ProgressView(value: progress)
-                        .tint(DSColor.accent)
-                        .accessibilityLabel("Narration preparation progress")
-                        .accessibilityValue("\(Int(progress * 100)) percent")
-                } else if speech.isWaitingForModel {
-                    ProgressView().controlSize(.small).tint(DSColor.accent)
-                } else {
-                    Waveform(isPlaying: playingThis, progress: speech.progress)
+            } else {
+                HStack(spacing: 14) {
+                    toggleButton
+                    progressContent
+                    retryButton
+                    voiceMenu
+                    stopButton
                 }
             }
-
-            if speech.isWaitingForModel, modelState.canRetry {
-                Button("Retry") { speech.retryModelDownload() }
-                    .font(DSFont.sans(12, weight: .medium))
-                    .foregroundStyle(DSColor.accent)
-                    .accessibilityIdentifier("listen-download-retry")
-            }
-
-            Menu {
-                ForEach(TTSVoice.all(for: ttsLanguage)) { voice in
-                    Button {
-                        if ttsLanguage == .en { voiceEnId = voice.id } else { voiceZhId = voice.id }
-                        speech.switchVoice(to: voice)
-                    } label: {
-                        if voice.id == selectedVoiceID {
-                            Label(voice.name(ttsLanguage), systemImage: "checkmark")
-                        } else {
-                            Text(voice.name(ttsLanguage))
-                        }
-                    }
-                }
-            } label: {
-                Image(systemName: "person.wave.2")
-                    .font(.system(size: 14))
-                    .foregroundStyle(DSColor.accentSoft)
-            }
-            .accessibilityLabel(lang.pick("切换音色", "Change voice"))
-            .accessibilityIdentifier("listen-voice")
-
-            Button { speech.stop() } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(DSColor.textFaint)
-            }
-            .accessibilityIdentifier("listen-stop")
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 11)
@@ -160,5 +90,106 @@ struct ListenBar: View {
         .padding(.horizontal, DSMetrics.screenPadding)
         .padding(.bottom, 8)
         .transition(.move(edge: .bottom).combined(with: .opacity))
+    }
+
+    private var toggleButton: some View {
+        Button {
+            if speech.isWaitingForModel {
+                if readyToStart { _ = speech.startPendingPlaybackIfReady() }
+                else { speech.stop() }
+            } else if speech.isPlaying { speech.pause() }
+            else { speech.resume() }
+        } label: {
+            ZStack {
+                Circle().fill(DSColor.accent)
+                if speech.isWaitingForModel {
+                    if readyToStart {
+                        Image(systemName: "play.fill").font(.system(size: 14)).foregroundStyle(DSColor.background)
+                    } else if modelState.canRetry {
+                        Image(systemName: "xmark").font(.system(size: 12, weight: .semibold)).foregroundStyle(DSColor.background)
+                    } else if let progress = modelState.progress {
+                        ProgressView(value: progress).progressViewStyle(.circular).tint(DSColor.background)
+                    } else {
+                        ProgressView().controlSize(.small).tint(DSColor.background)
+                    }
+                } else if speech.isPreparing {
+                    ProgressView().controlSize(.small).tint(DSColor.background)
+                } else {
+                    Image(systemName: playingThis ? "pause.fill" : "play.fill")
+                        .font(.system(size: 14)).foregroundStyle(DSColor.background)
+                }
+            }
+            .frame(width: 38, height: 38)
+            .frame(width: 44, height: 44)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .disabled(speech.isPreparing && !speech.isWaitingForModel)
+        .accessibilityIdentifier("listen-toggle")
+        .accessibilityLabel(lang.ui(speech.isPreparing && !speech.isWaitingForModel
+            ? "Preparing narration"
+            : NarrationAccessibility.toggleKey(waitingForPreparation: speech.isWaitingForModel,
+                readyToStart: readyToStart, isPlaying: speech.isPlaying)))
+    }
+
+    private var progressContent: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            Text(statusText).font(DSFont.sans(statusSize)).foregroundStyle(DSColor.textBody)
+                .fixedSize(horizontal: false, vertical: true)
+            if speech.isWaitingForModel, let progress = modelState.progress {
+                ProgressView(value: progress).tint(DSColor.accent)
+                    .accessibilityLabel(lang.ui("Narration preparation progress"))
+                    .accessibilityValue(NarrationAccessibility.progressValue(progress, locale: lang.localeIdentifier))
+            } else if speech.isWaitingForModel {
+                ProgressView().controlSize(.small).tint(DSColor.accent)
+                    .accessibilityLabel(lang.ui("Preparing narration"))
+            } else {
+                Waveform(isPlaying: playingThis, progress: speech.progress)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(lang.ui("Playback progress"))
+                    .accessibilityValue(NarrationAccessibility.progressValue(speech.progress, locale: lang.localeIdentifier))
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    @ViewBuilder private var retryButton: some View {
+        if speech.isWaitingForModel, modelState.canRetry {
+            Button { speech.retryModelDownload() } label: {
+                Text(lang.ui("Retry"))
+                    .frame(minWidth: 44, minHeight: 44).contentShape(Rectangle())
+            }
+            .font(DSFont.sans(actionSize, weight: .medium)).foregroundStyle(DSColor.readableAccent)
+            .accessibilityIdentifier("listen-download-retry")
+        }
+    }
+
+    private var voiceMenu: some View {
+        Menu {
+            ForEach(TTSVoice.all(for: ttsLanguage)) { voice in
+                Button {
+                    if ttsLanguage == .en { voiceEnId = voice.id } else { voiceZhId = voice.id }
+                    speech.switchVoice(to: voice)
+                } label: {
+                    if voice.id == selectedVoiceID { Label(voice.name(ttsLanguage), systemImage: "checkmark") }
+                    else { Text(voice.name(ttsLanguage)) }
+                }
+            }
+        } label: {
+            Image(systemName: "person.wave.2").font(.system(size: 14)).foregroundStyle(DSColor.accentSoft)
+                .frame(width: 44, height: 44).contentShape(Rectangle())
+        }
+        .accessibilityLabel(lang.ui("Change voice"))
+        .accessibilityIdentifier("listen-voice")
+    }
+
+    private var stopButton: some View {
+        Button { speech.stop() } label: {
+            Image(systemName: "xmark").font(.system(size: 12, weight: .medium)).foregroundStyle(DSColor.textBody)
+                .frame(width: 44, height: 44).contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(lang.ui("Stop narration"))
+        .accessibilityIdentifier("listen-stop")
     }
 }

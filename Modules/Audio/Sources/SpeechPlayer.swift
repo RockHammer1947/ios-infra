@@ -31,9 +31,51 @@ public final class SpeechPlayer {
     /// when paused, and reset only when advancing or ending the reading.
     public private(set) var currentSegmentProgress: Double = 0
 
+    /// The number of visible graphemes reached in the reader's current segment.
+    public func highlightCharacterCount(for segment: String) -> Int {
+        if usesRecordedNarration, let snapshot = recordedSession?.snapshot, snapshot.currentText == segment {
+            // Cues have already resolved the decoder time to an integer. A
+            // fraction round-trip can turn 15 of 44 into 14.999… on the reader.
+            return snapshot.highlightedCharacters
+        }
+        return Int(floor(Double(segment.count) * currentSegmentProgress))
+    }
+
     /// Speed multiplier applied at playback time (1.0 = normal). Settings
     /// drives this; synthesis itself is always 1.0× so caches stay valid.
-    public var rateScale: Double = 1.0
+    public var rateScale: Double = 1.0 {
+        didSet { if usesRecordedNarration { recordedSession?.setRate(rateScale) } }
+    }
+
+    /// The resolved edition supplied by the reader, not an unchecked stored
+    /// preference. A prerecorded edition must never fall back to English TTS.
+    public private(set) var contentLocaleIdentifier = "en-US"
+    public private(set) var narrationIssue: RecordedNarrationIssue?
+    public var usesRecordedNarration: Bool {
+        RecordedNarrationManifest.supportedLocales.contains(contentLocaleIdentifier)
+    }
+    public var narrationConsent: NarrationPreparationConsent? { recordedSession?.consent }
+    public var narrationDownloads: RecordedNarrationDownloads? { recordedSession?.downloads }
+    public var narrationPhase: RecordedNarrationSessionPhase? { recordedSession?.phase }
+    public var isWaitingForNarration: Bool { usesRecordedNarration && recordedSession?.isWaiting == true }
+    @ObservationIgnored private var recordedSession: RecordedNarrationSession?
+    @ObservationIgnored private var accessibleNarrationChapters = Set<Int>()
+
+    #if DEBUG
+    public static var isPrivateListeningQA: Bool {
+        Bundle.main.bundleIdentifier == "com.rockhammerlabs.daodejing.listeningqa"
+    }
+    public private(set) var listeningQASeekRevision = 0
+    public var listeningQAPlayback: NarrationPlaybackSnapshot? {
+        guard Self.isPrivateListeningQA, usesRecordedNarration else { return nil }
+        return recordedSession?.snapshot
+    }
+    public func seekForListeningQA(to seconds: Double) {
+        guard Self.isPrivateListeningQA, usesRecordedNarration,
+              recordedSession?.seekForListeningQA(to: seconds) == true else { return }
+        listeningQASeekRevision &+= 1
+    }
+    #endif
 
     @ObservationIgnored private var provider: NeuralSpeechProvider?
     /// Retained so a live voice change can restart at the current sentence.
@@ -45,6 +87,11 @@ public final class SpeechPlayer {
     @ObservationIgnored private let modelManager: (any RemoteModelManaging)?
     @ObservationIgnored private var modelObserver: UUID?
     @ObservationIgnored private var pendingPlayback: PendingPlayback?
+    @ObservationIgnored private var audioInterruptionActive = false
+    @ObservationIgnored private var resumeAfterInterruption = false
+    #if os(iOS)
+        @ObservationIgnored private var audioSessionObservation: SpeechAudioSessionObservation?
+    #endif
 
     public let modelDownloadState: ModelDownloadState
     public private(set) var isWaitingForModel = false
@@ -52,7 +99,8 @@ public final class SpeechPlayer {
     /// `engine` is injectable for tests; nil uses the real per-language engine.
     public init(
         engine: (any NeuralTTSEngine)? = nil,
-        modelManager: (any RemoteModelManaging)? = nil
+        modelManager: (any RemoteModelManaging)? = nil,
+        recordedSession: RecordedNarrationSession? = nil
     ) {
         providerLanguage = .current
         testEngine = engine
@@ -75,13 +123,26 @@ public final class SpeechPlayer {
         #endif
         if let provider { wire(provider) }
         modelObserver = modelDownloadState.observe { [weak self] in self?.modelStateChanged() }
+        self.recordedSession = recordedSession
+            ?? (engine == nil ? RecordedNarrationServices.downloads.map { RecordedNarrationSession(downloads: $0) } : nil)
+        self.recordedSession?.onChange = { [weak self] in self?.recordedStateChanged() }
+        #if os(iOS)
+            audioSessionObservation = SpeechAudioSessionObservation { [weak self] event in
+                switch event {
+                case .interruptionBegan: self?.audioInterruptionBegan()
+                case .interruptionEnded(let shouldResume): self?.audioInterruptionEnded(shouldResume: shouldResume)
+                case .outputUnavailable: self?.audioOutputBecameUnavailable()
+                }
+            }
+        #endif
     }
 
     @ObservationIgnored private let testEngine: (any NeuralTTSEngine)?
 
     /// 0…1 across the chapter's segments.
     public var progress: Double {
-        totalCount == 0 ? 0 : min(1, Double(spokenCount) / Double(totalCount))
+        if usesRecordedNarration, let snapshot = recordedSession?.snapshot { return snapshot.progress }
+        return totalCount == 0 ? 0 : min(1, Double(spokenCount) / Double(totalCount))
     }
 
     public func isActive(chapter: Int) -> Bool { chapterNumber == chapter }
@@ -92,7 +153,10 @@ public final class SpeechPlayer {
     /// A saved part-way point for this reading, if any — the UI uses it to
     /// offer 继续播放 vs 从头开始 before calling `start`.
     public func savedProgress(chapter: Int, mode: ReadingMode, passageID: Int? = nil) -> (spoken: Int, total: Int)? {
-        PlaybackProgress.saved(chapter: chapter, mode: mode, passageID: passageID)
+        if usesRecordedNarration {
+            return recordedSession?.savedProgress(locale: contentLocaleIdentifier, chapter: chapter, mode: mode)
+        }
+        return PlaybackProgress.saved(chapter: chapter, mode: mode, passageID: passageID)
     }
 
     /// Quietly prepare a short opening runway for the chapter currently on
@@ -100,11 +164,13 @@ public final class SpeechPlayer {
     /// Chinese) so an older phone gets faster first audio without spending
     /// minutes synthesizing an entire chapter and thermally throttling itself.
     public func prepare(chapter: Int, mode: ReadingMode, lines: [String], passageID: Int? = nil) {
+        guard !usesRecordedNarration else { return }
         guard !isPlaying, !isPreparing else { return }
         let segments = SpeechScript.segments(from: lines)
         guard !segments.isEmpty else { return }
         guard resolveProvider() else {
-            modelManager?.startIfNeeded()
+            // Preparing a visible chapter is not a user request to download.
+            Task { [weak self] in await self?.modelManager?.inspectLocalInstallation() }
             return
         }
         #if os(iOS)
@@ -126,6 +192,16 @@ public final class SpeechPlayer {
 
     /// Primary control: start this reading, or pause/resume if it's already loaded.
     public func toggle(chapter: Int, mode: ReadingMode, lines: [String], startIndex: Int = 0, passageID: Int? = nil) {
+        if usesRecordedNarration, isActive(chapter: chapter, mode: mode, passageID: passageID) {
+            switch recordedSession?.phase {
+            case .playing: pause()
+            case .paused: resume()
+            case .failed: retryNarrationPreparation()
+            case .awaitingConsent: break
+            default: stop()
+            }
+            return
+        }
         if isActive(chapter: chapter, mode: mode, passageID: passageID) {
             if isWaitingForModel {
                 if modelDownloadState.phase == .ready {
@@ -144,12 +220,24 @@ public final class SpeechPlayer {
     public func start(chapter: Int, mode: ReadingMode, lines: [String], startIndex: Int = 0, passageID: Int? = nil) {
         let segments = SpeechScript.segments(from: lines)
         guard !segments.isEmpty else { return }
+        if usesRecordedNarration {
+            stop()
+            chapterNumber = chapter
+            self.mode = mode
+            totalCount = segments.count
+            spokenCount = min(max(0, startIndex), max(0, segments.count - 1))
+            guard let recordedSession else { narrationIssue = .unavailable; return }
+            recordedSession.start(locale: contentLocaleIdentifier, chapter: chapter, mode: mode,
+                lines: lines, accessible: accessibleNarrationChapters, startIndex: startIndex, rateScale: rateScale)
+            return
+        }
         start(chapter: chapter, mode: mode, segments: segments, startIndex: startIndex, passageID: passageID)
     }
 
     /// Persist a new voice and apply it immediately when a reading is active.
     /// Playback restarts at the first sentence not yet completed.
     public func switchVoice(to voice: TTSVoice) {
+        guard !usesRecordedNarration else { return }
         let language = TTSLanguage.current
         guard TTSVoice.all(for: language).contains(voice) else { return }
         TTSVoice.select(voice, for: language)
@@ -182,7 +270,7 @@ public final class SpeechPlayer {
             )
             isWaitingForModel = true
             isPlaying = false
-            modelManager?.startIfNeeded()
+            modelManager?.requestPreparation(for: .reading)
             return
         }
         beginPlayback(
@@ -232,6 +320,8 @@ public final class SpeechPlayer {
     }
 
     public func pause() {
+        resumeAfterInterruption = false
+        if usesRecordedNarration { recordedSession?.pause(); return }
         if isWaitingForModel { stop(); return }
         provider?.pause()
         isPlaying = false
@@ -240,6 +330,13 @@ public final class SpeechPlayer {
     }
 
     public func resume() {
+        // A manual resume must remain possible if the system never delivers a
+        // matching legacy interruption-ended notification.
+        audioInterruptionActive = false
+        resumeAfterInterruption = false
+        if usesRecordedNarration { recordedSession?.resume(); return }
+        configureSession()
+        guard chapterNumber != nil, mode != nil, !loadedSegments.isEmpty else { return }
         let voice = TTSVoice.selected(for: providerLanguage)
         if loadedVoiceID != voice.id,
            let chapterNumber, let mode, !loadedSegments.isEmpty {
@@ -248,7 +345,7 @@ public final class SpeechPlayer {
             return
         }
         guard let provider else {
-            modelManager?.startIfNeeded()
+            modelManager?.requestPreparation(for: .reading)
             return
         }
         provider.resume()
@@ -256,7 +353,10 @@ public final class SpeechPlayer {
     }
 
     public func stop() {
-        if !isWaitingForModel { persistProgress() }
+        resumeAfterInterruption = false
+        if !usesRecordedNarration, !isWaitingForModel { persistProgress() }
+        recordedSession?.stop()
+        narrationIssue = nil
         pendingPlayback = nil
         provider?.stop()
         isPlaying = false
@@ -271,6 +371,69 @@ public final class SpeechPlayer {
         chapterNumber = nil
         mode = nil
         passageID = nil
+        modelManager?.cancelPreparationIntent(for: .reading)
+    }
+
+    /// Only an actually playing reading may resume after a system interruption.
+    /// Waiting/download intents are cancelled; an accepted download is retained.
+    func audioInterruptionBegan() {
+        guard !audioInterruptionActive else { return }
+        audioInterruptionActive = true
+        let wasPlaying = isPlaying
+        pause()
+        resumeAfterInterruption = wasPlaying
+    }
+
+    func audioInterruptionEnded(shouldResume: Bool) {
+        guard audioInterruptionActive else { return }
+        audioInterruptionActive = false
+        let canResume = shouldResume && resumeAfterInterruption
+        resumeAfterInterruption = false
+        if canResume { resume() }
+    }
+
+    func audioOutputBecameUnavailable() {
+        // Disconnecting headphones must never make private audio start on the
+        // speaker, including an interruption-end delivered a moment later.
+        pause()
+    }
+
+    public func configureContent(localeIdentifier: String, accessibleChapters: Set<Int>) {
+        if contentLocaleIdentifier != localeIdentifier { stop() }
+        contentLocaleIdentifier = localeIdentifier
+        accessibleNarrationChapters = accessibleChapters
+        recordedSession?.updateAccessibleChapters(accessibleChapters)
+    }
+
+    public func setApplicationActive(_ active: Bool) { recordedSession?.setApplicationActive(active) }
+    public func confirmNarrationPreparation(allowsCellularAccess: Bool) {
+        recordedSession?.confirmPreparation(allowsCellularAccess: allowsCellularAccess)
+    }
+    public func retryNarrationPreparation() { recordedSession?.resume() }
+
+    private func recordedStateChanged() {
+        guard usesRecordedNarration, let recordedSession else { return }
+        narrationIssue = recordedSession.issue
+        isWaitingForModel = false
+        isPlaying = recordedSession.phase == .playing
+        isPreparing = [.checking, .awaitingConsent, .preparing].contains(recordedSession.phase)
+        if [.idle, .finished].contains(recordedSession.phase) {
+            chapterNumber = nil
+            mode = nil
+            totalCount = 0
+            spokenCount = 0
+            currentSegmentText = nil
+            currentSegmentProgress = 0
+        } else {
+            chapterNumber = recordedSession.currentChapter
+            mode = recordedSession.currentMode
+            totalCount = recordedSession.segmentCount
+            if let snapshot = recordedSession.snapshot {
+                spokenCount = snapshot.segmentIndex
+                currentSegmentText = snapshot.currentText
+                currentSegmentProgress = snapshot.characterProgress
+            }
+        }
     }
 
     /// Rebuild the provider when the content language changed, so the engine
@@ -278,13 +441,11 @@ public final class SpeechPlayer {
     @discardableResult
     private func resolveProvider() -> Bool {
         let language = TTSLanguage.current
-        #if os(iOS)
-            if let modelManager,
-               modelManager.state.phase != .ready || modelManager.readyDirectory == nil {
-                provider = nil
-                return false
-            }
-        #endif
+        if let modelManager,
+           modelManager.state.phase != .ready || modelManager.readyDirectory == nil {
+            provider = nil
+            return false
+        }
         if provider != nil, language == providerLanguage { return true }
         provider?.onSegmentFinished = nil
         provider?.onPlaybackStarted = nil
@@ -327,6 +488,7 @@ public final class SpeechPlayer {
 
     private func modelStateChanged() {
         guard isWaitingForModel else { return }
+        if modelManager?.isPreparationDeferred(for: .reading) == true { stop(); return }
         if case .failed = modelDownloadState.phase {
             isPreparing = false
             return
@@ -406,3 +568,45 @@ public final class SpeechPlayer {
         let passageID: Int?
     }
 }
+
+#if os(iOS)
+    private enum SpeechAudioSessionEvent: Sendable {
+        case interruptionBegan
+        case interruptionEnded(shouldResume: Bool)
+        case outputUnavailable
+    }
+
+    /// Owns and removes the notification tokens even when a test or reader
+    /// releases its SpeechPlayer. Callbacks are delivered on the main queue.
+    private final class SpeechAudioSessionObservation {
+        private let tokens: [any NSObjectProtocol]
+
+        @MainActor
+        init(onEvent: @escaping @MainActor @Sendable (SpeechAudioSessionEvent) -> Void) {
+            let center = NotificationCenter.default
+            let interruption = center.addObserver(forName: AVAudioSession.interruptionNotification,
+                object: AVAudioSession.sharedInstance(), queue: .main) { notification in
+                guard let value = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
+                      let type = AVAudioSession.InterruptionType(rawValue: value) else { return }
+                let event: SpeechAudioSessionEvent
+                switch type {
+                case .began: event = .interruptionBegan
+                case .ended:
+                    let value = notification.userInfo?[AVAudioSessionInterruptionOptionKey] as? UInt ?? 0
+                    event = .interruptionEnded(shouldResume: AVAudioSession.InterruptionOptions(rawValue: value).contains(.shouldResume))
+                @unknown default: return
+                }
+                MainActor.assumeIsolated { onEvent(event) }
+            }
+            let route = center.addObserver(forName: AVAudioSession.routeChangeNotification,
+                object: AVAudioSession.sharedInstance(), queue: .main) { notification in
+                guard let value = notification.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt,
+                      AVAudioSession.RouteChangeReason(rawValue: value) == .oldDeviceUnavailable else { return }
+                MainActor.assumeIsolated { onEvent(.outputUnavailable) }
+            }
+            tokens = [interruption, route]
+        }
+
+        deinit { for token in tokens { NotificationCenter.default.removeObserver(token) } }
+    }
+#endif

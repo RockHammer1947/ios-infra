@@ -5,6 +5,22 @@ import Testing
 struct ContentTests {
     let repo = BundledContentRepository()
 
+    @Test("Regional editions resolve independently and unfinished editions stay hidden")
+    func regionalEditions() {
+        let available: [ContentLanguage] = [.en, .de, .fr, .es, .it, .ptPortugal, .ptBrazil]
+        #expect(ContentLanguage.preferredEdition(for: ["pt-BR"], available: available) == .ptBrazil)
+        #expect(ContentLanguage.preferredEdition(for: ["pt-PT"], available: available) == .ptPortugal)
+        #expect(ContentLanguage.preferredEdition(for: ["fr-CA"], available: available) == .fr)
+        #expect(ContentLanguage.preferredEdition(for: ["nl-NL", "de-AT"], available: available) == .de)
+        #expect(ContentLanguage.preferredEdition(for: ["pt-BR"], available: [.en, .ptPortugal]) == .en)
+        #expect(!ContentLanguage.availableEditions.contains(.zh))
+        for edition in ContentLanguage.availableEditions {
+            #expect(BundledContentRepository(language: edition).allChapters().count == 81)
+        }
+        #expect(ContentLanguage.ptPortugal.usesRecordedNarration)
+        #expect(!ContentLanguage.en.usesRecordedNarration)
+    }
+
     @Test("Chapters load from the bundled JSON")
     func loads() {
         #expect(!repo.allChapters().isEmpty)
@@ -62,6 +78,28 @@ struct ContentTests {
 
         #expect(lines[headingIndex + 1].hasPrefix("The original passage reads: (Conceived of as)"))
         #expect(lines[headingIndex + 2].hasPrefix("Having just said the Way can't be spoken"))
+    }
+
+    @Test("Chapter 38 keeps each Text reading and reads its variant note in Reflection")
+    func chapter38VariantNote() throws {
+        let chinese = try #require(BundledContentRepository(language: .zh).chapter(38))
+        let english = try #require(BundledContentRepository(language: .en).chapter(38))
+        #expect(chinese.original.joined().contains("下德无为而有以为"))
+        #expect(!chinese.original.joined().contains("下德为之而有以为"))
+        #expect(english.original.joined().contains("were (always) doing"))
+
+        let chineseSection = try #require(chinese.interpretation.first { $0.index == 1 })
+        let englishSection = try #require(english.interpretation.first { $0.index == 1 })
+        let chineseNote = try #require(chineseSection.paragraphs.last)
+        let englishNote = try #require(englishSection.paragraphs.last)
+        #expect(chineseNote.hasPrefix("异文说明："))
+        #expect(chineseNote.contains("下德为之而有以为"))
+        #expect(englishNote.hasPrefix("Textual note:"))
+        #expect(englishNote.contains("The English Text follows that second reading."))
+        #expect(chinese.interpretationSpeechLines(quotePrefix: "原文是：").filter { $0 == chineseNote }.count == 1)
+        #expect(english.interpretationSpeechLines(quotePrefix: "The original passage reads: ").filter { $0 == englishNote }.count == 1)
+        #expect(!chinese.original.contains(chineseNote))
+        #expect(!english.original.contains(englishNote))
     }
 
     @Test("Chinese numerals convert correctly")

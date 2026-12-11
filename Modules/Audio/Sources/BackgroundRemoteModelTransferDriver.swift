@@ -1,62 +1,131 @@
 import Foundation
 
 @MainActor
-final class BackgroundRemoteModelTransferDriver: NSObject, RemoteModelTransferDriving, URLSessionDownloadDelegate {
+final class BackgroundRemoteModelTransferDriver: NSObject, SuspendableRemoteModelTransferDriving, URLSessionDownloadDelegate {
     var eventHandler: (@MainActor (RemoteModelTransferEvent) -> Void)?
     var allowsCellularAccess = true
 
     private var session: URLSession!
+    private var foregroundSession: URLSession?
+    private let delegateQueue = OperationQueue()
+    private nonisolated static let foregroundSessionName = "interactive-narration"
     private let completionTracker = CompletionTracker()
+    private var suspended = false
+    private var cancelledTaskIDs: Set<Int> = []
 
-    override init() {
+    override convenience init() {
+        self.init(sessionIdentifier: RemoteModelBackgroundSession.identifier)
+    }
+
+    init(sessionIdentifier: String) {
         super.init()
+        let configuration = Self.makeConfiguration(sessionIdentifier: sessionIdentifier)
+        delegateQueue.name = "\(sessionIdentifier).delegate"
+        delegateQueue.maxConcurrentOperationCount = 1
+        session = URLSession(configuration: configuration, delegate: self, delegateQueue: delegateQueue)
+    }
+
+    static func makeConfiguration(sessionIdentifier: String) -> URLSessionConfiguration {
         let configuration: URLSessionConfiguration
         #if os(iOS)
-            configuration = .background(withIdentifier: RemoteModelBackgroundSession.identifier)
+            configuration = .background(withIdentifier: sessionIdentifier)
             configuration.sessionSendsLaunchEvents = true
             configuration.waitsForConnectivity = true
             configuration.isDiscretionary = false
         #else
             configuration = .ephemeral
         #endif
+        configureAssetRequests(configuration)
+        return configuration
+    }
+
+    static func makeForegroundConfiguration() -> URLSessionConfiguration {
+        let configuration = URLSessionConfiguration.ephemeral
+        // Interactive playback should not wait indefinitely for the daemon
+        // or for a usable route. Bound both inactivity and the whole range.
+        configuration.waitsForConnectivity = false
+        configuration.timeoutIntervalForRequest = 10
+        configuration.timeoutIntervalForResource = 20
+        configuration.urlCache = nil
+        configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
+        configureAssetRequests(configuration)
+        return configuration
+    }
+
+    private static func configureAssetRequests(_ configuration: URLSessionConfiguration) {
         configuration.allowsCellularAccess = true
         configuration.httpMaximumConnectionsPerHost = 1
-        let queue = OperationQueue()
-        queue.name = "\(RemoteModelBackgroundSession.identifier).delegate"
-        queue.maxConcurrentOperationCount = 1
-        session = URLSession(configuration: configuration, delegate: self, delegateQueue: queue)
+        // Asset URLs do not require a cookie or an account credential.
+        configuration.httpShouldSetCookies = false
+        configuration.httpCookieAcceptPolicy = .never
+        configuration.httpCookieStorage = nil
+        configuration.urlCredentialStorage = nil
     }
 
     func restoredTransfers() async -> [RemoteModelRestoredTransfer] {
-        await withCheckedContinuation { continuation in
-            session.getAllTasks { tasks in
-                let restored = tasks.compactMap { task -> RemoteModelRestoredTransfer? in
-                    guard let descriptor = RemoteModelTransferDescriptor(taskDescription: task.taskDescription)
-                    else {
-                        task.cancel()
-                        return nil
-                    }
-                    return RemoteModelRestoredTransfer(
-                        descriptor: descriptor,
-                        bytesReceived: max(0, task.countOfBytesReceived),
-                        taskIdentifier: task.taskIdentifier
-                    )
-                }
-                continuation.resume(returning: restored)
+        await currentTasks().compactMap { task, identifier in
+            guard !cancelledTaskIDs.contains(identifier) else { return nil }
+            guard let descriptor = RemoteModelTransferDescriptor(taskDescription: task.taskDescription) else {
+                task.cancel()
+                return nil
+            }
+            return RemoteModelRestoredTransfer(descriptor: descriptor,
+                bytesReceived: max(0, task.countOfBytesReceived), taskIdentifier: identifier)
+        }
+    }
+
+    private func currentTasks() async -> [(URLSessionTask, Int)] {
+        let background = await session.allTasks
+        let foreground = await foregroundSession?.allTasks ?? []
+        return background.map { ($0, $0.taskIdentifier) } + foreground.map { ($0, -$0.taskIdentifier) }
+    }
+
+    func start(_ descriptor: RemoteModelTransferDescriptor) {
+        start(descriptor, in: session)
+    }
+
+    func startForeground(_ descriptor: RemoteModelTransferDescriptor) {
+        if foregroundSession == nil {
+            let foreground = URLSession(configuration: Self.makeForegroundConfiguration(),
+                delegate: self, delegateQueue: delegateQueue)
+            foreground.sessionDescription = Self.foregroundSessionName
+            foregroundSession = foreground
+        }
+        if let foregroundSession { start(descriptor, in: foregroundSession) }
+    }
+
+    private func start(_ descriptor: RemoteModelTransferDescriptor, in session: URLSession) {
+        let task = session.downloadTask(with: descriptor.request(
+            allowsCellularAccess: descriptor.cellularAccess ?? allowsCellularAccess))
+        task.taskDescription = descriptor.taskDescription
+        if !suspended { task.resume() }
+    }
+
+    func setSuspended(_ value: Bool) {
+        suspended = value
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            for (task, identifier) in await self.currentTasks() {
+                // Cancellation and resuming use separate URLSession enumerations.
+                // A stale snapshot must never resume a task already rejected by restore.
+                if self.cancelledTaskIDs.contains(identifier) { continue }
+                if self.suspended, task.state == .running { task.suspend() }
+                if !self.suspended, task.state == .suspended { task.resume() }
             }
         }
     }
 
-    func start(_ descriptor: RemoteModelTransferDescriptor) {
-        let task = session.downloadTask(with: descriptor.request(allowsCellularAccess: allowsCellularAccess))
-        task.taskDescription = descriptor.taskDescription
-        task.resume()
+    func cancel(taskIdentifier: Int) {
+        cancelledTaskIDs.insert(taskIdentifier)
+        let source = taskIdentifier < 0 ? foregroundSession : session
+        source?.getAllTasks { tasks in
+            tasks.first(where: { $0.taskIdentifier == abs(taskIdentifier) })?.cancel()
+        }
     }
 
-    func cancel(taskIdentifier: Int) {
-        session.getAllTasks { tasks in
-            tasks.first(where: { $0.taskIdentifier == taskIdentifier })?.cancel()
-        }
+    // Identifiers are only unique within one URLSession.
+    private nonisolated static func completionID(_ task: URLSessionTask, in session: URLSession) -> Int {
+        session.sessionDescription == foregroundSessionName ? -task.taskIdentifier : task.taskIdentifier
     }
 
     func cancelWaitingWiFiOnlyTask(for descriptor: RemoteModelTransferDescriptor) async -> Bool {
@@ -92,14 +161,14 @@ final class BackgroundRemoteModelTransferDriver: NSObject, RemoteModelTransferDr
     }
 
     nonisolated func urlSession(
-        _: URLSession,
+        _ session: URLSession,
         downloadTask: URLSessionDownloadTask,
         didFinishDownloadingTo location: URL
     ) {
         guard let descriptor = RemoteModelTransferDescriptor(taskDescription: downloadTask.taskDescription),
               let response = downloadTask.response as? HTTPURLResponse
         else { return }
-        completionTracker.markCompleted(downloadTask.taskIdentifier)
+        completionTracker.markCompleted(Self.completionID(downloadTask, in: session))
         do {
             let stableURL = try Self.copyToStableTemporaryLocation(location)
             emit(.completed(
@@ -121,11 +190,11 @@ final class BackgroundRemoteModelTransferDriver: NSObject, RemoteModelTransferDr
     }
 
     nonisolated func urlSession(
-        _: URLSession,
+        _ session: URLSession,
         task: URLSessionTask,
         didCompleteWithError error: (any Error)?
     ) {
-        let completed = completionTracker.consumeCompleted(task.taskIdentifier)
+        let completed = completionTracker.consumeCompleted(Self.completionID(task, in: session))
         guard !completed,
               let error,
               let descriptor = RemoteModelTransferDescriptor(taskDescription: task.taskDescription)

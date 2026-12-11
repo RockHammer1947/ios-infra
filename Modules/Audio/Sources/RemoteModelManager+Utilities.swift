@@ -7,6 +7,12 @@ extension RemoteModelManager {
         downloadedBytes: Int64,
         result: String
     ) {
+        guard isDownloadAuthorized else {
+            activeTransfer = nil
+            state.transition(to: .notInstalled, downloadedBytes: downloadedBytes)
+            finishModelDownloadMeasurement()
+            return
+        }
         transferStartedAt[descriptor] = Date()
         AudioDiagnostics.remoteModel(
             "model_transfer_started",

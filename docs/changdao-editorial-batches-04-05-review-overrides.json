@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "replacements": {
+    "Q2": [{"before":"Le plus grand carré","after":"Le carré parfait"}],
+    "Q3": [{"before":"El cuadrado más perfecto","after":"El cuadrado perfecto"}],
+    "Q4": [{"before":"Il quadrato più perfetto","after":"Il quadrato perfetto"},{"before":"Il vaso più grande richiede molto tempo per essere finito.","after":"Per finire il vaso più grande ci vuole molto tempo."},{"before":"dona con larghezza","after":"dona con generosità"}],
+    "Q5": [{"before":"O quadrado mais perfeito","after":"O quadrado perfeito"}],
+    "Q6": [{"before":"O quadrado mais perfeito","after":"O quadrado perfeito"}],
+    "C76-6": [{"before":"acaba derrotado","after":"acaba destruído"}],
+    "C39P2-2": [{"before":"Sans vie, les êtres risquent de disparaître.","after":"Si les êtres ne peuvent plus croître, ils risquent de disparaître."}],
+    "C39P2-3": [{"before":"Si los seres pierden la vida que los sostiene, pueden desaparecer.","after":"Si los seres ya no pueden crecer, pueden acabar por desaparecer."}],
+    "C39P2-4": [{"before":"Senza vita, gli esseri rischiano di scomparire.","after":"Se gli esseri non possono più crescere, rischiano di scomparire."}],
+    "C39P2-5": [{"before":"os seres podem desaparecer se perderem a vida","after":"os seres podem desaparecer se deixarem de crescer"}],
+    "C39P2-6": [{"before":"Sem vida, os seres correm o risco de desaparecer.","after":"Se os seres deixarem de crescer, correm o risco de desaparecer."}],
+    "C39P3-1": [{"before":"den Mann von wenig Verdienst oder den Unwürdigen","after":"den Mann von wenig Verdienst und den Unwürdigen"}]
+  }
+}

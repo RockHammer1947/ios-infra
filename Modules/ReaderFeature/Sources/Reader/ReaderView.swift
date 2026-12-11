@@ -56,7 +56,13 @@ struct ReaderView: View {
     var chapter: Chapter? { repository.chapter(currentNumber) }
     var bodySize: CGFloat { CGFloat(16.5 * fontScale) }
     /// The current chapter isn't accessible yet — show the gate, not content.
-    var needsGate: Bool { trial.needsGate(currentNumber, purchased: store.isUnlocked) }
+    var needsGate: Bool { trial.needsGate(currentNumber, purchased: store.isUnlocked, language: lang) }
+
+    var hasListeningAudio: Bool {
+        !trial.allowsFullReview(for: lang) || speech.narrationDownloads?.includesReading(
+            locale: lang.localeIdentifier, chapter: currentNumber, mode: readingMode
+        ) == true
+    }
 
     /// The 解读 tab only appears for chapters that actually have a 详细解读.
     private var hasInterpretation: Bool { !(chapter?.interpretation.isEmpty ?? true) }
@@ -70,23 +76,7 @@ struct ReaderView: View {
             VStack(spacing: 0) {
                 navBar
                 if !needsGate { modeSwitcher }
-                ScrollView {
-                    if let chapter {
-                        content(chapter)
-                            .padding(.horizontal, DSMetrics.screenPadding)
-                            .padding(.top, 18)
-                            .padding(.bottom, 40)
-                    }
-                }
-                .refreshable {
-                    toggleBookmark()
-                    // Keep the native pull indicator visible long enough to
-                    // make the gesture feel intentional rather than accidental.
-                    try? await Task.sleep(for: .milliseconds(350))
-                }
-                .simultaneousGesture(
-                    DragGesture(minimumDistance: 24).onEnded { handleSwipe($0.translation) }
-                )
+                chapterScrollWithQA
                 if Features.audio, speech.isActive(chapter: currentNumber) {
                     ListenBar(chapter: currentNumber)
                 }
@@ -103,7 +93,7 @@ struct ReaderView: View {
             if let prompt = resumePrompt {
                 Button(lang.pick(
                     "继续播放（第 \(prompt.spoken + 1)/\(prompt.total) 句）",
-                    "Resume (line \(prompt.spoken + 1)/\(prompt.total))"
+                    lang.ui("Resume (line %d/%d)", prompt.spoken + 1, prompt.total)
                 )) {
                     startListening(mode: prompt.mode, lines: prompt.lines, from: prompt.spoken)
                 }
@@ -122,6 +112,44 @@ struct ReaderView: View {
         .onChange(of: currentNumber) { _, _ in enterChapter() }
         .onChange(of: mode) { _, _ in prepareVisibleSpeech() }
         .onChange(of: activeVoiceID) { _, _ in prepareVisibleSpeech() }
+    }
+
+    @ViewBuilder private var chapterScrollWithQA: some View {
+        #if DEBUG
+        if SpeechPlayer.isPrivateListeningQA {
+            ScrollViewReader { proxy in
+                chapterScroll.onChange(of: speech.listeningQASeekRevision) { _, _ in
+                    if let anchor = listeningQAActiveAnchor {
+                        proxy.scrollTo(anchor, anchor: .center)
+                    }
+                }
+            }
+        } else {
+            chapterScroll
+        }
+        #else
+        chapterScroll
+        #endif
+    }
+
+    private var chapterScroll: some View {
+        ScrollView {
+            if let chapter {
+                content(chapter)
+                    .padding(.horizontal, DSMetrics.screenPadding)
+                    .padding(.top, 18)
+                    .padding(.bottom, 40)
+            }
+        }
+        .refreshable {
+            toggleBookmark()
+            // Keep the native pull indicator visible long enough to
+            // make the gesture feel intentional rather than accidental.
+            try? await Task.sleep(for: .milliseconds(350))
+        }
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 24).onEnded { handleSwipe($0.translation) }
+        )
     }
 
     @ViewBuilder
@@ -157,7 +185,7 @@ struct ReaderView: View {
             .frame(maxWidth: .infinity)
 
             VStack(spacing: 1) {
-                Text(lang.pick("第\(ChineseNumber.of(currentNumber))章", "Chapter \(currentNumber)"))
+                Text(lang.pick("第\(ChineseNumber.of(currentNumber))章", lang.ui("Chapter %d", currentNumber)))
                     .font(DSFont.serif(14)).foregroundStyle(DSColor.textBody)
                 Text("\(currentNumber) / 81").font(DSFont.sans(9.5)).foregroundStyle(DSColor.textFaint)
             }
@@ -233,7 +261,7 @@ struct ReaderView: View {
                     .accessibilityIdentifier("reader-next")
             }
 
-            if Features.audio, !needsGate, !speech.isActive(chapter: currentNumber) {
+            if Features.audio, !needsGate, hasListeningAudio, !speech.isActive(chapter: currentNumber) {
                 listenButton
             }
         }

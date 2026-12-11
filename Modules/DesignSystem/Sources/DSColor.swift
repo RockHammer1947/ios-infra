@@ -12,6 +12,8 @@ public enum DSColor {
 
     // Accent — 金 (gold, matched to the 太极 app icon)
     public static let accent = Color.adaptive(light: Color(hex: 0x8A6D1C), dark: Color(hex: 0xC9A45A))
+    /// Gold for small control text; the ornamental accent is too pale on light cards.
+    public static let readableAccent = Color.adaptive(light: Color(hex: 0x765C18), dark: Color(hex: 0xC9A45A))
     public static let accentSoft = Color.adaptive(light: Color(hex: 0x8A6D1C), dark: Color(hex: 0xD9BC7A))
     public static let accentBright = Color.adaptive(light: Color(hex: 0x8A6D1C), dark: Color(hex: 0xEAD49A))
     public static let accentWash = accent.opacity(0.12)

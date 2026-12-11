@@ -17,8 +17,8 @@ struct PaywallCard: View {
                     .font(DSFont.serif(22, weight: .semibold))
                     .foregroundStyle(DSColor.textPrimary)
                 Text(lang.pick(
-                    "免费试读已用完 · 购买后畅读全部 81 章，永久离线",
-                    "Free preview used up · read all 81 chapters, forever, offline"
+                    "一次购买，畅读所有语言版本的 81 章，不收订阅费。",
+                    "Read all 81 chapters in every language. One purchase, no subscription."
                 ))
                 .font(DSFont.sans(12.5))
                 .multilineTextAlignment(.center)

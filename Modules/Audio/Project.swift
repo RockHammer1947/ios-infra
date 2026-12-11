@@ -12,6 +12,8 @@ let project = Project.module(
     name: "Audio",
     resources: ["Resources/**"],
     dependencies: [
+        .project(target: "ModelDelivery", path: "../ModelDelivery"),
+        .project(target: "ProductContracts", path: "../ProductContracts"),
         .xcframework(
             path: "Vendor/sherpa-onnx/sherpa-onnx.xcframework",
             status: .required,
