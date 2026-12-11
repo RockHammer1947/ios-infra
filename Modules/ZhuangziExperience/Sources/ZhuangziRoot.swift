@@ -1,207 +1,334 @@
+import Audio
+import Purchases
 import SwiftUI
+import UIKit
 
 public struct ZhuangziRoot: View {
     @State private var saved = ZhuangziSavedStore()
-    private let chapters = ZhuangziChineseReviewCatalog.chapters
+    @State private var chapterAccess: ZhuangziChapterAccess
+    @State private var store = StoreModel(productIDs: [ZhuangziChapterAccess.productID])
+    @State private var readHistory: ZhuangziReadHistory
+    @State private var speech: SpeechPlayer
+    @State private var audition: VoiceAudition
+    @State private var narrationPreparation: NarrationPreparationModel
+    @AppStorage("contentLanguage") private var languageRaw = ZhuangziAppLanguage.english.rawValue
+    private let allChapters = ZhuangziChineseReviewCatalog.chapters
 
-    public init() {}
+    /// Read the previous consent before iOS delivers background session events.
+    public static func configureNarrationTransfer(_ manager: any RemoteModelManaging) {
+        NarrationPreparationModel.configureTransfer(manager)
+    }
+
+    public init(modelManager: (any RemoteModelManaging)? = nil) {
+        var defaults = UserDefaults.standard
+        #if DEBUG
+        if let value = ProcessInfo.processInfo.environment["ZHUANGZI_TEST_READ_SUITE"], UUID(uuidString: value) != nil {
+            defaults = UserDefaults(suiteName: "zhuangzi.ui-test.read." + value) ?? defaults
+        }
+        #endif
+        _readHistory = State(initialValue: ZhuangziReadHistory(defaults: defaults))
+        _chapterAccess = State(initialValue: ZhuangziChapterAccess(defaults: defaults))
+        let manager = modelManager ?? RemoteModelManager.shared
+        _speech = State(initialValue: SpeechPlayer(modelManager: manager))
+        _audition = State(initialValue: VoiceAudition(modelManager: manager))
+        _narrationPreparation = State(initialValue: NarrationPreparationModel(manager: manager, defaults: defaults))
+    }
+
+    private var language: ZhuangziAppLanguage {
+        ZhuangziAppLanguage(rawValue: languageRaw) ?? .chinese
+    }
+
+    private var chapters: [ZhuangziChapter] {
+        language == .english
+            ? ZhuangziEnglishReviewCatalog.availableChapters(from: allChapters)
+            : allChapters
+    }
 
     public var body: some View {
         TabView {
             NavigationStack {
-                WanderView(chapters: chapters, saved: saved)
+                WanderView(chapters: chapters, saved: saved, language: language)
                     .navigationDestination(for: ZhuangziChapter.self) { chapter in
                         ChapterReaderView(chapter: chapter, chapters: chapters, saved: saved)
                     }
             }
-            .tabItem { Label("漫游", systemImage: "sparkles") }
+            .tabItem { Label(language.pick(zh: "漫游", en: "Explore"), systemImage: "sparkles") }
 
             NavigationStack {
-                ChaptersView(chapters: chapters, saved: saved)
+                ChaptersView(chapters: chapters, saved: saved, language: language)
                     .navigationDestination(for: ZhuangziChapter.self) { chapter in
                         ChapterReaderView(chapter: chapter, chapters: chapters, saved: saved)
                     }
             }
-            .tabItem { Label("篇章", systemImage: "books.vertical") }
+            .tabItem { Label(language.pick(zh: "篇章", en: "Chapters"), systemImage: "books.vertical") }
 
             NavigationStack {
-                SavedView(chapters: chapters, saved: saved)
+                SavedView(chapters: chapters, saved: saved, language: language)
                     .navigationDestination(for: ZhuangziChapter.self) { chapter in
                         ChapterReaderView(chapter: chapter, chapters: chapters, saved: saved)
                     }
             }
-            .tabItem { Label("书签", systemImage: "bookmark") }
+            .tabItem { Label(language.pick(zh: "书签", en: "Bookmarks"), systemImage: "bookmark") }
 
             NavigationStack {
                 ZhuangziSettingsView(saved: saved)
             }
-            .tabItem { Label("设置", systemImage: "slider.horizontal.3") }
+            .tabItem { Label(language.pick(zh: "设置", en: "Settings"), systemImage: "slider.horizontal.3") }
         }
         .tint(ZhuangziTheme.jade)
         .preferredColorScheme(.dark)
+        .environment(speech)
+        .environment(audition)
+        .environment(narrationPreparation)
+        .environment(chapterAccess)
+        .environment(store)
+        .task { await store.loadProducts() }
+        .task { await narrationPreparation.recognizeInstalledModel() }
+        .environment(readHistory)
+        .onAppear {
+            speech.onReadingFinished = { [chapters = allChapters, history = readHistory] number, mode, passageID, audioLanguage in
+                guard let chapter = chapters.first(where: { $0.number == number }),
+                      let edition = ZhuangziAppLanguage(rawValue: audioLanguage.rawValue) else { return }
+                let unit: ZhuangziReadUnit
+                switch mode {
+                case .story:
+                    guard let passageID, ZhuangziStoryCatalog.byChapter[chapter.id]?.contains(where: { $0.passageID == passageID }) == true else { return }
+                    unit = .story(passageID)
+                case .original: unit = .layer(.original)
+                case .vernacular: unit = .layer(.vernacular)
+                case .interpretation: unit = .layer(.insight)
+                }
+                history.set(true, unit, chapter: chapter.id, language: edition)
+            }
+        }
+        .onChange(of: languageRaw) { _, _ in
+            speech.stop()
+            audition.stop()
+        }
+        .sheet(item: Binding(
+            get: { narrationPreparation.prompt },
+            set: { value in
+                if value == nil, narrationPreparation.prompt != nil {
+                    narrationPreparation.deferPreparation()
+                }
+            }
+        )) { prompt in
+            NarrationPreparationDisclosure(
+                prompt: prompt,
+                downloadSizeText: narrationPreparation.downloadSizeText,
+                useWiFiOnly: narrationPreparation.approveWiFiOnly,
+                useCellular: narrationPreparation.approveCellular,
+                deferPreparation: narrationPreparation.deferPreparation
+            )
+        }
     }
 }
 
 private struct WanderView: View {
     let chapters: [ZhuangziChapter]
     @Bindable var saved: ZhuangziSavedStore
+    let language: ZhuangziAppLanguage
+    @ScaledMetric(relativeTo: .largeTitle) private var titleSize = 35.0
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 26) {
-                VStack(alignment: .leading, spacing: 7) {
-                    Text("庄子")
+            VStack(alignment: .leading, spacing: 24) {
+                VStack(alignment: .leading, spacing: 9) {
+                    Text(language.pick(zh: "庄子", en: "ZHUANGZI"))
                         .font(.caption.weight(.semibold))
-                        .tracking(5)
-                        .foregroundStyle(ZhuangziTheme.jade)
-                    Text("乘物以游心")
-                        .font(.system(size: 40, weight: .medium, design: .serif))
+                        .tracking(3.5)
+                        .foregroundStyle(ZhuangziTheme.ember)
+                    Text(language.pick(zh: "乘物以游心", en: "Wander beyond the useful"))
+                        .font(.system(size: titleSize, weight: .medium, design: .serif))
                         .foregroundStyle(ZhuangziTheme.parchment)
+                        .accessibilityAddTraits(.isHeader)
                 }
-
-                reviewBanner
 
                 if let featured = chapters.first {
                     NavigationLink(value: featured) {
-                        FeaturedChapterCard(chapter: featured)
+                        FeaturedChapterCard(chapter: featured, language: language)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(ZhuangziPressFeedback())
+                    .accessibilityIdentifier("zhuangzi.explore.featured")
                 }
 
-                VStack(alignment: .leading, spacing: 14) {
-                    Text("全书三十三篇")
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(ZhuangziTheme.parchment)
-
-                    ForEach(ZhuangziDivision.allCases, id: \.self) { division in
-                        let count = chapters.count { $0.division == division }
-                        NavigationLink {
-                            ChaptersView(chapters: chapters, saved: saved, initialDivision: division)
-                        } label: {
-                            HStack(spacing: 14) {
-                                Circle()
-                                    .fill(ZhuangziTheme.ember)
-                                    .frame(width: 8, height: 8)
-                                Text(division.chineseTitle)
-                                    .font(.headline)
-                                Spacer()
-                                Text("\(count) 篇")
-                                    .font(.subheadline)
-                                    .foregroundStyle(ZhuangziTheme.muted)
-                                Image(systemName: "chevron.right")
-                                    .font(.caption.weight(.bold))
-                                    .foregroundStyle(ZhuangziTheme.jade)
-                            }
-                            .foregroundStyle(ZhuangziTheme.parchment)
-                            .padding(17)
-                            .background(ZhuangziTheme.raisedInk, in: RoundedRectangle(cornerRadius: 17))
-                        }
-                        .buttonStyle(.plain)
-                    }
-                }
+                readingBanner
+                chapterGroups
             }
-            .padding(22)
+            .padding(ZhuangziTheme.pageInset)
         }
         .background(ZhuangziTheme.background.ignoresSafeArea())
     }
 
-    private var reviewBanner: some View {
+    @ViewBuilder private var chapterGroups: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(language.pick(zh: "全书三十三篇", en: "All 33 Chapters"))
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(ZhuangziTheme.parchment)
+                .accessibilityAddTraits(.isHeader)
+
+            ForEach(ZhuangziDivision.allCases, id: \.self) { division in
+                let count = chapters.count { $0.division == division }
+                NavigationLink {
+                    ChaptersView(
+                        chapters: chapters,
+                        saved: saved,
+                        language: language,
+                        initialDivision: division
+                    )
+                } label: {
+                    HStack(spacing: 10) {
+                        Text(language.pick(zh: division.chineseTitle, en: division.title))
+                            .font(.headline)
+                        Spacer()
+                        Text(language.pick(
+                            zh: "\(count) 篇",
+                            en: count == 1 ? "1 chapter" : "\(count) chapters"
+                        ))
+                        .font(.subheadline)
+                        .foregroundStyle(ZhuangziTheme.muted)
+                        Image(systemName: "chevron.right")
+                            .font(.caption.weight(.bold))
+                            .foregroundStyle(ZhuangziTheme.jade)
+                    }
+                    .foregroundStyle(ZhuangziTheme.parchment)
+                    .padding(.vertical, 12)
+                    .padding(.horizontal, 13)
+                    .frame(minHeight: 48)
+                    .background(ZhuangziTheme.raisedInk, in: RoundedRectangle(cornerRadius: ZhuangziTheme.controlRadius))
+                }
+                .buttonStyle(ZhuangziPressFeedback())
+            }
+        }
+    }
+
+    private var readingBanner: some View {
         HStack(alignment: .top, spacing: 13) {
-            Image(systemName: "doc.text.magnifyingglass")
+            Image(systemName: language == .english ? "waveform" : "doc.text.magnifyingglass")
                 .font(.title3)
                 .foregroundStyle(ZhuangziTheme.ember)
             VStack(alignment: .leading, spacing: 5) {
-                Text("中文母稿审阅版")
+                Text(language.pick(zh: "读故事，也读其中的智慧", en: "Read, reflect, listen"))
                     .font(.headline)
                     .foregroundStyle(ZhuangziTheme.parchment)
-                Text("33 篇公版古文已完整载入；导读与解读为内部编辑稿。当前 TestFlight 全部开放。")
-                    .font(.footnote)
-                    .foregroundStyle(ZhuangziTheme.muted)
-                    .fixedSize(horizontal: false, vertical: true)
+                Text(language.pick(
+                    zh: "全书 33 篇，含原文、白话、解读与故事。任选 3 篇免费阅读，一次购买解锁全书。",
+                    en: "Explore all 33 chapters through text, reflections, and stories. Choose any 3 chapters free; unlock the full book with one purchase."
+                ))
+                .font(.footnote)
+                .foregroundStyle(ZhuangziTheme.muted)
+                .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(17)
-        .background(ZhuangziTheme.raisedInk, in: RoundedRectangle(cornerRadius: 18))
-        .overlay(
-            RoundedRectangle(cornerRadius: 18)
-                .stroke(ZhuangziTheme.ember.opacity(0.28), lineWidth: 1)
-        )
+        .padding(.vertical, 4)
     }
 }
 
 private struct FeaturedChapterCard: View {
     let chapter: ZhuangziChapter
+    let language: ZhuangziAppLanguage
+    @ScaledMetric(relativeTo: .title) private var titleSize = 30.0
+
+    private static let coverMark: UIImage? = {
+        guard let url = Bundle(for: ZhuangziCoverBundleToken.self).url(
+            forResource: "ZhuangziCoverMark", withExtension: "png"
+        ) else { return nil }
+        return UIImage(contentsOfFile: url.path)
+    }()
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
-            HStack {
-                Text("从这里开始")
-                    .font(.caption.weight(.bold))
-                    .tracking(2)
-                    .foregroundStyle(ZhuangziTheme.ember)
-                Spacer()
-                Image(systemName: "arrow.up.right")
-                    .foregroundStyle(ZhuangziTheme.jade)
-            }
-            Spacer(minLength: 24)
-            Image(systemName: "bird")
-                .font(.system(size: 38, weight: .light))
-                .foregroundStyle(ZhuangziTheme.jade)
-            Text(chapter.title)
-                .font(.system(size: 34, weight: .semibold, design: .serif))
+        VStack(alignment: .leading, spacing: 12) {
+            Text(language.pick(zh: "内篇 · 第一篇", en: "Inner Chapter 1"))
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(ZhuangziTheme.ember)
+            Text(chapter.localizedTitle(for: language))
+                .font(.system(size: titleSize, weight: .semibold, design: .serif))
                 .foregroundStyle(ZhuangziTheme.parchment)
-            Text(chapter.overview)
-                .font(.subheadline)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            Text(language.pick(
+                zh: "鲲化为鹏，借风南徙。小鸟笑它飞得太远。逍遥一定要飞得远吗？",
+                en: "A fish becomes a bird. A cicada laughs at its flight. What does it take to be free?"
+            ))
+                .font(.footnote)
                 .foregroundStyle(ZhuangziTheme.muted)
-                .lineLimit(3)
-                .lineSpacing(3)
-            HStack {
-                Text("\(chapter.division.chineseTitle) · 第一篇")
-                Spacer()
-                Text("约 \(chapter.estimatedMinutes) 分钟")
+                .lineSpacing(2)
+                .fixedSize(horizontal: false, vertical: true)
+            HStack(spacing: 8) {
+                Text(language.pick(zh: "阅读本篇", en: "Read chapter"))
+                    .font(.subheadline.weight(.semibold))
+                Image(systemName: "arrow.right")
+                    .font(.caption.weight(.semibold))
+                    .accessibilityHidden(true)
             }
-            .font(.caption)
-            .foregroundStyle(ZhuangziTheme.muted)
+            .foregroundStyle(ZhuangziTheme.jade)
+            .padding(.top, 3)
         }
-        .padding(22)
-        .frame(maxWidth: .infinity, minHeight: 320, alignment: .leading)
-        .background(
-            LinearGradient(
-                colors: [ZhuangziTheme.raisedInk, ZhuangziTheme.jade.opacity(0.13)],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            ),
-            in: RoundedRectangle(cornerRadius: 28, style: .continuous)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .stroke(ZhuangziTheme.jade.opacity(0.22), lineWidth: 1)
-        )
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(alignment: .topTrailing) {
+            ZStack(alignment: .topTrailing) {
+                LinearGradient(colors: [ZhuangziTheme.raisedInk, ZhuangziTheme.featureInk],
+                               startPoint: .bottomLeading, endPoint: .topTrailing)
+                if let coverMark = Self.coverMark {
+                    Image(uiImage: coverMark)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 158, height: 158)
+                        .opacity(0.60)
+                        .blendMode(.screen)
+                        .offset(x: 13, y: -12)
+                }
+                LinearGradient(colors: [ZhuangziTheme.raisedInk, ZhuangziTheme.raisedInk.opacity(0.86), .clear],
+                               startPoint: .leading, endPoint: .trailing)
+            }
+            .compositingGroup()
+            .accessibilityHidden(true)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: ZhuangziTheme.panelRadius))
+        .overlay {
+            RoundedRectangle(cornerRadius: ZhuangziTheme.panelRadius)
+                .strokeBorder(ZhuangziTheme.rule, lineWidth: 1)
+                .allowsHitTesting(false)
+        }
+        .contentShape(RoundedRectangle(cornerRadius: ZhuangziTheme.panelRadius))
     }
 }
+
+private final class ZhuangziCoverBundleToken {}
 
 private struct ChaptersView: View {
     let chapters: [ZhuangziChapter]
     @Bindable var saved: ZhuangziSavedStore
+    let language: ZhuangziAppLanguage
     @State private var searchText = ""
     @State private var selectedDivision: ZhuangziDivision?
 
     init(
         chapters: [ZhuangziChapter],
         saved: ZhuangziSavedStore,
+        language: ZhuangziAppLanguage,
         initialDivision: ZhuangziDivision? = nil
     ) {
         self.chapters = chapters
         self.saved = saved
+        self.language = language
         _selectedDivision = State(initialValue: initialDivision)
     }
 
     private var results: [ZhuangziChapter] {
-        ZhuangziChineseReviewCatalog.filter(
-            chapters,
-            searchText: searchText,
-            division: selectedDivision
-        )
+        let needle = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        return chapters.filter { chapter in
+            let divisionMatches = selectedDivision.map { chapter.division == $0 } ?? true
+            let searchable = [
+                chapter.localizedTitle(for: language),
+                chapter.localizedOverview(for: language),
+            ] + chapter.localizedThemes(for: language)
+            let textMatches = needle.isEmpty || searchable.contains {
+                $0.localizedCaseInsensitiveContains(needle)
+            }
+            return divisionMatches && textMatches
+        }
     }
 
     var body: some View {
@@ -209,36 +336,55 @@ private struct ChaptersView: View {
             ZhuangziTheme.background.ignoresSafeArea()
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
-                    Text("三十三篇")
+                    Text(language.pick(zh: "三十三篇", en: "Chapters"))
                         .font(.system(size: 34, weight: .medium, design: .serif))
                         .foregroundStyle(ZhuangziTheme.parchment)
-                    Text("按内篇、外篇和杂篇阅读，也可以搜索主题或解读内容。")
-                        .foregroundStyle(ZhuangziTheme.muted)
+                    Text(language.pick(
+                        zh: "按内篇、外篇和杂篇阅读，也可以搜索主题或解读内容。",
+                        en: "Browse the Inner, Outer, and Miscellaneous Chapters, or search by title and theme."
+                    ))
+                    .foregroundStyle(ZhuangziTheme.muted)
 
                     divisionPicker
 
-                    LazyVStack(spacing: 11) {
+                    if results.isEmpty {
+                        ContentUnavailableView.search(text: searchText)
+                            .foregroundStyle(ZhuangziTheme.muted)
+                    }
+                    LazyVStack(spacing: 8) {
                         ForEach(results) { chapter in
                             NavigationLink {
-                                ChapterReaderView(chapter: chapter, chapters: chapters, saved: saved)
+                                ChapterReaderView(
+                                    chapter: chapter,
+                                    chapters: chapters,
+                                    saved: saved
+                                )
                             } label: {
-                                ChapterRow(chapter: chapter, isSaved: saved.contains(chapter))
+                                ChapterRow(
+                                    chapter: chapter,
+                                    isSaved: saved.contains(chapter),
+                                    language: language
+                                )
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(ZhuangziPressFeedback())
                         }
                     }
                 }
                 .padding(22)
             }
         }
-        .searchable(text: $searchText, prompt: "篇名、主题或内容")
+        .searchable(
+            text: $searchText,
+            prompt: language.pick(zh: "篇名或主题", en: "Title or theme")
+        )
     }
 
     private var divisionPicker: some View {
-        Picker("分部", selection: $selectedDivision) {
-            Text("全部").tag(nil as ZhuangziDivision?)
+        Picker(language.pick(zh: "分部", en: "Chapter group"), selection: $selectedDivision) {
+            Text(language.pick(zh: "全部", en: "All")).tag(nil as ZhuangziDivision?)
             ForEach(ZhuangziDivision.allCases, id: \.self) { division in
-                Text(division.chineseTitle).tag(division as ZhuangziDivision?)
+                Text(language.pick(zh: division.chineseTitle, en: division == .miscellaneous ? "Misc." : division.title.components(separatedBy: " ")[0]))
+                    .tag(division as ZhuangziDivision?)
             }
         }
         .pickerStyle(.segmented)
@@ -246,8 +392,10 @@ private struct ChaptersView: View {
 }
 
 private struct ChapterRow: View {
+    @Environment(ZhuangziReadHistory.self) private var readHistory
     let chapter: ZhuangziChapter
     let isSaved: Bool
+    let language: ZhuangziAppLanguage
 
     var body: some View {
         HStack(spacing: 14) {
@@ -261,7 +409,7 @@ private struct ChapterRow: View {
 
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
-                    Text(chapter.title)
+                    Text(chapter.localizedTitle(for: language))
                         .font(.headline)
                         .foregroundStyle(ZhuangziTheme.parchment)
                     if isSaved {
@@ -270,22 +418,35 @@ private struct ChapterRow: View {
                             .foregroundStyle(ZhuangziTheme.ember)
                     }
                 }
-                Text("\(chapter.division.chineseTitle) · 约 \(chapter.estimatedMinutes) 分钟")
-                    .font(.caption)
-                    .foregroundStyle(ZhuangziTheme.muted)
+                Text(language.pick(
+                    zh: "\(chapter.division.chineseTitle) · 约 \(chapter.estimatedMinutes) 分钟",
+                    en: "\(chapter.division.title) · \(chapter.localizedEstimatedMinutes(for: language)) min"
+                ))
+                .font(.caption)
+                .foregroundStyle(ZhuangziTheme.muted)
             }
+            let stories = ZhuangziStoryCatalog.byChapter[chapter.id] ?? []
+            let count = readHistory.storyCount(stories, language: language)
             Spacer()
+            if count > 0 {
+                Text(language.pick(zh: "故事 \(count)/\(stories.count)", en: "\(count)/\(stories.count) stories"))
+                    .font(.caption2.monospacedDigit())
+                    .foregroundStyle(ZhuangziTheme.muted)
+                    .accessibilityLabel(language.pick(zh: "故事已读 \(count)/\(stories.count)", en: "\(count) of \(stories.count) stories read"))
+            }
             Image(systemName: "chevron.right")
                 .foregroundStyle(ZhuangziTheme.muted)
         }
-        .padding(15)
-        .background(ZhuangziTheme.raisedInk, in: RoundedRectangle(cornerRadius: 17))
+        .padding(12)
+        .background(ZhuangziTheme.raisedInk, in: RoundedRectangle(cornerRadius: ZhuangziTheme.controlRadius))
+        .contentShape(RoundedRectangle(cornerRadius: ZhuangziTheme.controlRadius))
     }
 }
 
 private struct SavedView: View {
     let chapters: [ZhuangziChapter]
     @Bindable var saved: ZhuangziSavedStore
+    let language: ZhuangziAppLanguage
 
     private var savedChapters: [ZhuangziChapter] {
         saved.savedChapters(in: chapters)
@@ -296,9 +457,12 @@ private struct SavedView: View {
             ZhuangziTheme.background.ignoresSafeArea()
             if savedChapters.isEmpty {
                 ContentUnavailableView(
-                    "还没有书签",
+                    language.pick(zh: "还没有书签", en: "No bookmarks yet"),
                     systemImage: "bookmark",
-                    description: Text("在任意篇章右上角添加书签，之后可以从这里继续阅读。")
+                    description: Text(language.pick(
+                        zh: "在任意篇章右上角添加书签，之后可以从这里继续阅读。",
+                        en: "Bookmark a chapter from its top-right corner to return to it here."
+                    ))
                 )
                 .foregroundStyle(ZhuangziTheme.parchment)
             } else {
@@ -306,17 +470,21 @@ private struct SavedView: View {
                     LazyVStack(spacing: 11) {
                         ForEach(savedChapters) { chapter in
                             NavigationLink {
-                                ChapterReaderView(chapter: chapter, chapters: chapters, saved: saved)
+                                ChapterReaderView(
+                                    chapter: chapter,
+                                    chapters: chapters,
+                                    saved: saved
+                                )
                             } label: {
-                                ChapterRow(chapter: chapter, isSaved: true)
+                                ChapterRow(chapter: chapter, isSaved: true, language: language)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(ZhuangziPressFeedback())
                         }
                     }
                     .padding(22)
                 }
             }
         }
-        .navigationTitle("书签")
+        .navigationTitle(language.pick(zh: "书签", en: "Bookmarks"))
     }
 }

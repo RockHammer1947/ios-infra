@@ -5,9 +5,24 @@ import Purchases
 import SwiftUI
 
 private struct TodayResumePrompt {
-    let lines: [String]
     let spoken: Int
     let total: Int
+}
+
+/// Keeps Today on the same narration source as the full reader. The English
+/// edition's Text tab is `original`; Chinese Today intentionally reads the
+/// easier 白话 text.
+struct TodayNarration: Equatable {
+    let mode: ReadingMode
+    let lines: [String]
+
+    static func resolve(chapter: Chapter, language: ContentLanguage) -> Self {
+        if language == .en {
+            Self(mode: .original, lines: chapter.original)
+        } else {
+            Self(mode: .vernacular, lines: chapter.vernacular)
+        }
+    }
 }
 
 /// 今日 — the daily chapter, framed by a breathing orb.
@@ -123,11 +138,14 @@ struct TodayView: View {
     /// routes into the chapter, where the trial gate / paywall lives.
     private func listenRow(_ chapter: Chapter) -> some View {
         let gated = trial.needsGate(chapter.number, purchased: store.isUnlocked)
-        let active = speech.isActive(chapter: chapter.number) && speech.isPlaying
+        let narration = TodayNarration.resolve(chapter: chapter, language: lang)
+        let selected = speech.isActive(chapter: chapter.number, mode: narration.mode)
+        let active = selected && speech.isPlaying
+        let preparing = selected && speech.isPreparing
         return HStack(spacing: 13) {
             if gated {
                 NavigationLink(value: chapter.number) {
-                    listenLabel(icon: "lock", text: lang.pick("聆听今日", "Listen"))
+                    listenLabel(icon: "lock", text: lang.pick("聆听今日", "Listen"), isLoading: false)
                 }
                 .buttonStyle(.plain)
                 .accessibilityIdentifier("today-listen")
@@ -140,28 +158,35 @@ struct TodayView: View {
                 } label: {
                     listenLabel(
                         icon: active ? "pause.fill" : "play.fill",
-                        text: active ? lang.pick("朗读中", "Playing") : lang.pick("聆听今日", "Listen")
+                        text: preparing
+                            ? lang.pick("正在准备声音", "Preparing narration")
+                            : active
+                                ? lang.pick("朗读中", "Playing")
+                                : lang.pick("聆听今日", "Listen"),
+                        isLoading: preparing
                     )
                 }
                 .buttonStyle(.plain)
+                .disabled(preparing && !speech.isWaitingForModel)
                 .accessibilityIdentifier("today-listen")
             }
         }
         .padding(.top, 26)
     }
 
-    /// 今日 reads the chapter's 白话. A saved part-way point asks 继续/从头 first.
+    /// A saved part-way point asks 继续/从头 before starting the edition's
+    /// canonical Today narration.
     private func listen(_ chapter: Chapter) {
+        let narration = TodayNarration.resolve(chapter: chapter, language: lang)
         speech.rateScale = speechRate
-        if speech.isActive(chapter: chapter.number, mode: .vernacular) {
+        if speech.isActive(chapter: chapter.number, mode: narration.mode) {
             withAnimation(.easeOut(duration: 0.25)) {
-                speech.toggle(chapter: chapter.number, mode: .vernacular, lines: chapter.vernacular)
+                speech.toggle(chapter: chapter.number, mode: narration.mode, lines: narration.lines)
             }
             return
         }
-        if let saved = speech.savedProgress(chapter: chapter.number, mode: .vernacular) {
+        if let saved = speech.savedProgress(chapter: chapter.number, mode: narration.mode) {
             resumePrompt = TodayResumePrompt(
-                lines: chapter.vernacular,
                 spoken: saved.spoken,
                 total: saved.total
             )
@@ -172,14 +197,26 @@ struct TodayView: View {
     }
 
     private func start(_ chapter: Chapter, from index: Int) {
+        let narration = TodayNarration.resolve(chapter: chapter, language: lang)
         withAnimation(.easeOut(duration: 0.25)) {
-            speech.start(chapter: chapter.number, mode: .vernacular, lines: chapter.vernacular, startIndex: index)
+            speech.start(
+                chapter: chapter.number,
+                mode: narration.mode,
+                lines: narration.lines,
+                startIndex: index
+            )
         }
     }
 
-    private func listenLabel(icon: String, text: String) -> some View {
+    private func listenLabel(icon: String, text: String, isLoading: Bool) -> some View {
         HStack(spacing: 9) {
-            Image(systemName: icon).font(.system(size: 11))
+            if isLoading {
+                ProgressView()
+                    .controlSize(.mini)
+                    .tint(DSColor.accentSoft)
+            } else {
+                Image(systemName: icon).font(.system(size: 11))
+            }
             Text(text).font(DSFont.sans(13.5, weight: .medium))
         }
         .foregroundStyle(DSColor.accentSoft)

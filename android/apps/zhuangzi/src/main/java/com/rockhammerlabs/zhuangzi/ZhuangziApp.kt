@@ -43,6 +43,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
@@ -62,7 +63,6 @@ import androidx.compose.ui.unit.sp
 import com.rockhammerlabs.classics.purchases.GooglePlayPurchaseController
 import com.rockhammerlabs.classics.purchases.PurchaseAvailabilityPolicy
 import com.rockhammerlabs.classics.purchases.PurchaseConfiguration
-import com.rockhammerlabs.classics.purchases.PurchaseMessage
 import com.rockhammerlabs.classics.purchases.PurchaseState
 import com.rockhammerlabs.classics.purchases.SharedPreferencesPurchaseEntitlementStore
 
@@ -72,6 +72,27 @@ private val Parchment = Color(0xFFE8E0C7)
 private val Muted = Color(0xFF9EA3AB)
 private val Jade = Color(0xFF5CB8A6)
 private val Ember = Color(0xFFE08C4F)
+
+// The reader is always dark, independently of the device's system theme.
+// Start with dark roles so navigation/dialog defaults do not inherit dark ink
+// from Material's light palette and disappear against our dark surfaces.
+internal val ZhuangziColorScheme = darkColorScheme(
+    primary = Jade,
+    onPrimary = Ink,
+    primaryContainer = Color(0xFF233B36),
+    onPrimaryContainer = Parchment,
+    secondary = Jade,
+    onSecondary = Ink,
+    secondaryContainer = Color(0xFF233B36),
+    onSecondaryContainer = Parchment,
+    background = Ink,
+    surface = RaisedInk,
+    onBackground = Parchment,
+    onSurface = Parchment,
+    surfaceVariant = RaisedInk,
+    onSurfaceVariant = Muted,
+    outline = Muted,
+)
 
 private enum class RootTab(val title: String, val icon: ImageVector) {
     Wander("Wander", Icons.Outlined.Explore),
@@ -83,13 +104,7 @@ private enum class RootTab(val title: String, val icon: ImageVector) {
 @Composable
 fun ZhuangziApp() {
     MaterialTheme(
-        colorScheme = MaterialTheme.colorScheme.copy(
-            primary = Jade,
-            background = Ink,
-            surface = RaisedInk,
-            onBackground = Parchment,
-            onSurface = Parchment,
-        ),
+        colorScheme = ZhuangziColorScheme,
     ) {
         var selectedTab by remember { mutableStateOf(RootTab.Wander) }
         var selectedParable by remember { mutableStateOf<ParableSummary?>(null) }
@@ -101,7 +116,7 @@ fun ZhuangziApp() {
                 context = context,
                 configuration = PurchaseConfiguration(
                     productId = "zhuangzi_full_access",
-                    fallbackPrice = "\$2.99",
+                    fallbackPrice = "\$5.99",
                 ),
                 entitlements = SharedPreferencesPurchaseEntitlementStore(
                     preferences = context.getSharedPreferences("zhuangzi-purchases", Context.MODE_PRIVATE),
@@ -133,27 +148,13 @@ fun ZhuangziApp() {
             },
         ) { padding ->
             Box(Modifier.fillMaxSize().background(Ink).padding(padding)) {
-                selectedParable?.let { parable ->
-                    ParableDevelopmentScreen(
-                        parable = parable,
-                        isSaved = parable.id in savedIDs,
-                        onToggleSaved = { savedStore.toggle(parable) },
-                        onBack = { selectedParable = null },
-                    )
-                } ?: when (selectedTab) {
-                    RootTab.Wander -> WanderScreen(onOpen = { selectedParable = it })
-                    RootTab.Stories -> StoriesScreen(onOpen = { selectedParable = it })
-                    RootTab.Saved -> SavedScreen(
-                        parables = DevelopmentCatalog.featured.filter { it.id in savedIDs },
-                        onOpen = { selectedParable = it },
-                    )
-                    RootTab.Settings -> SettingsScreen(
-                        purchaseState = purchaseState,
-                        onPurchase = {
-                            context.findActivity()?.let(purchases::launchPurchase)
-                        },
-                        onRestore = { purchases.refresh(userInitiated = true) },
-                    )
+                Surface(modifier = Modifier.fillMaxSize(), color = Ink, contentColor = Parchment) {
+                FullBookHome(
+                    tab = selectedTab.title,
+                    purchase = purchaseState,
+                    onPurchase = { context.findActivity()?.let(purchases::launchPurchase) },
+                    onRestore = { purchases.refresh(userInitiated = true) },
+                )
                 }
             }
         }
@@ -400,7 +401,7 @@ private fun SettingsScreen(
             ) { Text("Restore Purchases") }
         }
         purchaseState.message?.let { message ->
-            item { Text(purchaseMessage(message), color = Muted, fontSize = 12.sp) }
+            item { Text(zhuangziPurchaseStatusText(message, chinese = false), color = Muted, fontSize = 12.sp) }
         }
         if (purchaseState.unlocked) {
             item { Text("Full Zhuangzi unlocked", color = Jade, fontWeight = FontWeight.SemiBold) }
@@ -414,17 +415,6 @@ private fun SettingsScreen(
         }
         item { TextButton(onClick = {}, modifier = Modifier.fillMaxWidth()) { Text("Delete Product Analytics Data", color = Ember) } }
     }
-}
-
-private fun purchaseMessage(message: PurchaseMessage): String = when (message) {
-    PurchaseMessage.BillingUnavailable -> "This purchase is not available in the current storefront."
-    PurchaseMessage.PurchaseCancelled -> "Purchase cancelled."
-    PurchaseMessage.PurchasePending -> "Purchase pending approval."
-    PurchaseMessage.PurchaseFailed -> "The purchase could not be completed."
-    PurchaseMessage.RestoreFailed -> "Purchases could not be restored."
-    PurchaseMessage.Restored -> "Your purchase has been restored."
-    PurchaseMessage.NothingToRestore -> "No previous purchase was found for this Google Account."
-    PurchaseMessage.ConfirmationFailed -> "The purchase was made but confirmation is still pending."
 }
 
 private tailrec fun Context.findActivity(): Activity? = when (this) {

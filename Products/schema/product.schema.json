@@ -93,7 +93,7 @@
         "preciseLocationCollection": { "const": false },
         "accountIdentifierCollection": { "const": false },
         "deletionControl": { "const": "in-app" },
-        "transport": { "enum": ["unconfigured", "posthog"] }
+        "transport": { "enum": ["disabled", "unconfigured", "posthog"] }
       }
     },
     "commerce": {
@@ -107,10 +107,19 @@
         "appleFamilySharing": { "const": false },
         "freeAccessGrantIds": {
           "type": "array",
-          "minItems": 5,
+          "minItems": 0,
           "maxItems": 5,
           "uniqueItems": true,
           "items": { "$ref": "#/$defs/stableId" }
+        },
+        "chapterTrial": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode", "limit"],
+          "properties": {
+            "mode": { "const": "reader-choice" },
+            "limit": { "type": "integer", "minimum": 1, "maximum": 33 }
+          }
         }
       }
     }

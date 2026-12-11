@@ -17,9 +17,12 @@ import com.rockhammerlabs.changdao.platform.ReaderPreferences
 import com.rockhammerlabs.changdao.platform.SpeechState
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.security.MessageDigest
+import java.util.Locale
 
 enum class HomeTab { Today, Chapters, Bookmarks, Settings }
 
@@ -31,7 +34,16 @@ class ChangDaoViewModel(private val container: AppContainer) : ViewModel() {
         SharingStarted.WhileSubscribed(5_000),
         ReaderPreferences(),
     )
-    val billing: StateFlow<BillingState> = container.billing.state
+    val billing: StateFlow<BillingState> = combine(
+        container.billing.state,
+        container.entitlements.reviewAccess,
+    ) { billing, reviewAccess ->
+        if (reviewAccess) billing.copy(unlocked = true) else billing
+    }.stateIn(
+        viewModelScope,
+        SharingStarted.Eagerly,
+        container.billing.state.value,
+    )
     val speech: StateFlow<SpeechState> = container.speech.state
 
     var homeTab by mutableStateOf(HomeTab.Today)
@@ -136,6 +148,16 @@ class ChangDaoViewModel(private val container: AppContainer) : ViewModel() {
 
     fun restorePurchases() = container.billing.refresh()
 
+    fun enableReviewAccess(code: String): Boolean {
+        val digest = MessageDigest.getInstance("SHA-256")
+            .digest(code.trim().lowercase(Locale.ROOT).toByteArray())
+            .joinToString(separator = "") { byte -> "%02x".format(byte) }
+        if (digest != ReviewAccessCodeSha256) return false
+
+        viewModelScope.launch { container.entitlements.enableReviewAccess() }
+        return true
+    }
+
     fun setTheme(theme: AppTheme) {
         viewModelScope.launch { container.preferences.setTheme(theme) }
     }
@@ -155,6 +177,8 @@ class ChangDaoViewModel(private val container: AppContainer) : ViewModel() {
 
     companion object {
         const val FreeChapterCount = 5
+        private const val ReviewAccessCodeSha256 =
+            "ca5077ac1bb3cdc80128ddb747a113a766d9e06e62c9334855338aed75a224fd"
 
         fun factory(container: AppContainer): ViewModelProvider.Factory =
             object : ViewModelProvider.Factory {

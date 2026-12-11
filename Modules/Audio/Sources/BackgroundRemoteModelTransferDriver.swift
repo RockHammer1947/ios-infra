@@ -59,6 +59,26 @@ final class BackgroundRemoteModelTransferDriver: NSObject, RemoteModelTransferDr
         }
     }
 
+    func cancelWaitingWiFiOnlyTask(for descriptor: RemoteModelTransferDescriptor) async -> Bool {
+        await withCheckedContinuation { continuation in
+            session.getAllTasks { tasks in
+                guard let waiting = tasks.first(where: {
+                    RemoteModelTransferDescriptor(taskDescription: $0.taskDescription) == descriptor
+                        && $0.originalRequest?.allowsCellularAccess == false
+                        && $0.state == .running
+                }) else {
+                    continuation.resume(returning: false)
+                    return
+                }
+                // Prevent callbacks from the retired task from being mistaken
+                // for the replacement task for the same verified range.
+                waiting.taskDescription = nil
+                waiting.cancel()
+                continuation.resume(returning: true)
+            }
+        }
+    }
+
     nonisolated func urlSession(
         _: URLSession,
         downloadTask: URLSessionDownloadTask,

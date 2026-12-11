@@ -14,7 +14,10 @@ dependencyResolutionManagement {
     repositories {
         maven {
             url = uri("local-maven")
-            content { includeGroup("com.k2fsa") }
+            content {
+                includeGroup("com.k2fsa")
+                includeGroup("com.rockhammerlabs.native")
+            }
         }
         maven("https://maven.aliyun.com/repository/google")
         maven("https://maven.aliyun.com/repository/central")

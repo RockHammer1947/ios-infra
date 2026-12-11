@@ -12,6 +12,7 @@ public extension Project {
         name: String,
         bundleIdSuffix: String,
         displayName: String? = nil,
+        buildNumber: String? = nil,
         destinations: Destinations = Constants.destinations,
         deploymentTargets: DeploymentTargets = Constants.deploymentTargets,
         launchBackgroundColorName: String? = nil,
@@ -56,9 +57,12 @@ public extension Project {
             ))
         }
 
-        let appSettings: SettingsDictionary = [
+        var appSettings: SettingsDictionary = [
             "ASSETCATALOG_COMPILER_APPICON_NAME": .string(appIconName ?? ""),
         ]
+        if let buildNumber {
+            appSettings["CURRENT_PROJECT_VERSION"] = .string(buildNumber)
+        }
 
         return Project(
             name: name,

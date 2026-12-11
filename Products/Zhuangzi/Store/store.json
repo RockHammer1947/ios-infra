@@ -11,7 +11,7 @@
   },
   "commerce": {
     "type": "non-consumable",
-    "usBasePrice": "2.99",
+    "usBasePrice": "5.99",
     "appleFamilySharing": false
   },
   "availability": {
@@ -21,6 +21,6 @@
   "release": {
     "policy": "manual",
     "applePhasedRelease": false,
-    "googleInitialRolloutPercent": 10
+    "googleInitialRolloutPercent": 100
   }
 }

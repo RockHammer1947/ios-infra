@@ -36,6 +36,7 @@ extension RemoteModelManager {
     private func handleWaitingForNetwork(_ descriptor: RemoteModelTransferDescriptor) {
         guard descriptor == activeTransfer else { return }
         state.transition(to: .waitingForNetwork)
+        enableCellularForWaitingTransfer()
         AudioDiagnostics.remoteModel(
             "model_waiting_for_network",
             release: descriptor.release,

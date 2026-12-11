@@ -118,6 +118,7 @@ public enum ProductAnalyticsDeletionControl: String, Codable, Hashable, Sendable
 }
 
 public enum ProductAnalyticsTransport: String, Codable, Hashable, Sendable {
+    case disabled
     case unconfigured
     case posthog
 }

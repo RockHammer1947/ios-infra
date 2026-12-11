@@ -44,24 +44,22 @@
   },
   "analytics": {
     "mode": "app-scoped-pseudonymous",
-    "enabledByDefault": true,
+    "enabledByDefault": false,
     "rawContentCollection": false,
     "preciseLocationCollection": false,
     "accountIdentifierCollection": false,
     "deletionControl": "in-app",
-    "transport": "unconfigured"
+    "transport": "disabled"
   },
   "commerce": {
     "entitlementId": "zhuangzi-full-access",
     "iosProductId": "com.rockhammerlabs.zhuangzi.fullaccess",
     "androidProductId": "zhuangzi_full_access",
     "appleFamilySharing": false,
-    "freeAccessGrantIds": [
-      "zhuangzi.free.butterfly-dream",
-      "zhuangzi.free.cook-ding",
-      "zhuangzi.free.useless-tree",
-      "zhuangzi.free.happy-fish",
-      "zhuangzi.free.frog-in-the-well"
-    ]
+    "freeAccessGrantIds": [],
+    "chapterTrial": {
+      "mode": "reader-choice",
+      "limit": 3
+    }
   }
 }

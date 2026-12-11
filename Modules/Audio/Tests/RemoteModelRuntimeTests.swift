@@ -5,6 +5,57 @@ import Testing
 @Suite("Remote model runtime")
 @MainActor
 struct RemoteModelRuntimeTests {
+    @Test("A consent-gated startup recognizes installed narration without a transfer")
+    func recognizesInstalledNarrationWithoutDownload() async throws {
+        let fixture = try RemoteModelRuntimeFixture(singleChunk: true)
+        defer { fixture.remove() }
+        let driver = RuntimeTransferDriver()
+        let manager = try RemoteModelManager(
+            manifest: fixture.manifest, root: fixture.root, transferDriver: driver, applicationIsActive: true
+        )
+
+        await manager.recognizeInstalledModel()
+        #expect(manager.state.phase == .notInstalled)
+        #expect(driver.started.isEmpty)
+
+        let store = try RemoteModelStore(root: fixture.root, manifest: fixture.manifest)
+        let candidate = try fixture.write(Data("abcdef".utf8), named: "complete-model")
+        try await store.commitChunk(fileName: "model.onnx", index: 0, from: candidate)
+        let installed = try await store.installIfComplete()
+        await manager.recognizeInstalledModel()
+
+        #expect(manager.state.phase == .ready)
+        #expect(manager.readyDirectory == installed)
+        #expect(manager.state.bytes == 6)
+        #expect(driver.started.isEmpty)
+    }
+
+    @Test("Cellular approval resumes the waiting range without losing verified bytes")
+    func switchesAWaitingWiFiRangeAfterApproval() async throws {
+        let fixture = try RemoteModelRuntimeFixture(singleChunk: false)
+        defer { fixture.remove() }
+        let store = try RemoteModelStore(root: fixture.root, manifest: fixture.manifest)
+        let first = try fixture.write(Data("abc".utf8), named: "verified-range")
+        try await store.commitChunk(fileName: "model.onnx", index: 0, from: first)
+        let driver = RuntimeTransferDriver()
+        let manager = try RemoteModelManager(
+            manifest: fixture.manifest, root: fixture.root, transferDriver: driver, applicationIsActive: true
+        )
+        manager.setAllowsCellularAccess(false)
+        manager.startIfNeeded()
+        try await waitForRuntimeCondition { driver.started.count == 1 }
+        let waiting = try #require(driver.started.first)
+        driver.emit(.waitingForNetwork(descriptor: waiting))
+        #expect(manager.state.phase == .waitingForNetwork)
+
+        manager.setAllowsCellularAccess(true)
+        try await waitForRuntimeCondition { driver.started.count == 2 }
+        #expect(driver.started == [waiting, waiting])
+        #expect(waiting.offset == 3)
+        #expect(manager.state.phase == .downloading)
+        #expect(manager.state.bytes == 3)
+    }
+
     @Test("The signed model manifest is loaded from an app bundle resource")
     func manifestLoadsFromBundle() throws {
         let fixture = try RemoteModelRuntimeFixture(singleChunk: true)
@@ -82,6 +133,9 @@ struct RemoteModelRuntimeTests {
         )
 
         #expect(descriptor.request.value(forHTTPHeaderField: "Range") == "bytes=3-5")
+        let wifiRequest = descriptor.request(allowsCellularAccess: false)
+        #expect(!wifiRequest.allowsCellularAccess)
+        #expect(!wifiRequest.allowsExpensiveNetworkAccess)
         #expect(descriptor.request.url == URL(string: "https://models.example.test/fixture/model.onnx"))
         #expect(RemoteModelTransferDescriptor(taskDescription: descriptor.taskDescription) == descriptor)
         #expect(RemoteModelBackgroundSession.identifier(

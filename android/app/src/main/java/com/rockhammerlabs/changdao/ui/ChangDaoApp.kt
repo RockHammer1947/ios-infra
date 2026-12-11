@@ -1,5 +1,6 @@
 package com.rockhammerlabs.changdao.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Book
@@ -37,6 +38,7 @@ fun ChangDaoApp(model: ChangDaoViewModel) {
         val openChapter = model.openChapterNumber?.let { number ->
             model.chapters.firstOrNull { it.number == number }
         }
+        BackHandler(enabled = openChapter != null, onBack = model::closeReader)
         if (openChapter != null) {
             ReaderScreen(
                 model = model,

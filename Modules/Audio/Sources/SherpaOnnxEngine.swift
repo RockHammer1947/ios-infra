@@ -17,6 +17,7 @@
         public var onPlaybackStarted: (@MainActor () -> Void)?
         public var onSegmentProgress: (@MainActor (Double) -> Void)?
         public private(set) var isPaused = false
+        public private(set) var skippedAudioInThisRequest = false
 
         /// Segments allowed to be scheduled-but-unfinished at once. Four short
         /// English sentences give the synthesizer enough runway to stay ahead
@@ -99,6 +100,7 @@
             let epoch = epoch
             currentRequest = request
             hasStartedPlayback = false
+            skippedAudioInThisRequest = false
             let remainingCount = max(0, request.segments.count - startIndex)
             prebufferTarget = request.language == .en
                 ? min(2, remainingCount)
@@ -227,6 +229,8 @@
             if playedAudio {
                 onSegmentProgress?(1)
                 completedAudioBufferCount += 1
+            } else {
+                skippedAudioInThisRequest = true
             }
             inFlight = max(0, inFlight - 1)
             gate?.resume()

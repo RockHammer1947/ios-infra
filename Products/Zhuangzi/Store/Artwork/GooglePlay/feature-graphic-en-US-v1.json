@@ -1,0 +1,33 @@
+{
+  "assetType": "google-play-feature-graphic",
+  "locale": "en-US",
+  "status": "prepared-local-not-uploaded",
+  "file": "feature-graphic-en-US-v1.png",
+  "width": 1024,
+  "height": 500,
+  "format": "PNG",
+  "bitsPerChannel": 8,
+  "channels": "RGB",
+  "hasAlpha": false,
+  "sha256": "250613f76e47445e350b1cead5405645fed8230995aa7f81a33d10641f12fbe8",
+  "isAppScreenshot": false,
+  "altText": "Zhuangzi: Taoist Stories. Read and listen to Chuang Tzu. Golden Kun/Peng-inspired artwork on a dark green background.",
+  "visibleText": [
+    "Zhuangzi",
+    "Taoist Stories",
+    "Read & Listen to Chuang Tzu"
+  ],
+  "generation": {
+    "tool": "built-in imagegen",
+    "sourceFile": "Sources/feature-graphic-en-US-v1-source.png",
+    "sourceSHA256": "9d36f1aaaa6ab0b84ec9098606c6553bd40e28354a6c6884835f820ee3edc416",
+    "referenceFile": "../Brand/Concepts/b-kun-peng.png",
+    "referenceSHA256": "d32d950c1130cb53b5378ac8707169cdc4647ea4ea8114cbbd4009f759510e01",
+    "promptFile": "README.md",
+    "sourceWidth": 1794,
+    "sourceHeight": 876,
+    "postprocessing": "Proportional downsampling with macOS sips -Z 1024 yields the required 1024 x 500 after pixel rounding; no UI or feature claims were composited."
+  },
+  "requirementsChecked": "2026-11-07",
+  "requirementsURL": "https://support.google.com/googleplay/android-developer/answer/9866151?hl=en"
+}

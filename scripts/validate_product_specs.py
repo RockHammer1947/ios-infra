@@ -8,6 +8,7 @@ gate runs from Xcode, Gradle, and CI without installing another package.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from dataclasses import dataclass
@@ -29,6 +30,10 @@ VALID_BLOCK_KINDS = {
     "illustration",
 }
 VALID_MODES = {"story", "fullText", "insight", "narration"}
+GOOGLE_PLAY_DECLARATIONS = {
+    "privacy-policy", "ads-declaration", "government-apps", "finance", "health", "ad-id-declaration",
+    "testing-credentials", "content-rating", "target-audience-content", "data-privacy-security", "trader-status",
+}
 
 
 class ValidationError(Exception):
@@ -166,7 +171,8 @@ def validate_store(path: Path, product_id: str, display_name: str, family_sharin
     display_string(metadata.get("subtitle"), f"{path}.metadata.subtitle")
     commerce = object_value(payload.get("commerce"), f"{path}.commerce")
     require(commerce.get("type") == "non-consumable", f"{path}.commerce.type must be non-consumable")
-    require(commerce.get("usBasePrice") == "2.99", f"{path}.commerce.usBasePrice must be 2.99")
+    expected_price = "5.99" if product_id == "zhuangzi" else "2.99"
+    require(commerce.get("usBasePrice") == expected_price, f"{path}.commerce.usBasePrice must be {expected_price}")
     require(commerce.get("appleFamilySharing") is family_sharing,
             f"{path}.commerce.appleFamilySharing differs from product spec")
     availability = object_value(payload.get("availability"), f"{path}.availability")
@@ -175,9 +181,72 @@ def validate_store(path: Path, product_id: str, display_name: str, family_sharin
     require(excluded == ["CHN"], f"{path} must exclude CHN and no other territory")
     release_policy = object_value(payload.get("release"), f"{path}.release")
     require(release_policy.get("policy") == "manual", f"{path}.release.policy must be manual")
+    if product_id == "zhuangzi":
+        initial_rollout = release_policy.get("googleInitialRolloutPercent")
+        require(type(initial_rollout) is int and initial_rollout == 100,
+                f"{path}: first Google Play release must target all eligible users in the selected territories (100); staged rollout is update-only")
 
 
-def validate_product(spec_path: Path, repository_root: Path, release: bool = False) -> ProductReport:
+def validate_google_play_submission(
+    store_path: Path, repository_root: Path, product_id: str, android_id: str, android_product_id: str,
+) -> None:
+    # A scoped gate does not require the other store to be ready, but still
+    # requires review and channel evidence for the exact Android candidate.
+    require(product_id == "zhuangzi", f"{product_id} has no Google Play submission evidence contract")
+    path = store_path.with_name("listing.en-US.json")
+    evidence = object_value(load_json(path).get("googleDraft"), f"{path}.googleDraft")
+    require(evidence.get("applicationId") == android_id, "Google Play applicationId does not match the product")
+    require(evidence.get("productId") == android_product_id and evidence.get("purchaseOptionStatus") == "active",
+            "Google Play purchase option is not active for the product")
+    required_flags = (
+        "bundleUploaded", "listingSavedToPublishingOverview", "productionDraftReadBack",
+        "productionReleaseSavedForReview", "productionPreReviewChecksNoBlockingIssues",
+        "productionAutoReleaseAuthorized", "productionCountriesReadBack",
+        "productionOtherCountriesAndRegionsTargeted", "productionExcludedMainlandChinaReadBack",
+        "dataSafetyFinalized", "localCandidateInternalReleasePublished", "localCandidateRuntimeVerified",
+        "storeInstalledPurchaseVerified", "storeInstalledTestOrderNoChargeVerified",
+        "storeInstalledPurchaseCancellationVerified", "storeInstalledSameInstallRestoreVerified",
+    )
+    for field in required_flags:
+        require(evidence.get(field) is True, f"Google Play submission evidence missing: {field}")
+    require(evidence.get("productionManagedPublishingEnabled") is False,
+            "Google Play first release must match the approved automatic publishing mode")
+    require(evidence.get("appContentDeclarationsPending") == [], "Google Play appContentDeclarationsPending is not empty")
+    declarations = unique_strings(evidence.get("appContentDeclarationsSaved"), "Google Play appContentDeclarationsSaved")
+    require(GOOGLE_PLAY_DECLARATIONS.issubset(declarations), "Google Play appContentDeclarationsSaved is incomplete")
+    review = object_value(evidence.get("reviewerAccess"), "Google Play reviewerAccess")
+    require(review.get("codesCount") == 3 and review.get("savedToPrivateInstructions") is True
+            and review.get("promotionActiveVerified") is True, "Google Play reviewerAccess is not ready")
+
+    version = integer_value(evidence.get("bundleVersionCode"), "Google Play bundleVersionCode", 1)
+    for field in ("localCandidateVersionCode", "productionDraftBundleVersionCode", "lastVerifiedInternalVersionCode",
+                  "pixel8InstalledVersionCode", "storeInstalledSameInstallRestoreVerifiedVersionCode"):
+        require(integer_value(evidence.get(field), f"Google Play {field}", 1) == version,
+                f"Google Play {field} does not match the submission candidate")
+    require(evidence.get("pixel8InstallerPackage") == "com.android.vending", "Candidate was not installed by Google Play")
+    purchase_version = integer_value(evidence.get("storeInstalledPurchaseVerifiedVersionCode"),
+                                     "Google Play storeInstalledPurchaseVerifiedVersionCode", 1)
+    require(purchase_version == version or (
+        purchase_version < version and evidence.get("paymentFlowUnchangedFromVerifiedVersionCode") == purchase_version
+    ), "Google Play candidate needs purchase and cancellation evidence or a verified copy-only change")
+
+    artifact_path = display_string(evidence.get("localCandidateAABPath"), "Google Play localCandidateAABPath")
+    bundle_path = resolve_inside(repository_root, artifact_path, "Google Play localCandidateAABPath")
+    digest = hashlib.sha256()
+    with bundle_path.open("rb") as bundle:
+        for chunk in iter(lambda: bundle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    require(all(evidence.get(field) == digest.hexdigest() for field in (
+        "bundleSHA256", "localCandidateAABSHA256", "lastVerifiedInternalBundleSHA256",
+    )), "Google Play recorded bundle digest does not match the local AAB")
+
+
+def validate_product(
+    spec_path: Path, repository_root: Path, release: bool = False, artifact: bool = False,
+    release_platform: str | None = None,
+) -> ProductReport:
+    require(release_platform is None or (release and release_platform == "google-play"),
+            "A supported release platform requires submission validation")
     spec = load_json(spec_path)
     require(spec.get("schemaVersion") == 1, f"{spec_path}.schemaVersion must be 1")
     product_id = string_value(spec.get("productId"), f"{spec_path}.productId")
@@ -196,7 +265,7 @@ def validate_product(spec_path: Path, repository_root: Path, release: bool = Fal
         resolve_inside(spec_path.parent, content_relative, f"{spec_path}.work.contentManifest"),
         product_id,
         work_id,
-        release,
+        release or artifact,
     )
 
     experience = object_value(spec.get("experience"), f"{spec_path}.experience")
@@ -247,28 +316,33 @@ def validate_product(spec_path: Path, repository_root: Path, release: bool = Fal
     require(analytics.get("deletionControl") == "in-app",
             f"{spec_path} analytics must expose in-app deletion")
     analytics_transport = analytics.get("transport")
-    require(analytics_transport in {"unconfigured", "posthog"}, f"{spec_path} has invalid analytics transport")
-    if release:
+    require(analytics_transport in {"disabled", "unconfigured", "posthog"}, f"{spec_path} has invalid analytics transport")
+    if analytics_transport == "disabled":
+        require(analytics.get("enabledByDefault") is False,
+                f"{product_id} disabled analytics cannot be enabled")
+    if release or artifact:
         require(analytics_transport != "unconfigured", f"{product_id} analytics transport is not configured")
 
     commerce = object_value(spec.get("commerce"), f"{spec_path}.commerce")
     string_value(commerce.get("entitlementId"), f"{spec_path}.commerce.entitlementId")
     string_value(commerce.get("iosProductId"), f"{spec_path}.commerce.iosProductId")
-    string_value(commerce.get("androidProductId"), f"{spec_path}.commerce.androidProductId")
+    android_product_id = string_value(commerce.get("androidProductId"), f"{spec_path}.commerce.androidProductId")
     family_sharing = commerce.get("appleFamilySharing")
     require(family_sharing is False, f"{spec_path}.commerce.appleFamilySharing must be false for V1")
     free_grants = unique_strings(commerce.get("freeAccessGrantIds"), f"{spec_path}.commerce.freeAccessGrantIds")
-    require(len(free_grants) == 5, f"{spec_path} must declare exactly five free grants")
+    trial = commerce.get("chapterTrial")
+    if trial is not None:
+        require(trial == {"mode": "reader-choice", "limit": 3} and not free_grants,
+                f"{spec_path} must offer three reader-selected chapters without fixed grants")
+    else:
+        require(len(free_grants) == 5, f"{spec_path} must declare exactly five free grants")
     require(set(free_grants) <= known_grants, f"{spec_path} references unknown free grants")
 
     store_relative = display_string(spec.get("storeSpec"), f"{spec_path}.storeSpec")
-    validate_store(
-        resolve_inside(spec_path.parent, store_relative, f"{spec_path}.storeSpec"),
-        product_id,
-        display_name,
-        family_sharing,
-        release,
-    )
+    store_path = resolve_inside(spec_path.parent, store_relative, f"{spec_path}.storeSpec")
+    validate_store(store_path, product_id, display_name, family_sharing, release and release_platform is None)
+    if release and release_platform == "google-play":
+        validate_google_play_submission(store_path, repository_root, product_id, android_id, android_product_id)
     return ProductReport(
         product_id=product_id,
         spec=spec_path,
@@ -279,8 +353,12 @@ def validate_product(spec_path: Path, repository_root: Path, release: bool = Fal
     )
 
 
-def validate_all(spec_paths: list[Path], repository_root: Path, release: bool) -> list[ProductReport]:
-    reports = [validate_product(path.resolve(), repository_root.resolve(), release) for path in spec_paths]
+def validate_all(
+    spec_paths: list[Path], repository_root: Path, release: bool, artifact: bool = False,
+    release_platform: str | None = None,
+) -> list[ProductReport]:
+    reports = [validate_product(path.resolve(), repository_root.resolve(), release, artifact, release_platform)
+               for path in spec_paths]
     product_ids = [report.product_id for report in reports]
     require(len(product_ids) == len(set(product_ids)), "product IDs must be unique")
     identities = [load_json(report.spec)["identity"] for report in reports]
@@ -296,14 +374,20 @@ def main() -> int:
     parser.add_argument("--repository-root", type=Path, default=REPOSITORY_ROOT)
     parser.add_argument("--products-root", type=Path)
     parser.add_argument("--spec", type=Path, action="append")
-    parser.add_argument("--release", action="store_true")
+    phase = parser.add_mutually_exclusive_group()
+    phase.add_argument("--release", action="store_true", help="Validate for store submission, including completed store setup")
+    phase.add_argument("--release-artifact", action="store_true", help="Validate a release candidate before upload; does not authorize submission")
+    parser.add_argument("--release-platform", choices=("google-play",),
+                        help="With --release, require the selected store's submission evidence only")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
+    if args.release_platform and not args.release:
+        parser.error("--release-platform requires --release")
     products_root = args.products_root or args.repository_root / "Products"
     spec_paths = args.spec or sorted(products_root.glob("*/product.json"))
     try:
         require(bool(spec_paths), f"no product.json found below {products_root}")
-        reports = validate_all(spec_paths, args.repository_root, args.release)
+        reports = validate_all(spec_paths, args.repository_root, args.release, args.release_artifact, args.release_platform)
     except (OSError, json.JSONDecodeError, KeyError, TypeError, ValidationError) as error:
         print(f"product validation failed: {error}", file=sys.stderr)
         return 1
@@ -322,7 +406,9 @@ def main() -> int:
         print(json.dumps(payload, indent=2))
     else:
         for report in reports:
-            state = "release-ready" if report.release_ready else "development"
+            state = "submission-validated" if args.release else "artifact-validated" if args.release_artifact else "development"
+            if args.release_platform:
+                state = f"{args.release_platform}-{state}"
             print(
                 f"Validated {report.product_id}: {report.features} features, "
                 f"{report.grants} free grants, {report.required_model_bytes} model bytes ({state})."

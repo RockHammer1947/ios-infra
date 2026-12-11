@@ -26,6 +26,29 @@ OUTPUT = (
 )
 USER_AGENT = "RockhammerLabs-Zhuangzi-Content/1.0 (hello@rockhammerlabs.com)"
 
+# Reader-facing normalizations for confirmed transcription artifacts and
+# unstable Wikisource editorial markup. Disputed historical variants such as
+# 马蹄篇的“雒” remain untouched.
+SOURCE_NORMALIZATIONS = {
+    "三湌而反": "三餐而反",
+    "奏刀𬴃然": "奏刀騞然",
+    "柤■{梨}橘柚": "柤梨橘柚",
+    "由(之)[是]观之": "由是观之",
+    "吾在[于]天地之间": "吾在天地之间",
+    "知(毫)[豪]末": "知豪末",
+    "谓之义[之]徒": "谓之义之徒",
+    "随其曲(传)[傅]": "随其曲傅",
+    "从其(俗)[令]": "从其令",
+    "(巍巍)[魏魏]乎": "魏魏乎",
+    "人见其人，[物见其物。]": "人见其人，物见其物。",
+    "以天待(之)[人]": "以天待人",
+    "比于(太)[大]泽": "比于大泽",
+    "犀首[公孙衍]闻": "犀首闻",
+    "向也括[撮]而今也被发": "向也括而今也被发",
+    "以[无]有待者乎": "以有待者乎",
+    "x韲x*": "韲",
+}
+
 
 CHAPTERS = [
     (1, "逍遥游", "逍遙遊", "inner", ["逍遥", "尺度", "无用之用"],
@@ -182,9 +205,15 @@ def clean_extract(text: str) -> str:
     text = text.replace("\r\n", "\n").replace("\r", "\n")
     text = re.sub(r"一作[“「][^”」]+[”」]", "", text)
     text = re.sub(r"\[\d+\]", "", text)
+    for source, replacement in SOURCE_NORMALIZATIONS.items():
+        text = text.replace(source, replacement)
     paragraphs = []
     for line in text.splitlines():
         line = re.sub(r"[ \t]+", "", line.strip())
+        # Wikisource chapter 22 currently exposes an English glyph note as body
+        # text. Keep transcription metadata out of the reader content.
+        if line.startswith("Truecharacterresembles"):
+            continue
         if line:
             paragraphs.append(line)
     return "\n".join(paragraphs)
@@ -195,13 +224,31 @@ def source_url(page_name: str) -> str:
     return f"https://zh.wikisource.org/wiki/{slug}"
 
 
+def load_editorial_layers() -> dict[str, dict[str, object]]:
+    """Keep reviewed project copy when refreshing public-domain source text."""
+    if not OUTPUT.exists():
+        return {}
+
+    document = json.loads(OUTPUT.read_text(encoding="utf-8"))
+    preserved_keys = ("overview", "insight", "vernacularText", "glossary")
+    return {
+        chapter["id"]: {
+            key: chapter[key]
+            for key in preserved_keys
+            if key in chapter
+        }
+        for chapter in document.get("chapters", [])
+    }
+
+
 def main() -> None:
+    editorial_layers = load_editorial_layers()
     chapters = []
     for number, title, source_title, division, themes, overview, insight in CHAPTERS:
         original_text, revision = fetch_extract(source_title)
         if len(original_text) < 100:
             raise RuntimeError(f"Chapter {number} has incomplete source text")
-        chapters.append({
+        chapter = {
             "id": f"zhuangzi.chapter.{number:02d}",
             "number": number,
             "title": title,
@@ -213,7 +260,9 @@ def main() -> None:
             "estimatedMinutes": max(3, round(len(original_text) / 280)),
             "sourceURL": source_url(source_title),
             "sourceRevision": revision,
-        })
+        }
+        chapter.update(editorial_layers.get(chapter["id"], {}))
+        chapters.append(chapter)
         print(f"{number:02d} {title}: {len(original_text)} chars @ {revision}")
         time.sleep(0.08)
 

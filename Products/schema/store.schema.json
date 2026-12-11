@@ -27,7 +27,7 @@
       "required": ["type", "usBasePrice", "appleFamilySharing"],
       "properties": {
         "type": { "const": "non-consumable" },
-        "usBasePrice": { "const": "2.99" },
+        "usBasePrice": { "enum": ["2.99", "5.99"] },
         "appleFamilySharing": { "const": false }
       }
     },

@@ -67,8 +67,11 @@ the pre-connection fallback.
 ## App content declarations
 
 - Ads: No
-- App access: No login, membership, location, or other special access is
-  required. Do not provide reviewer credentials.
+- App access: No account or login is required, but chapters 6–81 are normally
+  restricted by the one-time purchase. Provide Play review with the hidden
+  full-access path: open Settings, tap the version label seven times, enter the
+  reviewer code, and tap Unlock. Retrieve the code from the local Keychain
+  service `com.rockhammerlabs.changdao.review-access`; do not commit it.
 - News app: No
 - Government app: No
 - Financial features: No
@@ -120,7 +123,7 @@ form and audit the exact uploaded AAB before submitting this answer.
 
 - Enroll in Play App Signing.
 - Sign the upload bundle with the private upload key created outside Git.
-- Upload version code `1`, version name `1.0.0`, to Internal testing first.
+- Upload version code `3`, version name `1.0.0`, to Internal testing first.
 - Add license testers before testing the purchase.
 - Keep the production rollout unpublished until purchase, restore, refund,
   offline entitlement, TalkBack, rotation/tablet, and physical-device playback

@@ -125,7 +125,7 @@ class GooglePlayPurchaseController(
                 .build(),
         ) { result, purchases ->
             if (result.responseCode == BillingClient.BillingResponseCode.OK) {
-                processPurchases(purchases, restoring = userInitiated)
+                processPurchases(purchases, restoring = userInitiated, authoritativeSnapshot = true)
             } else {
                 _state.value = _state.value.copy(
                     loading = false,
@@ -189,7 +189,7 @@ class GooglePlayPurchaseController(
         }
     }
 
-    private fun processPurchases(purchases: List<Purchase>, restoring: Boolean) {
+    private fun processPurchases(purchases: List<Purchase>, restoring: Boolean, authoritativeSnapshot: Boolean = false) {
         val purchased = purchases.firstOrNull { purchase ->
             configuration.productId in purchase.products &&
                 purchase.purchaseState == Purchase.PurchaseState.PURCHASED
@@ -198,27 +198,17 @@ class GooglePlayPurchaseController(
             configuration.productId in purchase.products &&
                 purchase.purchaseState == Purchase.PurchaseState.PENDING
         }
-        if (purchased == null) {
-            entitlements.cacheFullAccess(false)
-            _state.value = _state.value.copy(
-                unlocked = false,
-                loading = false,
-                purchasing = false,
-                message = when {
-                    pending -> PurchaseMessage.PurchasePending
-                    restoring -> PurchaseMessage.NothingToRestore
-                    else -> null
-                },
-            )
-            return
-        }
-        entitlements.cacheFullAccess(true)
-        _state.value = _state.value.copy(
-            unlocked = true,
-            loading = !purchased.isAcknowledged,
-            purchasing = false,
-            message = if (restoring) PurchaseMessage.Restored else null,
+        val next = PurchaseUpdatePolicy.apply(
+            previous = _state.value,
+            purchased = purchased != null,
+            pending = pending,
+            acknowledgementRequired = purchased?.isAcknowledged == false,
+            authoritativeSnapshot = authoritativeSnapshot,
+            restoring = restoring,
         )
+        if (purchased != null || authoritativeSnapshot) entitlements.cacheFullAccess(next.unlocked)
+        _state.value = next
+        if (purchased == null) return
         if (!purchased.isAcknowledged) acknowledge(purchased)
     }
 

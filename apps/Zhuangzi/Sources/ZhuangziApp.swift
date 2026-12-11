@@ -8,13 +8,29 @@ import ZhuangziExperience
 struct ZhuangziApp: App {
     @UIApplicationDelegateAdaptor(ZhuangziAppDelegate.self) private var appDelegate
     @Environment(\.scenePhase) private var scenePhase
+    private let narrationModel: any RemoteModelManaging
+
+    init() {
+        let bundled = BundledNarrationModelManager(bundle: .main)
+        if bundled.readyDirectory != nil {
+            narrationModel = bundled
+        } else {
+            let remote = RemoteModelManager.shared
+            ZhuangziRoot.configureNarrationTransfer(remote)
+            narrationModel = remote
+        }
+    }
 
     var body: some Scene {
         WindowGroup {
-            ZhuangziRoot()
+            ZhuangziRoot(modelManager: narrationModel)
         }
         .onChange(of: scenePhase, initial: true) { _, phase in
-            RemoteModelManager.shared.setApplicationActive(phase == .active)
+            if let bundled = narrationModel as? BundledNarrationModelManager {
+                bundled.setApplicationActive(phase == .active)
+            } else {
+                RemoteModelManager.shared.setApplicationActive(phase == .active)
+            }
         }
     }
 }

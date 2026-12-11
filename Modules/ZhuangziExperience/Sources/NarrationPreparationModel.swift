@@ -21,6 +21,7 @@ final class NarrationPreparationModel {
     var prompt: NarrationPreparationPrompt?
     private(set) var isPreparationRequested = false
     private(set) var message: String?
+    private(set) var consentState: NarrationConsentState
 
     @ObservationIgnored private let manager: any RemoteModelManaging
     @ObservationIgnored private let consent: NarrationConsentController
@@ -37,15 +38,9 @@ final class NarrationPreparationModel {
     ) {
         self.manager = manager
         self.monitor = monitor
-        let manifest = try? RemoteModelManifestLoader.load(bundle: bundle)
-        consent = NarrationConsentController(
-            key: NarrationConsentKey(
-                resourcePackID: Self.resourcePackID,
-                modelRelease: manifest?.release ?? "manifest-unavailable",
-                installedSize: manifest?.installedSize ?? 0
-            ),
-            store: UserDefaultsNarrationConsentStore(defaults: defaults, namespace: "zhuangzi")
-        )
+        let consent = Self.makeConsent(defaults: defaults, bundle: bundle)
+        self.consent = consent
+        consentState = consent.state
         monitor.pathUpdateHandler = { [weak self] path in
             let nextNetwork = Self.network(from: path)
             Task { @MainActor [weak self] in
@@ -63,10 +58,19 @@ final class NarrationPreparationModel {
 
     var statusText: String {
         if isReady { return "Narration ready" }
-        if consent.state == .notDecided || consent.state == .deferred {
+        if !hasApproval {
             return "Not prepared"
         }
-        return manager.state.statusText
+        if manager.state.canRetry { return manager.state.statusText }
+        if isWaitingForWiFi { return "Waiting for Wi-Fi" }
+        if !isPreparationRequested, manager.state.phase == .notInstalled { return "Ready to download" }
+        return message ?? manager.state.statusText
+    }
+
+    var hasApproval: Bool { consentState == .wifiApproved || consentState == .cellularApproved }
+
+    var isWaitingForWiFi: Bool {
+        !isReady && consentState == .wifiApproved && network != .wifi
     }
 
     var isReady: Bool {
@@ -75,58 +79,66 @@ final class NarrationPreparationModel {
     }
 
     var downloadSizeText: String {
-        ByteCountFormatter.string(
+        guard consent.key.installedSize > 0 else { return "" }
+        // The approved edition transfers an asset pack once, before it can be used offline.
+        return ByteCountFormatter.string(
             fromByteCount: consent.key.installedSize,
             countStyle: .file
         )
     }
 
+    func recognizeInstalledModel() async {
+        await (manager as? RemoteModelManager)?.recognizeInstalledModel()
+    }
+
+    static func configureTransfer(_ manager: any RemoteModelManaging) {
+        let consent = makeConsent(defaults: .standard, bundle: .main)
+        manager.setAllowsCellularAccess(consent.state == .cellularApproved)
+    }
+
     func requestPreparation(trigger: NarrationPreparationTrigger) {
         isPreparationRequested = true
         message = nil
-        apply(consent.action(for: trigger, network: network, isReady: isReady))
+        apply(consent.action(for: trigger, network: network, isReady: isReady), mayPrompt: true)
     }
 
     func approveWiFiOnly() {
         consent.approveWiFi()
+        consentState = consent.state
         manager.setAllowsCellularAccess(false)
         prompt = nil
-        if network == .wifi {
-            manager.startIfNeeded()
-        } else {
-            message = "Narration will begin preparing when Wi-Fi is available."
-        }
+        resumeIfAllowed()
     }
 
     func approveCellular() {
         consent.approveCellular()
+        consentState = consent.state
         manager.setAllowsCellularAccess(true)
         prompt = nil
-        if network == .offline {
-            message = "Narration will begin preparing when a network is available."
-        } else {
-            manager.startIfNeeded()
-        }
+        resumeIfAllowed()
     }
 
     func deferPreparation() {
-        consent.deferPreparation()
+        if prompt != .cellularUpgrade { consent.deferPreparation() }
+        consentState = consent.state
         prompt = nil
         isPreparationRequested = false
         message = nil
     }
 
-    func retry() {
-        manager.retry()
-    }
-
     private func networkDidChange(_ nextNetwork: NarrationNetwork) {
+        guard network != nextNetwork else { return }
         network = nextNetwork
-        guard isPreparationRequested else { return }
-        apply(consent.action(for: .resume, network: nextNetwork, isReady: isReady))
+        guard hasApproval, isPreparationRequested, prompt == nil else { return }
+        resumeIfAllowed()
     }
 
-    private func apply(_ action: NarrationPreparationAction) {
+    private func resumeIfAllowed() {
+        message = nil
+        apply(consent.action(for: .resume, network: network, isReady: isReady), mayPrompt: false)
+    }
+
+    private func apply(_ action: NarrationPreparationAction, mayPrompt: Bool) {
         switch action {
         case .idle:
             break
@@ -139,13 +151,30 @@ final class NarrationPreparationModel {
             case .offline: .initialOffline
             }
         case .startOrResume:
-            manager.setAllowsCellularAccess(consent.state == .cellularApproved)
-            manager.startIfNeeded()
+            manager.setAllowsCellularAccess(consentState == .cellularApproved)
+            if manager.state.canRetry {
+                if mayPrompt { manager.retry() }
+            } else {
+                manager.startIfNeeded()
+            }
         case .pauseForCellularConsent:
-            prompt = .cellularUpgrade
+            message = "Waiting for Wi-Fi"
+            if mayPrompt { prompt = .cellularUpgrade }
         case .waitForNetwork:
-            message = "Waiting for a network connection."
+            message = isWaitingForWiFi ? "Waiting for Wi-Fi" : "Waiting for a connection"
         }
+    }
+
+    private static func makeConsent(defaults: UserDefaults, bundle: Bundle) -> NarrationConsentController {
+        let manifest = try? RemoteModelManifestLoader.load(bundle: bundle)
+        return NarrationConsentController(
+            key: NarrationConsentKey(
+                resourcePackID: resourcePackID,
+                modelRelease: manifest?.release ?? "manifest-unavailable",
+                installedSize: manifest?.installedSize ?? 0
+            ),
+            store: UserDefaultsNarrationConsentStore(defaults: defaults, namespace: "zhuangzi")
+        )
     }
 
     private static var resourcePackID: ResourcePackID {

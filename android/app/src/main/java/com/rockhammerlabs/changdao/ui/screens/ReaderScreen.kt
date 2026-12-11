@@ -2,6 +2,7 @@ package com.rockhammerlabs.changdao.ui.screens
 
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Pause
@@ -50,7 +52,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -86,6 +92,7 @@ fun ReaderScreen(
     val scope = rememberCoroutineScope()
     var refreshing by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
+    val readingModeSwipeThreshold = with(LocalDensity.current) { 56.dp.toPx() }
 
     Scaffold(
         topBar = {
@@ -146,7 +153,30 @@ fun ReaderScreen(
                             }
                         }
                     },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag(ReaderContentTestTag)
+                        .pointerInput(accessible, model.readingMode, readingModeSwipeThreshold) {
+                            if (!accessible) return@pointerInput
+                            var totalHorizontalDrag = 0f
+                            detectHorizontalDragGestures(
+                                onDragStart = { totalHorizontalDrag = 0f },
+                                onHorizontalDrag = { _, dragAmount ->
+                                    totalHorizontalDrag += dragAmount
+                                },
+                                onDragCancel = { totalHorizontalDrag = 0f },
+                                onDragEnd = {
+                                    val nextMode = readingModeAfterSwipe(
+                                        current = model.readingMode,
+                                        horizontalDrag = totalHorizontalDrag,
+                                        threshold = readingModeSwipeThreshold,
+                                    )
+                                    if (nextMode != model.readingMode) {
+                                        model.changeReadingMode(nextMode)
+                                    }
+                                },
+                            )
+                        },
                 ) {
                     LazyColumn(
                         state = listState,
@@ -215,13 +245,29 @@ private fun ReadingModeSwitcher(mode: ReadingMode, onChange: (ReadingMode) -> Un
             val selected = mode == item
             Text(
                 stringResource(if (item == ReadingMode.Text) R.string.text_mode else R.string.interpretation_mode),
-                modifier = Modifier.clickable { onChange(item) }.padding(horizontal = 18.dp, vertical = 8.dp),
+                modifier = Modifier
+                    .selectable(
+                        selected = selected,
+                        role = Role.Tab,
+                        onClick = { onChange(item) },
+                    )
+                    .padding(horizontal = 18.dp, vertical = 8.dp),
                 color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
             )
         }
     }
     HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f))
+}
+
+internal fun readingModeAfterSwipe(
+    current: ReadingMode,
+    horizontalDrag: Float,
+    threshold: Float,
+): ReadingMode = when {
+    horizontalDrag <= -threshold -> ReadingMode.Interpretation
+    horizontalDrag >= threshold -> ReadingMode.Text
+    else -> current
 }
 
 @Composable
@@ -408,7 +454,7 @@ private fun LockedChapter(model: ChangDaoViewModel, chapter: Chapter, billing: B
                 Text(stringResource(R.string.purchase_description))
                 Button(
                     onClick = { activity?.let(model::purchase) },
-                    enabled = activity != null && billing.productAvailable,
+                    enabled = activity != null && billing.canPurchase,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(stringResource(R.string.unlock_full_book_price, billing.price))
@@ -416,10 +462,28 @@ private fun LockedChapter(model: ChangDaoViewModel, chapter: Chapter, billing: B
                 OutlinedButton(onClick = model::restorePurchases, modifier = Modifier.fillMaxWidth()) {
                     Text(stringResource(R.string.restore_purchases))
                 }
+                if (!billing.connected && !billing.loading && billing.message == null) {
+                    Text(
+                        stringResource(R.string.billing_connect_to_play),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                billing.message?.let { message ->
+                    Text(
+                        message,
+                        color = if (billing.messageIsError) {
+                            MaterialTheme.colorScheme.error
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                    )
+                }
             }
         }
     }
 }
+
+internal const val ReaderContentTestTag = "reader-content"
 
 @Composable
 private fun ReaderFooter(

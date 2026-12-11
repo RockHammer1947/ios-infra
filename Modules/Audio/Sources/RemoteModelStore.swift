@@ -66,6 +66,11 @@ public actor RemoteModelStore {
         installedMarkerURL = installedDirectory.appendingPathComponent("installed.json", isDirectory: false)
     }
 
+    /// Recognizes an existing installation without preparing a transfer.
+    func existingInstallation() throws -> URL? {
+        try hasValidInstalledMarker() ? installedDirectory : nil
+    }
+
     /// Reconstructs durable state from verified files, so no in-memory download
     /// progress is required after the app process is killed.
     public func scan() throws -> RemoteModelStoreState {

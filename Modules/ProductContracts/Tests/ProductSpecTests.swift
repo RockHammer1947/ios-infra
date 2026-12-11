@@ -4,6 +4,16 @@ import Testing
 
 @Suite("Product spec")
 struct ProductSpecTests {
+    @Test("Explicitly disabled analytics transport decodes")
+    func disabledAnalyticsTransport() throws {
+        let json = Self.json
+            .replacingOccurrences(of: "\"transport\": \"unconfigured\"", with: "\"transport\": \"disabled\"")
+            .replacingOccurrences(of: "\"enabledByDefault\": true", with: "\"enabledByDefault\": false")
+        let spec = try JSONDecoder().decode(ProductSpec.self, from: Data(json.utf8))
+        #expect(spec.analytics.transport == .disabled)
+        #expect(spec.analytics.enabledByDefault == false)
+    }
+
     @Test("Zhuangzi-shaped product spec decodes and validates")
     func decodes() throws {
         let spec = try JSONDecoder().decode(ProductSpec.self, from: Data(Self.json.utf8))

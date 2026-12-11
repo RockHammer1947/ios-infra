@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
@@ -78,7 +79,7 @@ class MeloSpeechController(
     init {
         modelStateJob = scope.launch {
             models.state.collectLatest { download ->
-                _state.value = _state.value.copy(modelDownload = download)
+                _state.update { it.copy(modelDownload = download) }
                 if (download.ready) {
                     pendingModelSpeech.takeWhenReadyIf { pending ->
                         playbackForeground && isPendingContextCurrent(pending)
@@ -125,21 +126,21 @@ class MeloSpeechController(
                 }
                 pauseRequested = true
                 audioTrack?.pause()
-                _state.value = _state.value.copy(phase = SpeechPhase.Paused)
+                _state.update { it.copy(phase = SpeechPhase.Paused) }
             }
             SpeechPhase.Playing -> {
                 pauseRequested = true
                 audioTrack?.pause()
-                _state.value = _state.value.copy(phase = SpeechPhase.Paused)
+                _state.update { it.copy(phase = SpeechPhase.Paused) }
             }
             SpeechPhase.Paused -> {
                 pauseRequested = false
                 val track = audioTrack
                 if (track == null) {
-                    _state.value = _state.value.copy(phase = SpeechPhase.Loading)
+                    _state.update { it.copy(phase = SpeechPhase.Loading) }
                 } else {
                     track.play()
-                    _state.value = _state.value.copy(phase = SpeechPhase.Playing)
+                    _state.update { it.copy(phase = SpeechPhase.Playing) }
                 }
             }
             else -> Unit
@@ -155,7 +156,7 @@ class MeloSpeechController(
     override fun selectVoice(id: String): Boolean {
         if (voices.none { it.id == id }) return false
         selectedVoiceId = id
-        _state.value = _state.value.copy(selectedVoiceId = id)
+        _state.update { it.copy(selectedVoiceId = id) }
         return true
     }
 
@@ -377,7 +378,7 @@ class MeloSpeechController(
             var framesQueued = 0L
             val progress = launch(Dispatchers.Default) {
                 while (isActive && epoch == generation.get()) {
-                    publishProgress(track, timeline)
+                    publishProgress(epoch, track, timeline)
                     delay(40)
                 }
             }
@@ -400,12 +401,17 @@ class MeloSpeechController(
                 framesQueued = item.endFrame
                 var offset = 0
                 while (offset < segment.samples.size) {
+                    // A blocking AudioTrack write may return zero when pause
+                    // interrupts it. Keep its offset and wait for resume rather
+                    // than turning a deliberate pause into a playback error.
+                    while (pauseRequested) delay(25)
                     val written = track.write(
                         segment.samples,
                         offset,
                         minOf(AudioWriteFrames, segment.samples.size - offset),
                         AudioTrack.WRITE_BLOCKING,
                     )
+                    if (written == 0 && pauseRequested) continue
                     check(written > 0) { "AudioTrack write failed: $written" }
                     offset += written
                 }
@@ -421,7 +427,7 @@ class MeloSpeechController(
         joinAll(producer, consumer)
     }
 
-    private fun publishProgress(track: AudioTrack, timeline: List<TimelineItem>) {
+    private fun publishProgress(epoch: Int, track: AudioTrack, timeline: List<TimelineItem>) {
         val frame = playbackFrames(track)
         val item = synchronized(timeline) {
             timeline.firstOrNull { frame in it.startFrame until it.endFrame }
@@ -430,11 +436,15 @@ class MeloSpeechController(
         val fraction = if (frame >= item.endFrame) 1f else {
             (frame - item.startFrame).toFloat() / (item.endFrame - item.startFrame).coerceAtLeast(1).toFloat()
         }
-        _state.value = _state.value.copy(
-            segmentIndex = item.segmentIndex,
-            rangeStart = 0,
-            rangeEnd = (item.textLength * fraction.coerceIn(0f, 1f)).toInt(),
-        )
+        // Progress and controls run on different dispatchers. Copying a captured
+        // value can resurrect Playing after pause, or old ranges after stop.
+        _state.update { current ->
+            if (epoch != generation.get()) current else current.copy(
+                segmentIndex = item.segmentIndex,
+                rangeStart = 0,
+                rangeEnd = (item.textLength * fraction.coerceIn(0f, 1f)).toInt(),
+            )
+        }
     }
 
     private fun newAudioTrack(sampleRate: Int): AudioTrack {

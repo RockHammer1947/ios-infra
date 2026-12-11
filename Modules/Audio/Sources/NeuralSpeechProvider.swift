@@ -15,6 +15,8 @@ public protocol NeuralTTSEngine: AnyObject {
     /// This drives the reader's progressive text highlight.
     var onSegmentProgress: (@MainActor (Double) -> Void)? { get set }
     var isPaused: Bool { get }
+    /// A failed sentence may advance the progress bar, but is not evidence of a full listen.
+    var skippedAudioInThisRequest: Bool { get }
     /// False when playback could not start (e.g. the audio engine failed) —
     /// the caller must reset its state instead of showing a zombie "playing".
     @discardableResult
@@ -22,6 +24,10 @@ public protocol NeuralTTSEngine: AnyObject {
     func pause()
     func resume()
     func stop()
+}
+
+extension NeuralTTSEngine {
+    public var skippedAudioInThisRequest: Bool { false }
 }
 
 /// Fallback engine for destinations without the sherpa-onnx xcframework
@@ -129,6 +135,7 @@ public final class NeuralSpeechProvider {
     #endif
 
     public var isPaused: Bool { engine.isPaused }
+    var skippedAudioInThisRequest: Bool { engine.skippedAudioInThisRequest }
 
     @discardableResult
     public func speak(request: SpeechRequest, from startIndex: Int, rateScale: Double) -> Bool {

@@ -16,6 +16,8 @@ public final class VoiceAudition {
     @ObservationIgnored private let modelManager: (any RemoteModelManaging)?
     @ObservationIgnored private var modelObserver: UUID?
     @ObservationIgnored private var pendingVoice: TTSVoice?
+    @ObservationIgnored private var pendingLanguage: TTSLanguage?
+    @ObservationIgnored private var pendingSampleText: String?
 
     public init(modelManager: (any RemoteModelManaging)? = nil) {
         #if os(iOS)
@@ -48,7 +50,11 @@ public final class VoiceAudition {
 
         /// Synthesize and play `voice` reading the language's sample line.
         /// Tapping the voice that's already playing stops it instead.
-        public func toggle(_ voice: TTSVoice, language: TTSLanguage) {
+        public func toggle(
+            _ voice: TTSVoice,
+            language: TTSLanguage,
+            sampleText: String? = nil
+        ) {
             if playingVoiceID == voice.id {
                 stop()
                 return
@@ -58,21 +64,29 @@ public final class VoiceAudition {
                   modelManager?.readyDirectory != nil
             else {
                 pendingVoice = voice
+                pendingLanguage = language
+                pendingSampleText = sampleText
                 playingVoiceID = voice.id
                 isWaitingForModel = true
                 modelManager?.startIfNeeded()
                 return
             }
-            beginSynthesis(voice, language: language)
+            beginSynthesis(voice, language: language, sampleText: sampleText)
         }
 
-        private func beginSynthesis(_ voice: TTSVoice, language: TTSLanguage) {
+        private func beginSynthesis(
+            _ voice: TTSVoice,
+            language: TTSLanguage,
+            sampleText: String? = nil
+        ) {
             guard let modelDirectory = modelManager?.readyDirectory else { return }
             epoch += 1
             let epoch = epoch
             playingVoiceID = voice.id
             isWaitingForModel = false
             pendingVoice = nil
+            pendingLanguage = nil
+            pendingSampleText = nil
             // The audition needs the synthesizer now — pause background fill.
             Task { await SynthesisScheduler.shared.auditionStarted() }
 
@@ -81,7 +95,7 @@ public final class VoiceAudition {
             try? session.setActive(true)
 
             let synthesizer = MeloSynthesizerCache.synthesizer(for: modelDirectory)
-            let text = TTSVoice.sampleText(for: language)
+            let text = sampleText ?? TTSVoice.sampleText(for: language)
             Task { [weak self] in
                 guard let audio = try? await synthesizer.generate(
                     text: text, speakerID: voice.sid, speed: 1.0
@@ -100,6 +114,8 @@ public final class VoiceAudition {
             audioEngine.stop()
             playingVoiceID = nil
             pendingVoice = nil
+            pendingLanguage = nil
+            pendingSampleText = nil
             isWaitingForModel = false
             if wasActive {
                 Task { await SynthesisScheduler.shared.auditionEnded() }
@@ -143,16 +159,17 @@ public final class VoiceAudition {
             guard isWaitingForModel else { return }
             guard modelDownloadState.phase == .ready,
                   modelManager?.isApplicationActive != false,
-                  let voice = pendingVoice
+                  let voice = pendingVoice,
+                  let language = pendingLanguage
             else { return }
-            beginSynthesis(voice, language: .en)
+            beginSynthesis(voice, language: language, sampleText: pendingSampleText)
         }
 
         public func retryModelDownload() {
             modelManager?.retry()
         }
     #else
-        public func toggle(_: TTSVoice, language _: TTSLanguage) {}
+        public func toggle(_: TTSVoice, language _: TTSLanguage, sampleText _: String? = nil) {}
         public func stop() {}
         public func retryModelDownload() { modelManager?.retry() }
         private func modelStateChanged() {}

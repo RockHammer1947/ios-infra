@@ -32,6 +32,7 @@ struct RemoteModelTransferDescriptor: Codable, Equatable, Hashable, Sendable {
     func request(allowsCellularAccess: Bool = true) -> URLRequest {
         var request = URLRequest(url: remoteURL)
         request.allowsCellularAccess = allowsCellularAccess
+        request.allowsExpensiveNetworkAccess = allowsCellularAccess
         request.httpMethod = "GET"
         request.setValue("bytes=\(offset)-\(offset + size - 1)", forHTTPHeaderField: "Range")
         request.setValue("application/octet-stream", forHTTPHeaderField: "Accept")
@@ -104,6 +105,7 @@ protocol RemoteModelTransferDriving: AnyObject {
     func restoredTransfers() async -> [RemoteModelRestoredTransfer]
     func start(_ descriptor: RemoteModelTransferDescriptor)
     func cancel(taskIdentifier: Int)
+    func cancelWaitingWiFiOnlyTask(for descriptor: RemoteModelTransferDescriptor) async -> Bool
 }
 
 enum RemoteModelBackgroundSession {

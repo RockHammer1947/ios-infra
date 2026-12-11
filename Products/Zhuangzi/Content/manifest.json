@@ -3,9 +3,9 @@
   "schemaVersion": 1,
   "productId": "zhuangzi",
   "workId": "zhuangzi",
-  "contentRevision": "zh-master-review-1",
-  "editorialStatus": "chinese-master-review",
-  "releaseReady": false,
+  "contentRevision": "publisher-approved-2026-11-06",
+  "editorialStatus": "publisher-approved",
+  "releaseReady": true,
   "defaultLocale": "en-US",
   "internalMasterLocale": "zh-Hans",
   "releaseLocales": [
