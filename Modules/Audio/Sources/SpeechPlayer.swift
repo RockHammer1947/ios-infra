@@ -2,7 +2,7 @@ import AVFoundation
 import Observation
 
 /// Reads chapter text aloud and exposes play, pause, resume, stop, and progress.
-/// Playback identity is (chapter, mode), with separate caches and resume points.
+/// Whole chapters and individual passages keep separate caches and resume points.
 /// Synthesis starts only after the signed remote model is atomically installed;
 /// the provider is rebuilt when the content language or installed model changes.
 /// Progress persists after each segment and clears on completion.
@@ -18,6 +18,9 @@ public final class SpeechPlayer {
     /// Which chapter/text is loaded, if any.
     public private(set) var chapterNumber: Int?
     public private(set) var mode: ReadingMode?
+    public private(set) var passageID: Int?
+    /// A final audio buffer actually played. Stop, pause and preparation never emit this.
+    @ObservationIgnored public var onReadingFinished: ((Int, ReadingMode, Int?, TTSLanguage) -> Void)?
     /// Segments spoken so far, and the total queued — drives `progress`.
     public private(set) var spokenCount = 0
     public private(set) var totalCount = 0
@@ -82,21 +85,21 @@ public final class SpeechPlayer {
     }
 
     public func isActive(chapter: Int) -> Bool { chapterNumber == chapter }
-    public func isActive(chapter: Int, mode: ReadingMode) -> Bool {
-        chapterNumber == chapter && self.mode == mode
+    public func isActive(chapter: Int, mode: ReadingMode, passageID: Int? = nil) -> Bool {
+        chapterNumber == chapter && self.mode == mode && self.passageID == passageID
     }
 
     /// A saved part-way point for this reading, if any — the UI uses it to
     /// offer 继续播放 vs 从头开始 before calling `start`.
-    public func savedProgress(chapter: Int, mode: ReadingMode) -> (spoken: Int, total: Int)? {
-        PlaybackProgress.saved(chapter: chapter, mode: mode)
+    public func savedProgress(chapter: Int, mode: ReadingMode, passageID: Int? = nil) -> (spoken: Int, total: Int)? {
+        PlaybackProgress.saved(chapter: chapter, mode: mode, passageID: passageID)
     }
 
     /// Quietly prepare a short opening runway for the chapter currently on
     /// screen. This is deliberately bounded (three English segments, two
     /// Chinese) so an older phone gets faster first audio without spending
     /// minutes synthesizing an entire chapter and thermally throttling itself.
-    public func prepare(chapter: Int, mode: ReadingMode, lines: [String]) {
+    public func prepare(chapter: Int, mode: ReadingMode, lines: [String], passageID: Int? = nil) {
         guard !isPlaying, !isPreparing else { return }
         let segments = SpeechScript.segments(from: lines)
         guard !segments.isEmpty else { return }
@@ -113,7 +116,8 @@ public final class SpeechPlayer {
                 mode: mode,
                 language: providerLanguage,
                 voice: .selected(for: providerLanguage),
-                segments: segments
+                segments: segments,
+                modelDirectory: modelManager?.readyDirectory, passageID: passageID
             )
             let count = providerLanguage == .en ? 3 : 2
             Task { await SynthesisScheduler.shared.prefetch(request, count: count) }
@@ -121,8 +125,8 @@ public final class SpeechPlayer {
     }
 
     /// Primary control: start this reading, or pause/resume if it's already loaded.
-    public func toggle(chapter: Int, mode: ReadingMode, lines: [String], startIndex: Int = 0) {
-        if isActive(chapter: chapter, mode: mode) {
+    public func toggle(chapter: Int, mode: ReadingMode, lines: [String], startIndex: Int = 0, passageID: Int? = nil) {
+        if isActive(chapter: chapter, mode: mode, passageID: passageID) {
             if isWaitingForModel {
                 if modelDownloadState.phase == .ready {
                     _ = startPendingPlaybackIfReady(requiresApplicationActive: false)
@@ -134,13 +138,13 @@ public final class SpeechPlayer {
             if isPlaying { pause(); return }
             if provider?.isPaused == true { resume(); return }
         }
-        start(chapter: chapter, mode: mode, lines: lines, startIndex: startIndex)
+        start(chapter: chapter, mode: mode, lines: lines, startIndex: startIndex, passageID: passageID)
     }
 
-    public func start(chapter: Int, mode: ReadingMode, lines: [String], startIndex: Int = 0) {
+    public func start(chapter: Int, mode: ReadingMode, lines: [String], startIndex: Int = 0, passageID: Int? = nil) {
         let segments = SpeechScript.segments(from: lines)
         guard !segments.isEmpty else { return }
-        start(chapter: chapter, mode: mode, segments: segments, startIndex: startIndex)
+        start(chapter: chapter, mode: mode, segments: segments, startIndex: startIndex, passageID: passageID)
     }
 
     /// Persist a new voice and apply it immediately when a reading is active.
@@ -152,15 +156,16 @@ public final class SpeechPlayer {
         guard isPlaying, let chapterNumber, let mode, !loadedSegments.isEmpty else { return }
         let segments = loadedSegments
         let startIndex = spokenCount
-        start(chapter: chapterNumber, mode: mode, segments: segments, startIndex: startIndex)
+        start(chapter: chapterNumber, mode: mode, segments: segments, startIndex: startIndex, passageID: passageID)
     }
 
     private func start(
-        chapter: Int, mode: ReadingMode, segments: [String], startIndex: Int
+        chapter: Int, mode: ReadingMode, segments: [String], startIndex: Int, passageID: Int?
     ) {
         stop()
         chapterNumber = chapter
         self.mode = mode
+        self.passageID = passageID
         loadedSegments = segments
         loadedVoiceID = TTSVoice.selected(for: providerLanguage).id
         totalCount = segments.count
@@ -173,7 +178,7 @@ public final class SpeechPlayer {
                 chapter: chapter,
                 mode: mode,
                 segments: segments,
-                startIndex: spokenCount
+                startIndex: spokenCount, passageID: passageID
             )
             isWaitingForModel = true
             isPlaying = false
@@ -181,7 +186,7 @@ public final class SpeechPlayer {
             return
         }
         beginPlayback(
-            PendingPlayback(chapter: chapter, mode: mode, segments: segments, startIndex: spokenCount)
+            PendingPlayback(chapter: chapter, mode: mode, segments: segments, startIndex: spokenCount, passageID: passageID)
         )
     }
 
@@ -193,7 +198,8 @@ public final class SpeechPlayer {
             mode: pending.mode,
             language: providerLanguage,
             voice: .selected(for: providerLanguage),
-            segments: pending.segments
+            segments: pending.segments,
+            modelDirectory: modelManager?.readyDirectory, passageID: pending.passageID
         )
         chapterNumber = pending.chapter
         mode = pending.mode
@@ -218,6 +224,7 @@ public final class SpeechPlayer {
             currentSegmentProgress = 0
             chapterNumber = nil
             self.mode = nil
+            passageID = nil
             isPreparing = false
             return
         }
@@ -237,7 +244,7 @@ public final class SpeechPlayer {
         if loadedVoiceID != voice.id,
            let chapterNumber, let mode, !loadedSegments.isEmpty {
             let segments = loadedSegments
-            start(chapter: chapterNumber, mode: mode, segments: segments, startIndex: spokenCount)
+            start(chapter: chapterNumber, mode: mode, segments: segments, startIndex: spokenCount, passageID: passageID)
             return
         }
         guard let provider else {
@@ -263,6 +270,7 @@ public final class SpeechPlayer {
         currentSegmentProgress = 0
         chapterNumber = nil
         mode = nil
+        passageID = nil
     }
 
     /// Rebuild the provider when the content language changed, so the engine
@@ -350,6 +358,9 @@ public final class SpeechPlayer {
         currentSegmentProgress = 0
         persistProgress()
         if spokenCount >= totalCount, totalCount > 0 {
+            if provider?.skippedAudioInThisRequest == false, let chapterNumber, let mode {
+                onReadingFinished?(chapterNumber, mode, passageID, providerLanguage)
+            }
             // Natural completion: fully stop — halts the audio engine (battery),
             // clears the resume point, and frees the scheduler's active slot so
             // the idle-time filler can run. The bar disappears with it.
@@ -375,7 +386,7 @@ public final class SpeechPlayer {
         guard let chapterNumber, let mode, totalCount > 0 else { return }
         PlaybackProgress.update(
             chapter: chapterNumber, mode: mode, language: providerLanguage,
-            spoken: spokenCount, total: totalCount
+            spoken: spokenCount, total: totalCount, passageID: passageID
         )
     }
 
@@ -392,5 +403,6 @@ public final class SpeechPlayer {
         let mode: ReadingMode
         let segments: [String]
         let startIndex: Int
+        let passageID: Int?
     }
 }

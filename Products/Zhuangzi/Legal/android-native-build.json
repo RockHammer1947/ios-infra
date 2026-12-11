@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "product": "zhuangzi",
+  "version": "1.13.4-noespeak1",
+  "sourceCommit": "142807252687d81b40d6315f23470a1512a00de3",
+  "upstreamAARSHA256": "03f9c4df965f21c71269365a7951a7f23b5696fddd093fa318c80d65550ab780",
+  "onnxRuntimeZIP_SHA256": "a78f303a26b5e75c84c8b2a97fa2ddb400b2d1b5e069bec19aa229ccd3597fdb",
+  "patchSHA256": "466c01a1622f9c745c7cce0d658752e1bf2c967e9afd7feab47ed7d14c8d24a8",
+  "ndkRevision": "Pkg.Desc = Android NDK\nPkg.Revision = 30.0.16248370\nPkg.BaseRevision = 30.0.16248370\nPkg.ReleaseName = r30\n",
+  "abis": {
+    "arm64-v8a": {
+      "libraries": {
+        "libsherpa-onnx-jni.so": "0c46c8290e471ec23f96a58350feeedffbf86c234bf30d683ea36ff1cca28699",
+        "libonnxruntime.so": "994848008526a934dfb579ac773b00e5867929234852b061005d45aacaee9533"
+      },
+      "definedEspeakSymbols": 0,
+      "ttsJNI": true,
+      "meloFrontend": true,
+      "loadAlignmentBytes": 16384
+    },
+    "armeabi-v7a": {
+      "libraries": {
+        "libsherpa-onnx-jni.so": "a32681dda6cf667248e7e3d2ad3e87594c2598151fe88c2e9918e8b16377eaee",
+        "libonnxruntime.so": "d3699d357f763d31829e4b4bbb4fcb70ee4893f798e5b7f6070fb6ca9543eda9"
+      },
+      "definedEspeakSymbols": 0,
+      "ttsJNI": true,
+      "meloFrontend": true,
+      "loadAlignmentBytes": 16384
+    },
+    "x86": {
+      "libraries": {
+        "libsherpa-onnx-jni.so": "1b023ae8d7791edbbbfafc3e3e1068efe45d72bf98c5bb6ee9874c12cbbb9717",
+        "libonnxruntime.so": "eb674341f058a40b99173c32af13811c2d7cb212a33fa29cb24b2fe7217b02e6"
+      },
+      "definedEspeakSymbols": 0,
+      "ttsJNI": true,
+      "meloFrontend": true,
+      "loadAlignmentBytes": 16384
+    },
+    "x86_64": {
+      "libraries": {
+        "libsherpa-onnx-jni.so": "0cad2a7681615c7bec040f0622ffee825c4cdbae1dc43f813f1e15198cb9f273",
+        "libonnxruntime.so": "7144a2015ce495677420b287cef908eb3d379e09913b5e715aa48826b2080f2d"
+      },
+      "definedEspeakSymbols": 0,
+      "ttsJNI": true,
+      "meloFrontend": true,
+      "loadAlignmentBytes": 16384
+    }
+  },
+  "javaAPISHA256": "3f85f83d0dd325aa19f29f76f27d711e23b130e31ff274924f4f7c2b27e50fec",
+  "aarSHA256": "c3dd8c99b56aa0e9d3e8606a46116fc690408e024668f79236518a6738d70589",
+  "validationScope": "native build and packaging only; channel runtime and purchases pending"
+}

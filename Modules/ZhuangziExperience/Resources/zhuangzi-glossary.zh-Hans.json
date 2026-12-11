@@ -1,0 +1,4059 @@
+{
+  "schemaVersion": 1,
+  "locale": "zh-Hans",
+  "chapters": [
+    {
+      "chapterID": "zhuangzi.chapter.01",
+      "entries": [
+        {
+          "id": "zz-01-rare-3c32e946",
+          "term": "锺鼓",
+          "pinyin": "zhōng gǔ",
+          "definition": "钟鼓之声，泛指乐器奏出的音乐；“锺”是“钟”的古字形。"
+        }
+      ]
+    },
+    {
+      "chapterID": "zhuangzi.chapter.02",
+      "entries": [
+        {
+          "id": "zz-02-ziqi",
+          "term": "子綦",
+          "pinyin": "zǐ qí",
+          "definition": "南郭子綦，本篇开头进入忘我状态的人。"
+        },
+        {
+          "id": "zz-02-liaoliao",
+          "term": "翏翏",
+          "pinyin": "liáo liáo",
+          "definition": "形容长风吹过孔窍时高远悠长的声音。"
+        },
+        {
+          "id": "zz-02-chuiwan",
+          "term": "吹万",
+          "pinyin": "chuī wàn",
+          "definition": "风吹万种孔窍，使各自发出不同声响。"
+        },
+        {
+          "id": "zz-02-chengxin",
+          "term": "成心",
+          "pinyin": "chéng xīn",
+          "definition": "已经形成并被自己奉为标准的偏执成见。"
+        },
+        {
+          "id": "zz-02-daoshu",
+          "term": "道枢",
+          "pinyin": "dào shū",
+          "definition": "道的枢纽；不固守彼此一端而回应变化的位置。"
+        },
+        {
+          "id": "zz-02-zhaosan",
+          "term": "朝三",
+          "pinyin": "zhāo sān",
+          "definition": "狙公分橡子的寓言，说明名目变化会牵动喜怒。"
+        },
+        {
+          "id": "zz-02-danan",
+          "term": "黮暗",
+          "pinyin": "dǎn àn",
+          "definition": "昏暗不明；这里指人的认识受立场遮蔽。"
+        },
+        {
+          "id": "zz-02-tianni",
+          "term": "天倪",
+          "pinyin": "tiān ní",
+          "definition": "自然形成的分际，也指顺应万物变化的尺度。"
+        },
+        {
+          "id": "zz-02-wangliang",
+          "term": "罔两",
+          "pinyin": "wǎng liǎng",
+          "definition": "影子外围的淡影，古人也称影外之影。"
+        },
+        {
+          "id": "zz-02-ququran",
+          "term": "蘧蘧然",
+          "pinyin": "qú qú rán",
+          "definition": "惊醒后清楚分辨自身形貌的样子。"
+        },
+        {
+          "id": "zz-02-rare-af2fd0b0",
+          "term": "怒呺",
+          "pinyin": "nù xiāo",
+          "definition": "风穿过众多孔窍时发出的猛烈号叫声。"
+        },
+        {
+          "id": "zz-02-rare-ea239022",
+          "term": "畏隹",
+          "pinyin": "wēi cuī",
+          "definition": "形容山林高低盘曲、起伏不平的样子。"
+        },
+        {
+          "id": "zz-02-rare-afcc4d3f",
+          "term": "枅",
+          "pinyin": "jī",
+          "definition": "柱头承托横木的部件；此处用来比拟树洞的形状。"
+        },
+        {
+          "id": "zz-02-rare-600bb5dc",
+          "term": "謞者",
+          "pinyin": "hè zhě",
+          "definition": "形容树洞受风后发出的尖厉声。"
+        },
+        {
+          "id": "zz-02-rare-b21f4a10",
+          "term": "譹者",
+          "pinyin": "háo zhě",
+          "definition": "形容树洞受风后发出的号叫声。"
+        },
+        {
+          "id": "zz-02-rare-875bf69e",
+          "term": "宎者",
+          "pinyin": "yǎo zhě",
+          "definition": "形容树洞受风后发出的幽深声响。"
+        },
+        {
+          "id": "zz-02-rare-0aecbdc6",
+          "term": "虑叹变慹",
+          "pinyin": "lǜ tàn biàn zhí",
+          "definition": "忧虑、叹息、反复变化而畏缩，是心绪纷乱的几种状态。"
+        },
+        {
+          "id": "zz-02-rare-37b29019",
+          "term": "苶然",
+          "pinyin": "nié rán",
+          "definition": "疲倦困顿、精神不振的样子。"
+        },
+        {
+          "id": "zz-02-rare-412b29e7",
+          "term": "鷇音",
+          "pinyin": "kòu yīn",
+          "definition": "刚孵出的小鸟发出的声音，比喻未经成见裁定的自然之声。"
+        },
+        {
+          "id": "zz-02-rare-04053c3b",
+          "term": "恢恑憰怪",
+          "pinyin": "huī guǐ jué guài",
+          "definition": "广大奇异、变化诡谲，超出日常分别的状态。"
+        },
+        {
+          "id": "zz-02-rare-c9019e72",
+          "term": "赋芧",
+          "pinyin": "fù xù",
+          "definition": "分给橡子；“芧”在这里指橡子。"
+        },
+        {
+          "id": "zz-02-rare-1540072f",
+          "term": "不嗛",
+          "pinyin": "bù qiǎn",
+          "definition": "不以刻意谦抑的姿态示人；“嗛”有谦退之意。"
+        },
+        {
+          "id": "zz-02-rare-c45659b1",
+          "term": "不忮",
+          "pinyin": "bù zhì",
+          "definition": "不逞强伤人，也不因嫉妒而害人。"
+        },
+        {
+          "id": "zz-02-rare-e4bb2803",
+          "term": "䲡然",
+          "pinyin": "qiū rán",
+          "definition": "像泥鳅一般局促于水中的样子，此处反问生命岂能只安于一处。"
+        },
+        {
+          "id": "zz-02-rare-b30541c3",
+          "term": "蝍蛆",
+          "pinyin": "jí jū",
+          "definition": "古人所说的蜈蚣一类多足虫。"
+        },
+        {
+          "id": "zz-02-rare-9b8af403",
+          "term": "猿猵狙",
+          "pinyin": "yuán biān jū",
+          "definition": "几种猿猴；用来说明不同物类各有自己的偏好。"
+        },
+        {
+          "id": "zz-02-rare-889e7171",
+          "term": "殽乱",
+          "pinyin": "xiáo luàn",
+          "definition": "混杂纷乱，难以分清。"
+        },
+        {
+          "id": "zz-02-rare-16f7c0ae",
+          "term": "河汉沍",
+          "pinyin": "hé hàn hù",
+          "definition": "银河冻结；“沍”指凝结、闭塞。"
+        },
+        {
+          "id": "zz-02-rare-26dd552a",
+          "term": "䐇合",
+          "pinyin": "wěn hé",
+          "definition": "彼此合拢、相合；“䐇”与“吻”古义相通。"
+        },
+        {
+          "id": "zz-02-rare-f76e6c9e",
+          "term": "滑涽",
+          "pinyin": "gǔ hūn",
+          "definition": "混沌昏昧、不可清楚分别的状态。"
+        },
+        {
+          "id": "zz-02-rare-4429f26d",
+          "term": "愚芚",
+          "pinyin": "yú tún",
+          "definition": "浑朴如愚，不以小聪明自用。"
+        },
+        {
+          "id": "zz-02-rare-7e0a5f02",
+          "term": "蛇蚹蜩翼",
+          "pinyin": "shé fù tiáo yì",
+          "definition": "蛇腹与蝉翼；用来追问影子是否还要依待别的东西。"
+        }
+      ]
+    },
+    {
+      "chapterID": "zhuangzi.chapter.03",
+      "entries": [
+        {
+          "id": "zz-03-paoding",
+          "term": "庖丁",
+          "pinyin": "páo dīng",
+          "definition": "名叫丁的厨师；庖是厨师，丁是人名。"
+        },
+        {
+          "id": "zz-03-huaran",
+          "term": "砉然",
+          "pinyin": "huā rán",
+          "definition": "皮骨分离时发出的响声。"
+        },
+        {
+          "id": "zz-03-huoran",
+          "term": "騞然",
+          "pinyin": "huō rán",
+          "definition": "刀进入骨节空隙时发出的声音。"
+        },
+        {
+          "id": "zz-03-kengqing",
+          "term": "肯綮",
+          "pinyin": "kěn qìng",
+          "definition": "筋骨结合的地方；肯指附骨之肉，綮指筋肉盘结处。"
+        },
+        {
+          "id": "zz-03-dagu",
+          "term": "大軱",
+          "pinyin": "dà gū",
+          "definition": "大骨，指牛身上粗大的骨头。"
+        },
+        {
+          "id": "zz-03-daxi",
+          "term": "大郤",
+          "pinyin": "dà xì",
+          "definition": "骨节之间较大的空隙。"
+        },
+        {
+          "id": "zz-03-dakuan",
+          "term": "大窾",
+          "pinyin": "dà kuǎn",
+          "definition": "骨节内部较大的空处。"
+        },
+        {
+          "id": "zz-03-chouchu",
+          "term": "踌躇满志",
+          "pinyin": "chóu chú mǎn zhì",
+          "definition": "心满意足、从容自得的样子。"
+        },
+        {
+          "id": "zz-03-zezhi",
+          "term": "泽雉",
+          "pinyin": "zé zhì",
+          "definition": "生活在水泽中的野鸡。"
+        },
+        {
+          "id": "zz-03-rare-d5a962dd",
+          "term": "膝之所踦",
+          "pinyin": "xī zhī suǒ yǐ",
+          "definition": "膝盖所抵到的地方；“踦”在这里指触及、抵住。"
+        },
+        {
+          "id": "zz-03-rare-f9455594",
+          "term": "有馀地",
+          "pinyin": "yǒu yú dì",
+          "definition": "仍留有宽裕空间；“馀”同“余”。"
+        },
+        {
+          "id": "zz-03-rare-21731e82",
+          "term": "謋然",
+          "pinyin": "huò rán",
+          "definition": "骨肉应刀分解时发出的豁然声响。"
+        }
+      ]
+    },
+    {
+      "chapterID": "zhuangzi.chapter.04",
+      "entries": [
+        {
+          "id": "zz-04-yanhe",
+          "term": "颜阖",
+          "pinyin": "yán hé",
+          "definition": "鲁国贤者，本篇中被请去教导卫国太子。"
+        },
+        {
+          "id": "zz-04-xinzhai",
+          "term": "心斋",
+          "pinyin": "xīn zhāi",
+          "definition": "使心虚静，不让成见和求名之心先行。"
+        },
+        {
+          "id": "zz-04-xushishengbai",
+          "term": "虚室生白",
+          "pinyin": "xū shì shēng bái",
+          "definition": "空室自然明亮，比喻心虚静后显出的澄明。"
+        },
+        {
+          "id": "zz-04-lisheshu",
+          "term": "栎社树",
+          "pinyin": "lì shè shù",
+          "definition": "曲辕社旁的大栎树，因不成材而得以长寿。"
+        },
+        {
+          "id": "zz-04-quyuan",
+          "term": "曲辕",
+          "pinyin": "qū yuán",
+          "definition": "地名，匠石在这里见到社树。"
+        },
+        {
+          "id": "zz-04-zhilishu",
+          "term": "支离疏",
+          "pinyin": "zhī lí shū",
+          "definition": "形体残缺的人名，靠不合常态的身体避开征役。"
+        },
+        {
+          "id": "zz-04-guoluo",
+          "term": "果蓏",
+          "pinyin": "guǒ luǒ",
+          "definition": "树上果实与地上瓜果的合称。"
+        },
+        {
+          "id": "zz-04-cuozhen",
+          "term": "挫鍼治繲",
+          "pinyin": "cuò zhēn zhì xiè",
+          "definition": "磨针缝洗衣物，指支离疏赖以糊口的小手艺。"
+        },
+        {
+          "id": "zz-04-rare-d4deb4e7",
+          "term": "信矼",
+          "pinyin": "xìn gāng",
+          "definition": "德厚而信用坚实；“矼”有坚实、确实之意。"
+        },
+        {
+          "id": "zz-04-rare-4fdcb4a4",
+          "term": "彊以",
+          "pinyin": "qiǎng yǐ",
+          "definition": "勉强拿来、硬要用；“彊”同“强”。"
+        },
+        {
+          "id": "zz-04-rare-542b51c5",
+          "term": "菑人",
+          "pinyin": "zāi rén",
+          "definition": "招来灾祸、害人害己的人；“菑”同“灾”。"
+        },
+        {
+          "id": "zz-04-rare-3dcaecd2",
+          "term": "擎跽曲拳",
+          "pinyin": "qíng jì qū quán",
+          "definition": "高举、长跪、屈身拱手，形容臣下拘谨顺从的姿态。"
+        },
+        {
+          "id": "zz-04-rare-41958ea1",
+          "term": "皞天",
+          "pinyin": "hào tiān",
+          "definition": "广大明朗的上天。"
+        },
+        {
+          "id": "zz-04-rare-442ab9b8",
+          "term": "懽成",
+          "pinyin": "huān chéng",
+          "definition": "以取悦君主来求事情办成；“懽”同“欢”。"
+        },
+        {
+          "id": "zz-04-rare-acb71be7",
+          "term": "埶粗",
+          "pinyin": "yì cū",
+          "definition": "粗粝的食物；此处说饮食粗恶而不精美。"
+        },
+        {
+          "id": "zz-04-rare-7e216d76",
+          "term": "蜄盛溺",
+          "pinyin": "shèn chéng niào",
+          "definition": "用大蛤壳盛尿，比喻对无用之物的轻贱处置。"
+        },
+        {
+          "id": "zz-04-rare-46cf4886",
+          "term": "蚉䖟",
+          "pinyin": "wén máng",
+          "definition": "蚊虫和牛虻一类叮人的飞虫。"
+        },
+        {
+          "id": "zz-04-rare-6b47fb85",
+          "term": "絜之百围",
+          "pinyin": "xié zhī bǎi wéi",
+          "definition": "用绳墨量来，树干粗达百围；“絜”指度量。"
+        },
+        {
+          "id": "zz-04-rare-05b47cee",
+          "term": "液樠",
+          "pinyin": "yè mán",
+          "definition": "木材渗出胶液，不能做门窗。"
+        },
+        {
+          "id": "zz-04-rare-7ad91966",
+          "term": "有翦",
+          "pinyin": "yǒu jiǎn",
+          "definition": "有被砍伐的危险；“翦”同“剪”，这里指砍削。"
+        },
+        {
+          "id": "zz-04-rare-a36f0b98",
+          "term": "芘其所藾",
+          "pinyin": "bì qí suǒ lài",
+          "definition": "庇护依赖它的人；“芘”是遮护，“藾”是凭借。"
+        },
+        {
+          "id": "zz-04-rare-26894841",
+          "term": "咶其叶",
+          "pinyin": "shì qí yè",
+          "definition": "舔食或咬尝它的叶子。"
+        },
+        {
+          "id": "zz-04-rare-94766824",
+          "term": "狂酲",
+          "pinyin": "kuáng chéng",
+          "definition": "醉后神志狂乱；“酲”指醉酒后的不适状态。"
+        },
+        {
+          "id": "zz-04-rare-bc3934c2",
+          "term": "狙猴之杙",
+          "pinyin": "jū hóu zhī yì",
+          "definition": "拴猕猴的小木桩；“杙”是木桩。"
+        },
+        {
+          "id": "zz-04-rare-93695648",
+          "term": "鼓䇲播精",
+          "pinyin": "gǔ cè bō jīng",
+          "definition": "以簸扬筛选谷物来维持生计；“䇲”是古字。"
+        },
+        {
+          "id": "zz-04-rare-8e3c5bbd",
+          "term": "三锺",
+          "pinyin": "sān zhōng",
+          "definition": "三钟粮食；“锺”是古代容量单位。"
+        }
+      ]
+    },
+    {
+      "chapterID": "zhuangzi.chapter.05",
+      "entries": [
+        {
+          "id": "zz-05-wangtai",
+          "term": "王骀",
+          "pinyin": "wáng tái",
+          "definition": "鲁国受过刖刑的贤者，跟随者与孔子相当。"
+        },
+        {
+          "id": "zz-05-shentujia",
+          "term": "申徒嘉",
+          "pinyin": "shēn tú jiā",
+          "definition": "受过刖刑而从伯昏无人求学的人。"
+        },
+        {
+          "id": "zz-05-wuzhe",
+          "term": "兀者",
+          "pinyin": "wù zhě",
+          "definition": "被砍去一只脚的人，古代常指受过刖刑者。"
+        },
+        {
+          "id": "zz-05-shushan",
+          "term": "叔山无趾",
+          "pinyin": "shū shān wú zhǐ",
+          "definition": "被断足而仍向孔子求教的人。"
+        },
+        {
+          "id": "zz-05-aitaituo",
+          "term": "哀骀它",
+          "pinyin": "āi tái tuō",
+          "definition": "相貌丑陋却具有强大感召力的人。"
+        },
+        {
+          "id": "zz-05-jianzhishui",
+          "term": "鉴于止水",
+          "pinyin": "jiàn yú zhǐ shuǐ",
+          "definition": "以静止的水为镜，比喻心静才能真实映照万物。"
+        },
+        {
+          "id": "zz-05-caiquan",
+          "term": "才全",
+          "pinyin": "cái quán",
+          "definition": "天赋和性命保持完整，不为外物扰乱。"
+        },
+        {
+          "id": "zz-05-debuxing",
+          "term": "德不形",
+          "pinyin": "dé bù xíng",
+          "definition": "内在德性充实却不显露成固定外貌。"
+        },
+        {
+          "id": "zz-05-wengang",
+          "term": "瓮㼜大瘿",
+          "pinyin": "wèng àng dà yǐng",
+          "definition": "颈上长着巨大瘿瘤的人名，用来反衬德与形的差别。"
+        },
+        {
+          "id": "zz-05-rare-7dd7c1f1",
+          "term": "諔诡幻怪",
+          "pinyin": "chù guǐ huàn guài",
+          "definition": "奇异诡怪、不同寻常的名声。"
+        },
+        {
+          "id": "zz-05-rare-97bb1650",
+          "term": "氾若",
+          "pinyin": "fàn ruò",
+          "definition": "轻淡自然而不执着的样子。"
+        },
+        {
+          "id": "zz-05-rare-ed3c8213",
+          "term": "眴若",
+          "pinyin": "xuàn ruò",
+          "definition": "目光惊动、忽然有所感触的样子。"
+        },
+        {
+          "id": "zz-05-rare-fcbb1252",
+          "term": "翣资",
+          "pinyin": "shà zī",
+          "definition": "送葬时作为仪仗的羽饰大扇。"
+        },
+        {
+          "id": "zz-05-rare-c87d396d",
+          "term": "爪翦",
+          "pinyin": "zhǎo jiǎn",
+          "definition": "修剪指甲；“翦”同“剪”。"
+        },
+        {
+          "id": "zz-05-rare-e7002bcd",
+          "term": "𬮱跂",
+          "pinyin": "yīn qí",
+          "definition": "篇中形体残缺者的称谓；两字形容脚足曲屈。"
+        },
+        {
+          "id": "zz-05-rare-ba4a4fa9",
+          "term": "无脤",
+          "pinyin": "wú shèn",
+          "definition": "没有嘴唇；“脤”在这里指唇部。"
+        },
+        {
+          "id": "zz-05-rare-be7447c5",
+          "term": "脰肩肩",
+          "pinyin": "dòu jiān jiān",
+          "definition": "脖颈缩短而肩部高耸的样子；“脰”指颈。"
+        },
+        {
+          "id": "zz-05-rare-67605eee",
+          "term": "不斲",
+          "pinyin": "bù zhuó",
+          "definition": "不经砍削雕琢；“斲”同“斫”。"
+        },
+        {
+          "id": "zz-05-rare-aea5d586",
+          "term": "謷乎",
+          "pinyin": "áo hū",
+          "definition": "高大超迈、不可局限的样子。"
+        }
+      ]
+    },
+    {
+      "chapterID": "zhuangzi.chapter.06",
+      "entries": [
+        {
+          "id": "zz-06-zhenren",
+          "term": "真人",
+          "pinyin": "zhēn rén",
+          "definition": "不以人力损伤自然本性、能安于变化的人。"
+        },
+        {
+          "id": "zz-06-nvyou",
+          "term": "女偊",
+          "pinyin": "nǚ yǔ",
+          "definition": "得道者，教卜梁倚逐层忘却外在分别。"
+        },
+        {
+          "id": "zz-06-buliangyi",
+          "term": "卜梁倚",
+          "pinyin": "bǔ liáng yǐ",
+          "definition": "随女偊学道，经过外天下、外物等阶段的人。"
+        },
+        {
+          "id": "zz-06-yingning",
+          "term": "撄宁",
+          "pinyin": "yīng níng",
+          "definition": "身处纷扰变化而内心仍能安定。"
+        },
+        {
+          "id": "zz-06-xiangru",
+          "term": "相濡以沫",
+          "pinyin": "xiāng rú yǐ mò",
+          "definition": "泉水干涸后，鱼彼此用湿气和唾沫维持生命。"
+        },
+        {
+          "id": "zz-06-zisi",
+          "term": "子祀",
+          "pinyin": "zǐ sì",
+          "definition": "面对疾病和形体变化仍安然自处的四友之一。"
+        },
+        {
+          "id": "zz-06-ziyu",
+          "term": "子舆",
+          "pinyin": "zǐ yú",
+          "definition": "身体严重变形却把造化视作大铸者的人。"
+        },
+        {
+          "id": "zz-06-zuowang",
+          "term": "坐忘",
+          "pinyin": "zuò wàng",
+          "definition": "颜回所说的忘掉形体、聪明与礼乐分别。"
+        },
+        {
+          "id": "zz-06-xiyizhong",
+          "term": "息以踵",
+          "pinyin": "xī yǐ zhǒng",
+          "definition": "呼吸深沉，仿佛能直达脚跟。"
+        },
+        {
+          "id": "zz-06-rare-86375c17",
+          "term": "不謩士",
+          "pinyin": "bù mó shì",
+          "definition": "不以谋划和辩说自成一种士人姿态。"
+        },
+        {
+          "id": "zz-06-rare-3c4ed18d",
+          "term": "其出不䜣",
+          "pinyin": "qí chū bù xīn",
+          "definition": "出生时不因来到世间而欣喜；“䜣”同“欣”。"
+        },
+        {
+          "id": "zz-06-rare-75ef4818",
+          "term": "翛然而往",
+          "pinyin": "xiāo rán ér wǎng",
+          "definition": "无所牵累、自在地离去。"
+        },
+        {
+          "id": "zz-06-rare-9210ecce",
+          "term": "颡頯",
+          "pinyin": "sǎng kuí",
+          "definition": "额头与颧骨突出的面貌。"
+        },
+        {
+          "id": "zz-06-rare-d369676c",
+          "term": "胥馀",
+          "pinyin": "xū yú",
+          "definition": "古代传说中的得道者姓名。"
+        },
+        {
+          "id": "zz-06-rare-69eeec42",
+          "term": "滀乎",
+          "pinyin": "chù hū",
+          "definition": "气色郁积、沉滞不舒的样子。"
+        },
+        {
+          "id": "zz-06-rare-8f96f350",
+          "term": "謷乎",
+          "pinyin": "áo hū",
+          "definition": "高远难制、不受世俗拘束的样子。"
+        },
+        {
+          "id": "zz-06-rare-7d06e175",
+          "term": "悗乎",
+          "pinyin": "mán hū",
+          "definition": "沉静到像忘记言语的样子。"
+        },
+        {
+          "id": "zz-06-rare-602f37a9",
+          "term": "相呴以湿",
+          "pinyin": "xiāng xǔ yǐ shī",
+          "definition": "彼此吐气来保持湿润；“呴”指呵气。"
+        },
+        {
+          "id": "zz-06-rare-311f712e",
+          "term": "狶韦氏",
+          "pinyin": "xī wéi shì",
+          "definition": "庄子列举的上古得道者。"
+        },
+        {
+          "id": "zz-06-rare-9e651180",
+          "term": "崐崘",
+          "pinyin": "kūn lún",
+          "definition": "即昆仑山；这里保留古字形。"
+        },
+        {
+          "id": "zz-06-rare-21d366a0",
+          "term": "阴阳之气有沴",
+          "pinyin": "yīn yáng zhī qì yǒu lì",
+          "definition": "阴阳之气失调而成灾病；“沴”指乖戾不和。"
+        },
+        {
+          "id": "zz-06-rare-a30cb094",
+          "term": "跰𨇤",
+          "pinyin": "pián xiān",
+          "definition": "步履蹒跚、行动不稳的样子。"
+        },
+        {
+          "id": "zz-06-rare-0a14e313",
+          "term": "镆铘",
+          "pinyin": "mò yé",
+          "definition": "古代著名宝剑名，也写作莫邪。"
+        },
+        {
+          "id": "zz-06-rare-5329fe41",
+          "term": "决𤴯溃癕",
+          "pinyin": "jué huàn kuì yōng",
+          "definition": "疮疡破裂流脓；比喻形体变化到令人厌恶的地步。"
+        },
+        {
+          "id": "zz-06-rare-2e949b73",
+          "term": "来为轵",
+          "pinyin": "lái wéi zhǐ",
+          "definition": "为何来到这里；“轵”在句中是语气用字。"
+        },
+        {
+          "id": "zz-06-rare-33e450cb",
+          "term": "䪠万物",
+          "pinyin": "jī wàn wù",
+          "definition": "把万物调和混合；“䪠”通“齑”，有调和、混合之意。"
+        },
+        {
+          "id": "zz-06-rare-a3288530",
+          "term": "天地为大𬬻",
+          "pinyin": "tiān dì wéi dà lú",
+          "definition": "把天地看作一座大熔炉；“𬬻”同“炉”。"
+        }
+      ]
+    },
+    {
+      "chapterID": "zhuangzi.chapter.07",
+      "entries": [
+        {
+          "id": "zz-07-puyizi",
+          "term": "蒲衣子",
+          "pinyin": "pú yī zǐ",
+          "definition": "古代贤者，王倪的老师。"
+        },
+        {
+          "id": "zz-07-nieque",
+          "term": "啮缺",
+          "pinyin": "niè quē",
+          "definition": "庄子寓言中的得道者，曾向王倪问道。"
+        },
+        {
+          "id": "zz-07-wangni",
+          "term": "王倪",
+          "pinyin": "wáng ní",
+          "definition": "以连续的“不知道”回答啮缺的人。"
+        },
+        {
+          "id": "zz-07-jixian",
+          "term": "季咸",
+          "pinyin": "jì xián",
+          "definition": "郑国神巫，自称能预知人的死生祸福。"
+        },
+        {
+          "id": "zz-07-huzi",
+          "term": "壶子",
+          "pinyin": "hú zǐ",
+          "definition": "列子的老师，以变化莫测的精神状态挫败季咸。"
+        },
+        {
+          "id": "zz-07-shu",
+          "term": "儵",
+          "pinyin": "shū",
+          "definition": "南海之帝，名字含迅疾、倏忽之意。"
+        },
+        {
+          "id": "zz-07-hundun",
+          "term": "浑沌",
+          "pinyin": "hùn dùn",
+          "definition": "中央之帝，没有常人的七窍。"
+        },
+        {
+          "id": "zz-07-qiqiao",
+          "term": "七窍",
+          "pinyin": "qī qiào",
+          "definition": "人的双眼、双耳、双鼻孔和口，共七个孔窍。"
+        },
+        {
+          "id": "zz-07-rare-f37fb45c",
+          "term": "蚉负山",
+          "pinyin": "wén fù shān",
+          "definition": "让蚊虫背负大山，比喻把无法承担的重任强加于人。"
+        },
+        {
+          "id": "zz-07-rare-27833c99",
+          "term": "矰弋",
+          "pinyin": "zēng yì",
+          "definition": "系有丝绳、用来射鸟的箭具。"
+        },
+        {
+          "id": "zz-07-rare-e23a68f7",
+          "term": "鼷鼠",
+          "pinyin": "xī shǔ",
+          "definition": "体形很小的鼠。"
+        },
+        {
+          "id": "zz-07-rare-7aab372c",
+          "term": "圹埌之野",
+          "pinyin": "kuàng làng zhī yě",
+          "definition": "空旷辽阔的原野。"
+        },
+        {
+          "id": "zz-07-rare-8964c128",
+          "term": "何帠",
+          "pinyin": "hé yì",
+          "definition": "何必立意作为；“帠”是古代罕见用字。"
+        },
+        {
+          "id": "zz-07-rare-8b260172",
+          "term": "彊梁",
+          "pinyin": "qiáng liáng",
+          "definition": "强横刚猛，不肯顺应。"
+        },
+        {
+          "id": "zz-07-rare-7a3d8e4f",
+          "term": "执斄之㣘",
+          "pinyin": "zhí lí zhī jù",
+          "definition": "拿着牛尾一类用具；句中文字古奥，指外在技艺的卖弄。"
+        },
+        {
+          "id": "zz-07-rare-060780ec",
+          "term": "祸褔",
+          "pinyin": "huò fú",
+          "definition": "祸福；“褔”是“福”的异体字。"
+        },
+        {
+          "id": "zz-07-rare-41760860",
+          "term": "曏吾",
+          "pinyin": "xiàng wú",
+          "definition": "刚才我；“曏”同“向”，表示先前。"
+        },
+        {
+          "id": "zz-07-rare-a84313ab",
+          "term": "壸子",
+          "pinyin": "kǔn zǐ",
+          "definition": "壶子的异写；本篇列子的老师。"
+        }
+      ]
+    },
+    {
+      "chapterID": "zhuangzi.chapter.08",
+      "entries": [
+        {
+          "id": "zz-08-pianmu",
+          "term": "骈拇",
+          "pinyin": "pián mǔ",
+          "definition": "脚的大拇趾与第二趾连生。"
+        },
+        {
+          "id": "zz-08-zhizhi",
+          "term": "枝指",
+          "pinyin": "qí zhǐ",
+          "definition": "手上旁生的多余手指；枝通歧。"
+        },
+        {
+          "id": "zz-08-fuzhui",
+          "term": "附赘县疣",
+          "pinyin": "fù zhuì xuán yóu",
+          "definition": "附生的肉瘤和悬垂的赘疣，比喻外加之物。"
+        },
+        {
+          "id": "zz-08-zhuode",
+          "term": "擢德塞性",
+          "pinyin": "zhuó dé sè xìng",
+          "definition": "拔高外在德目，反而堵塞人的自然本性。"
+        },
+        {
+          "id": "zz-08-pianbian",
+          "term": "骈于辩者",
+          "pinyin": "pián yú biàn zhě",
+          "definition": "在辞辩上刻意并附增饰的人。"
+        },
+        {
+          "id": "zz-08-zanggu",
+          "term": "臧与谷",
+          "pinyin": "zāng yǔ gǔ",
+          "definition": "两个牧羊人，一个读书、一个赌博，结果都丢了羊。"
+        },
+        {
+          "id": "zz-08-zhengzheng",
+          "term": "正正者",
+          "pinyin": "zhèng zhèng zhě",
+          "definition": "刻意矫正别人，使其符合统一标准的人。"
+        },
+        {
+          "id": "zz-08-yinpi",
+          "term": "淫僻",
+          "pinyin": "yín pì",
+          "definition": "过度而偏离自然常态。"
+        },
+        {
+          "id": "zz-08-rare-cef9832d",
+          "term": "黄锺大吕",
+          "pinyin": "huáng zhōng dà lǚ",
+          "definition": "古代十二律中的重要律名，这里泛指乐声。"
+        },
+        {
+          "id": "zz-08-rare-880bead6",
+          "term": "不为跂",
+          "pinyin": "bù wéi qí",
+          "definition": "不把多出的脚趾看成多余；“跂”指脚趾分生。"
+        },
+        {
+          "id": "zz-08-rare-6b497ddf",
+          "term": "有馀",
+          "pinyin": "yǒu yú",
+          "definition": "有所多出；“馀”同“余”。"
+        },
+        {
+          "id": "zz-08-rare-433d039d",
+          "term": "龁之",
+          "pinyin": "hé zhī",
+          "definition": "用牙咬它；“龁”指啃咬。"
+        },
+        {
+          "id": "zz-08-rare-99c72981",
+          "term": "呴俞",
+          "pinyin": "xǔ yú",
+          "definition": "强作和悦、用好听的话取悦别人。"
+        },
+        {
+          "id": "zz-08-rare-b8ad6705",
+          "term": "挟䇲读书",
+          "pinyin": "xié cè dú shū",
+          "definition": "夹着书策去读书；“䇲”同“策”，指简策。"
+        },
+        {
+          "id": "zz-08-rare-31cd7f32",
+          "term": "𬙊索",
+          "pinyin": "mò suǒ",
+          "definition": "用来捆束的绳索；“𬙊”指绳索。"
+        }
+      ]
+    },
+    {
+      "chapterID": "zhuangzi.chapter.09",
+      "entries": [
+        {
+          "id": "zz-09-bole",
+          "term": "伯乐",
+          "pinyin": "bó lè",
+          "definition": "古代善相马、治马的人。"
+        },
+        {
+          "id": "zz-09-luozhi",
+          "term": "刻之雒之",
+          "pinyin": "kè zhī luò zhī",
+          "definition": "给马剪毛并烙上印记；雒通烙。"
+        },
+        {
+          "id": "zz-09-jizhi",
+          "term": "羁馽",
+          "pinyin": "jī zhí",
+          "definition": "束缚马头和马足的器具。"
+        },
+        {
+          "id": "zz-09-jueshi",
+          "term": "橛饰",
+          "pinyin": "jué shì",
+          "definition": "用马衔、络头等器具装饰并控制马。"
+        },
+        {
+          "id": "zz-09-zaozhan",
+          "term": "皂栈",
+          "pinyin": "zào zhàn",
+          "definition": "马槽和马棚，泛指人工圈养马匹的设施。"
+        },
+        {
+          "id": "zz-09-xiangmo",
+          "term": "交颈相靡",
+          "pinyin": "jiāo jǐng xiāng mó",
+          "definition": "马高兴时颈项相交、彼此摩擦。"
+        },
+        {
+          "id": "zz-09-taozhe",
+          "term": "陶者",
+          "pinyin": "táo zhě",
+          "definition": "制陶工匠，以圆规塑造陶器。"
+        },
+        {
+          "id": "zz-09-gongjiang",
+          "term": "工匠",
+          "pinyin": "gōng jiàng",
+          "definition": "木工匠人，以曲尺改变木料形状。"
+        },
+        {
+          "id": "zz-09-rare-769e4746",
+          "term": "龁草",
+          "pinyin": "hé cǎo",
+          "definition": "啃食青草；“龁”指用牙啮咬。"
+        },
+        {
+          "id": "zz-09-rare-06ce553d",
+          "term": "鞭䇲",
+          "pinyin": "biān cè",
+          "definition": "鞭子和策杖，都是驱马的工具。"
+        },
+        {
+          "id": "zz-09-rare-a1ccba28",
+          "term": "蹩躠",
+          "pinyin": "bié sǎ",
+          "definition": "勉强蹒跚而行的样子。"
+        },
+        {
+          "id": "zz-09-rare-ff0525ba",
+          "term": "踶跂",
+          "pinyin": "dì qí",
+          "definition": "抬脚、踮足而强作姿态。"
+        },
+        {
+          "id": "zz-09-rare-f91d8423",
+          "term": "擿僻",
+          "pinyin": "tī pì",
+          "definition": "刻意挑选偏僻繁琐的礼节。"
+        },
+        {
+          "id": "zz-09-rare-8829e103",
+          "term": "珪璋",
+          "pinyin": "guī zhāng",
+          "definition": "两种礼玉，用来比喻经过雕琢的礼制器物。"
+        },
+        {
+          "id": "zz-09-rare-5d04f5d7",
+          "term": "𬮱枙",
+          "pinyin": "yīn è",
+          "definition": "形容马颈曲屈、受拘束的状态。"
+        },
+        {
+          "id": "zz-09-rare-de8bec87",
+          "term": "騺曼",
+          "pinyin": "zhì màn",
+          "definition": "形容马行动迟重而受控制的样子。"
+        }
+      ]
+    },
+    {
+      "chapterID": "zhuangzi.chapter.10",
+      "entries": [
+        {
+          "id": "zz-10-quqie",
+          "term": "胠箧",
+          "pinyin": "qū qiè",
+          "definition": "撬开箱子；胠是从旁打开，箧是小箱。"
+        },
+        {
+          "id": "zz-10-tannang",
+          "term": "探囊发匮",
+          "pinyin": "tàn náng fā kuì",
+          "definition": "掏口袋、开柜子，指一般偷盗行为。"
+        },
+        {
+          "id": "zz-10-jianteng",
+          "term": "缄縢",
+          "pinyin": "jiān téng",
+          "definition": "捆扎箱囊的绳索。"
+        },
+        {
+          "id": "zz-10-jiongjue",
+          "term": "扃𫔎",
+          "pinyin": "jiōng jué",
+          "definition": "门闩和锁钥，泛指牢固的锁闭装置。"
+        },
+        {
+          "id": "zz-10-daozhi",
+          "term": "盗跖",
+          "pinyin": "dào zhí",
+          "definition": "传说中的大盗，庄子借其讽刺权力与名分。"
+        },
+        {
+          "id": "zz-10-poudou",
+          "term": "掊斗折衡",
+          "pinyin": "pǒu dǒu zhé héng",
+          "definition": "毁掉量器和秤杆，意在取消争夺所凭借的标准。"
+        },
+        {
+          "id": "zz-10-tianchengzi",
+          "term": "田成子",
+          "pinyin": "tián chéng zǐ",
+          "definition": "齐国田氏人物，本篇用作窃国大盗的例子。"
+        },
+        {
+          "id": "zz-10-zhuhou",
+          "term": "诸侯之门",
+          "pinyin": "zhū hóu zhī mén",
+          "definition": "诸侯权门，文中说仁义反被大盗拿来守护权力。"
+        },
+        {
+          "id": "zz-10-rare-a9a671dc",
+          "term": "二千馀里",
+          "pinyin": "èr qiān yú lǐ",
+          "definition": "二千多里；“馀”同“余”。"
+        },
+        {
+          "id": "zz-10-rare-6c3fd59d",
+          "term": "苌弘肔",
+          "pinyin": "cháng hóng chǐ",
+          "definition": "苌弘被剖腹；“肔”在此指裂解身体。"
+        },
+        {
+          "id": "zz-10-rare-cc585f6f",
+          "term": "擿玉毁珠",
+          "pinyin": "tī yù huǐ zhū",
+          "definition": "丢弃美玉、毁掉珍珠，借极端做法断绝逐利的诱因。"
+        },
+        {
+          "id": "zz-10-rare-20e2664c",
+          "term": "攦工倕之指",
+          "pinyin": "lì gōng chuí zhī zhǐ",
+          "definition": "折断巧匠工倕的手指，比喻废掉炫巧的根源。"
+        },
+        {
+          "id": "zz-10-rare-4e42336a",
+          "term": "爚乱",
+          "pinyin": "yuè luàn",
+          "definition": "以光耀显赫的德名扰乱天下。"
+        },
+        {
+          "id": "zz-10-rare-de3ca022",
+          "term": "罾笱",
+          "pinyin": "zēng gǒu",
+          "definition": "捕鱼用的网和竹笱。"
+        },
+        {
+          "id": "zz-10-rare-35bb40be",
+          "term": "罝罘",
+          "pinyin": "jū fú",
+          "definition": "捕兽用的网具。"
+        },
+        {
+          "id": "zz-10-rare-fd6b18f0",
+          "term": "喘耎之虫",
+          "pinyin": "chuǎn ruǎn zhī chóng",
+          "definition": "一切能喘息蠕动的小生物。"
+        },
+        {
+          "id": "zz-10-rare-d2c97dfe",
+          "term": "啍啍",
+          "pinyin": "tūn tūn",
+          "definition": "说话繁密不休、反复教诲的样子。"
+        }
+      ]
+    },
+    {
+      "chapterID": "zhuangzi.chapter.11",
+      "entries": [
+        {
+          "id": "zz-11-zaiyou",
+          "term": "在宥",
+          "pinyin": "zài yòu",
+          "definition": "让万物自在、宽宥地生活，不以强力干预。"
+        },
+        {
+          "id": "zz-11-yunjiang",
+          "term": "云将",
+          "pinyin": "yún jiàng",
+          "definition": "寓言人物，向鸿蒙请教治理和养心。"
+        },
+        {
+          "id": "zz-11-hongmeng",
+          "term": "鸿蒙",
+          "pinyin": "hóng méng",
+          "definition": "象征混沌自然的寓言人物。"
+        },
+        {
+          "id": "zz-11-guangchengzi",
+          "term": "广成子",
+          "pinyin": "guǎng chéng zǐ",
+          "definition": "居空同山的得道者，黄帝向他问治身。"
+        },
+        {
+          "id": "zz-11-kongtong",
+          "term": "空同",
+          "pinyin": "kōng tóng",
+          "definition": "山名，广成子居住之处。"
+        },
+        {
+          "id": "zz-11-qiaojie",
+          "term": "乔诘卓鸷",
+          "pinyin": "qiáo jié zhuó zhì",
+          "definition": "形容人的行为高亢乖戾、争强好胜。"
+        },
+        {
+          "id": "zz-11-jueran",
+          "term": "蹷然而起",
+          "pinyin": "jué rán ér qǐ",
+          "definition": "猛然惊起并坐起身来。"
+        },
+        {
+          "id": "zz-11-yaoming",
+          "term": "窈窈冥冥",
+          "pinyin": "yǎo yǎo míng míng",
+          "definition": "幽深昏冥、难以用感官把握的状态。"
+        },
+        {
+          "id": "zz-11-xingming",
+          "term": "涬溟",
+          "pinyin": "xìng míng",
+          "definition": "混沌无边、万物尚未分判的境地。"
+        },
+        {
+          "id": "zz-11-rare-0919aac2",
+          "term": "歌以儛之",
+          "pinyin": "gē yǐ wǔ zhī",
+          "definition": "用歌舞来取悦、安抚；“儛”同“舞”。"
+        },
+        {
+          "id": "zz-11-rare-3572512e",
+          "term": "刚彊",
+          "pinyin": "gāng qiáng",
+          "definition": "刚强；“彊”同“强”。"
+        },
+        {
+          "id": "zz-11-rare-73020197",
+          "term": "俛仰之间",
+          "pinyin": "fǔ yǎng zhī jiān",
+          "definition": "低头抬头的短暂工夫。"
+        },
+        {
+          "id": "zz-11-rare-a8b333d5",
+          "term": "股无胈",
+          "pinyin": "gǔ wú bá",
+          "definition": "大腿上的毛都磨掉了；“胈”指腿毛。"
+        },
+        {
+          "id": "zz-11-rare-d7e87451",
+          "term": "讙兜",
+          "pinyin": "huān dōu",
+          "definition": "上古传说中的人物，也写作驩兜。"
+        },
+        {
+          "id": "zz-11-rare-cfbf392f",
+          "term": "三峗",
+          "pinyin": "sān wéi",
+          "definition": "古代山名，相传舜把三苗迁徙到这里。"
+        },
+        {
+          "id": "zz-11-rare-2a5f59a7",
+          "term": "嵁岩",
+          "pinyin": "kān yán",
+          "definition": "险峻不平的山岩。"
+        },
+        {
+          "id": "zz-11-rare-4533d8cf",
+          "term": "离跂攘臂",
+          "pinyin": "lí qí rǎng bì",
+          "definition": "踮足伸臂、争相表现的样子。"
+        },
+        {
+          "id": "zz-11-rare-eb37746e",
+          "term": "椄槢",
+          "pinyin": "jiē xí",
+          "definition": "古代刑具中相接的木枷部件。"
+        },
+        {
+          "id": "zz-11-rare-4e3d56ee",
+          "term": "凿枘",
+          "pinyin": "záo ruì",
+          "definition": "卯眼与榫头，比喻彼此相合的结构。"
+        },
+        {
+          "id": "zz-11-rare-a1be56fe",
+          "term": "翦翦",
+          "pinyin": "jiǎn jiǎn",
+          "definition": "心量狭小、拘谨琐碎的样子。"
+        },
+        {
+          "id": "zz-11-rare-ae81ba9d",
+          "term": "有馀丧",
+          "pinyin": "yǒu yú sàng",
+          "definition": "造成很多额外损失；“馀”同“余”。"
+        },
+        {
+          "id": "zz-11-rare-fa7643ec",
+          "term": "麤",
+          "pinyin": "cū",
+          "definition": "粗略、外在而尚未精微；同“粗”。"
+        },
+        {
+          "id": "zz-11-rare-24ad9749",
+          "term": "𬬱锯",
+          "pinyin": "jīn jù",
+          "definition": "斧锯一类砍削木材的工具；“𬬱”有砍斫之意。"
+        }
+      ]
+    },
+    {
+      "chapterID": "zhuangzi.chapter.12",
+      "entries": [
+        {
+          "id": "zz-12-hanyin",
+          "term": "汉阴",
+          "pinyin": "hàn yīn",
+          "definition": "汉水南岸；古人以水南为阴。"
+        },
+        {
+          "id": "zz-12-baoweng",
+          "term": "抱瓮",
+          "pinyin": "bào wèng",
+          "definition": "抱着水瓮取水灌田。"
+        },
+        {
+          "id": "zz-12-huhuran",
+          "term": "搰搰然",
+          "pinyin": "hú hú rán",
+          "definition": "用力劳作而忙碌不息的样子。"
+        },
+        {
+          "id": "zz-12-gao",
+          "term": "槔",
+          "pinyin": "gāo",
+          "definition": "桔槔，利用杠杆从井中汲水的工具。"
+        },
+        {
+          "id": "zz-12-jixin",
+          "term": "机心",
+          "pinyin": "jī xīn",
+          "definition": "随着机械和机巧而产生的算计之心。"
+        },
+        {
+          "id": "zz-12-xiangwang",
+          "term": "象罔",
+          "pinyin": "xiàng wǎng",
+          "definition": "黄帝找回玄珠的寓言人物，象征若有若无。"
+        },
+        {
+          "id": "zz-12-xuanzhu",
+          "term": "玄珠",
+          "pinyin": "xuán zhū",
+          "definition": "黄帝遗失的黑色宝珠，常被理解为道的象征。"
+        },
+        {
+          "id": "zz-12-zhunmang",
+          "term": "谆芒",
+          "pinyin": "zhūn máng",
+          "definition": "寓言人物，向苑风谈天道与帝王之德。"
+        },
+        {
+          "id": "zz-12-yuanfeng",
+          "term": "苑风",
+          "pinyin": "yuàn fēng",
+          "definition": "向谆芒发问的寓言人物。"
+        },
+        {
+          "id": "zz-12-rare-541a0ecf",
+          "term": "以道汎观",
+          "pinyin": "yǐ dào fàn guān",
+          "definition": "从道的整体眼光广泛观照万物；“汎”同“泛”。"
+        },
+        {
+          "id": "zz-12-rare-fc1850fc",
+          "term": "漻乎",
+          "pinyin": "liáo hū",
+          "definition": "清澈空阔、寂静无滞的样子。"
+        },
+        {
+          "id": "zz-12-rare-54857247",
+          "term": "崐崘",
+          "pinyin": "kūn lún",
+          "definition": "即昆仑山；这里保留古字形。"
+        },
+        {
+          "id": "zz-12-rare-2cc4e951",
+          "term": "叡知",
+          "pinyin": "ruì zhì",
+          "definition": "聪慧明察；“叡”同“睿”，“知”通“智”。"
+        },
+        {
+          "id": "zz-12-rare-cf91fb91",
+          "term": "为物絯",
+          "pinyin": "wéi wù gāi",
+          "definition": "被外物牵系拘束；“絯”有束缚之意。"
+        },
+        {
+          "id": "zz-12-rare-24f1a323",
+          "term": "鹑居而鷇食",
+          "pinyin": "chún jū ér kòu shí",
+          "definition": "像鹑鸟随处居住，像雏鸟等待喂食，形容不营造占有。"
+        },
+        {
+          "id": "zz-12-rare-2725ba8b",
+          "term": "俋俋乎",
+          "pinyin": "yì yì hū",
+          "definition": "专心劳作、不停耕耘的样子。"
+        },
+        {
+          "id": "zz-12-rare-60dd7729",
+          "term": "若县㝢",
+          "pinyin": "ruò xuán yǔ",
+          "definition": "像悬在空中的屋宇，形容议论失去根基。"
+        },
+        {
+          "id": "zz-12-rare-f79d2eb6",
+          "term": "蒋闾葂",
+          "pinyin": "jiǎng lǘ miǎn",
+          "definition": "篇中向季彻问道的人名。"
+        },
+        {
+          "id": "zz-12-rare-d381aed6",
+          "term": "覤覤然",
+          "pinyin": "xì xì rán",
+          "definition": "惊惧不安、神色骤变的样子。"
+        },
+        {
+          "id": "zz-12-rare-e3e7fca6",
+          "term": "汒若",
+          "pinyin": "máng ruò",
+          "definition": "茫然若失、不知如何领会的样子。"
+        },
+        {
+          "id": "zz-12-rare-97d2be10",
+          "term": "溟涬然",
+          "pinyin": "míng xìng rán",
+          "definition": "混沌未分、昏昧不明的样子。"
+        },
+        {
+          "id": "zz-12-rare-58e6e843",
+          "term": "泆汤",
+          "pinyin": "yì tāng",
+          "definition": "水势奔流沸涌的样子。"
+        },
+        {
+          "id": "zz-12-rare-b9b7df62",
+          "term": "謷然不顾",
+          "pinyin": "áo rán bù gù",
+          "definition": "傲然离去、不再回头理会。"
+        },
+        {
+          "id": "zz-12-rare-17a06823",
+          "term": "怊乎",
+          "pinyin": "chāo hū",
+          "definition": "怅然若失、心有所悲的样子。"
+        },
+        {
+          "id": "zz-12-rare-777ece48",
+          "term": "施髢",
+          "pinyin": "shī dí",
+          "definition": "戴上假发；“髢”指用真发做的假髻。"
+        },
+        {
+          "id": "zz-12-rare-65752a0f",
+          "term": "色燋然",
+          "pinyin": "sè jiāo rán",
+          "definition": "面色焦枯忧苦的样子。"
+        },
+        {
+          "id": "zz-12-rare-28d6e8d8",
+          "term": "二缶锺惑",
+          "pinyin": "èr fǒu zhōng huò",
+          "definition": "把两只瓦器的声响混作钟声，比喻受外物迷惑。"
+        },
+        {
+          "id": "zz-12-rare-88b8f8ba",
+          "term": "困惾中颡",
+          "pinyin": "kùn zōng zhòng sǎng",
+          "definition": "气味壅塞冲到额头，形容感官被强烈刺激所困。"
+        },
+        {
+          "id": "zz-12-rare-53ae0c90",
+          "term": "离跂",
+          "pinyin": "lí qí",
+          "definition": "踮足自立、争相表现的样子。"
+        },
+        {
+          "id": "zz-12-rare-2de25d5d",
+          "term": "搢笏",
+          "pinyin": "jìn hù",
+          "definition": "把笏板插在腰带中，是古代官员的礼仪装束。"
+        },
+        {
+          "id": "zz-12-rare-df5c9dcb",
+          "term": "睆睆然",
+          "pinyin": "huàn huàn rán",
+          "definition": "眼光明亮、专注外物的样子。"
+        },
+        {
+          "id": "zz-12-rare-7a23b079",
+          "term": "𬙊缴",
+          "pinyin": "mò zhuó",
+          "definition": "绳索与系箭的丝绳，这里泛指层层罗网和束缚。"
+        },
+        {
+          "id": "zz-12-rare-5eefd0fe",
+          "term": "财用有馀",
+          "pinyin": "cái yòng yǒu yú",
+          "definition": "财物用度仍有剩余；“馀”同“余”。"
+        }
+      ]
+    },
+    {
+      "chapterID": "zhuangzi.chapter.13",
+      "entries": [
+        {
+          "id": "zz-13-lunpian",
+          "term": "轮扁",
+          "pinyin": "lún piān",
+          "definition": "名叫扁的造车轮工匠。"
+        },
+        {
+          "id": "zz-13-zhuolun",
+          "term": "斲轮",
+          "pinyin": "zhuó lún",
+          "definition": "砍削木料制作车轮；斲同斫。"
+        },
+        {
+          "id": "zz-13-chuizao",
+          "term": "椎凿",
+          "pinyin": "chuí záo",
+          "definition": "木槌和凿子，轮扁做工所用的工具。"
+        },
+        {
+          "id": "zz-13-xugan",
+          "term": "徐则甘而不固",
+          "pinyin": "xú zé gān ér bù gù",
+          "definition": "下手太慢，轮榫宽缓而不牢固。"
+        },
+        {
+          "id": "zz-13-jiku",
+          "term": "疾则苦而不入",
+          "pinyin": "jí zé kǔ ér bù rù",
+          "definition": "下手太快，轮榫紧涩而装不进去。"
+        },
+        {
+          "id": "zz-13-yingshou",
+          "term": "得之于手而应于心",
+          "pinyin": "dé zhī yú shǒu ér yìng yú xīn",
+          "definition": "手上分寸与心中体会彼此响应。"
+        },
+        {
+          "id": "zz-13-zaopo",
+          "term": "糟魄",
+          "pinyin": "zāo pò",
+          "definition": "酒糟；比喻古人言说中已经失去生命的残余。"
+        },
+        {
+          "id": "zz-13-tianyue",
+          "term": "天乐",
+          "pinyin": "tiān yuè",
+          "definition": "与天地自然运行相合而生的安乐。"
+        },
+        {
+          "id": "zz-13-rare-9f1151b8",
+          "term": "有馀",
+          "pinyin": "yǒu yú",
+          "definition": "有所剩余、从容有余；“馀”同“余”。"
+        },
+        {
+          "id": "zz-13-rare-7adfd95e",
+          "term": "衰绖",
+          "pinyin": "cuī dié",
+          "definition": "古代丧服及束在头腰的麻带。"
+        },
+        {
+          "id": "zz-13-rare-6e812dcc",
+          "term": "重趼",
+          "pinyin": "chóng jiǎn",
+          "definition": "长途跋涉使脚上结出一层又一层硬茧。"
+        },
+        {
+          "id": "zz-13-rare-b24936c8",
+          "term": "颡頯然",
+          "pinyin": "sǎng kuí rán",
+          "definition": "额头和颧骨突出的样子。"
+        },
+        {
+          "id": "zz-13-rare-ad63fdf3",
+          "term": "奋棅",
+          "pinyin": "fèn bǐng",
+          "definition": "争相掌握权柄；“棅”同“柄”。"
+        },
+        {
+          "id": "zz-13-rare-2ed0f621",
+          "term": "𩐈万物",
+          "pinyin": "jī wàn wù",
+          "definition": "调和万物而不使它们受损；“𩐈”通“齑”。"
+        }
+      ]
+    },
+    {
+      "chapterID": "zhuangzi.chapter.14",
+      "entries": [
+        {
+          "id": "zz-14-xianchi",
+          "term": "咸池",
+          "pinyin": "xián chí",
+          "definition": "传说中黄帝时代的乐舞名称。"
+        },
+        {
+          "id": "zz-14-shijin",
+          "term": "师金",
+          "pinyin": "shī jīn",
+          "definition": "鲁国乐师，本篇同颜渊讨论礼乐。"
+        },
+        {
+          "id": "zz-14-zhali",
+          "term": "柤梨",
+          "pinyin": "zhā lí",
+          "definition": "山楂与梨，和橘柚并列为果木。"
+        },
+        {
+          "id": "zz-14-chugou",
+          "term": "刍狗",
+          "pinyin": "chú gǒu",
+          "definition": "祭祀时用草扎成的狗，祭后即被弃置。"
+        },
+        {
+          "id": "zz-14-beimencheng",
+          "term": "北门成",
+          "pinyin": "běi mén chéng",
+          "definition": "向黄帝请教《咸池》乐舞的人。"
+        },
+        {
+          "id": "zz-14-bokang",
+          "term": "播穅眯目",
+          "pinyin": "bō kāng mǐ mù",
+          "definition": "谷糠落入眼中，便会使视野混乱。"
+        },
+        {
+          "id": "zz-14-qulu",
+          "term": "蘧庐",
+          "pinyin": "qú lú",
+          "definition": "旅舍，借指只能暂住而不应固守的处所。"
+        },
+        {
+          "id": "zz-14-zanfu",
+          "term": "噆肤",
+          "pinyin": "zǎn fū",
+          "definition": "叮咬皮肤，文中说蚊虻叮人使人夜不能寐。"
+        },
+        {
+          "id": "zz-14-rare-dc96a0c0",
+          "term": "巫咸祒",
+          "pinyin": "wū xián tiáo",
+          "definition": "篇中名叫祒的巫者。"
+        },
+        {
+          "id": "zz-14-rare-b14f0c7b",
+          "term": "龁啮挽裂",
+          "pinyin": "hé niè wǎn liè",
+          "definition": "又咬又扯，把衣物撕裂。"
+        },
+        {
+          "id": "zz-14-rare-b2dab2e5",
+          "term": "矉其里",
+          "pinyin": "pín qí lǐ",
+          "definition": "在乡里皱眉作病态；“矉”同“颦”。"
+        },
+        {
+          "id": "zz-14-rare-33c40aeb",
+          "term": "憯然",
+          "pinyin": "cǎn rán",
+          "definition": "惨痛而令人不安的样子。"
+        },
+        {
+          "id": "zz-14-rare-f425297a",
+          "term": "相呴以湿",
+          "pinyin": "xiāng xǔ yǐ shī",
+          "definition": "彼此吐气来保持湿润；“呴”指呵气。"
+        },
+        {
+          "id": "zz-14-rare-77493274",
+          "term": "不能嗋",
+          "pinyin": "bù néng xié",
+          "definition": "张着嘴却不能合拢或出声。"
+        },
+        {
+          "id": "zz-14-rare-12550233",
+          "term": "白鶂",
+          "pinyin": "bái yì",
+          "definition": "白色水鸟；古注多以为鹢一类。"
+        },
+        {
+          "id": "zz-14-rare-7011ff00",
+          "term": "𧓽虿之尾",
+          "pinyin": "lì chài zhī wěi",
+          "definition": "毒虫的尾刺，比喻细小却能伤人的机巧。"
+        }
+      ]
+    },
+    {
+      "chapterID": "zhuangzi.chapter.15",
+      "entries": [
+        {
+          "id": "zz-15-keyi",
+          "term": "刻意",
+          "pinyin": "kè yì",
+          "definition": "刻苦用心，刻意塑造某种高洁姿态。"
+        },
+        {
+          "id": "zz-15-kang",
+          "term": "亢而已矣",
+          "pinyin": "kàng ér yǐ yǐ",
+          "definition": "只求言行高亢，以与世俗相区别。"
+        },
+        {
+          "id": "zz-15-tiandan",
+          "term": "恬淡寂漠",
+          "pinyin": "tián dàn jì mò",
+          "definition": "安静淡泊，不受外在欲望扰动。"
+        },
+        {
+          "id": "zz-15-chuixu",
+          "term": "吹呴呼吸",
+          "pinyin": "chuī xǔ hū xī",
+          "definition": "吐纳呼吸一类古代养生方法。"
+        },
+        {
+          "id": "zz-15-tugu",
+          "term": "吐故纳新",
+          "pinyin": "tǔ gù nà xīn",
+          "definition": "吐出浊气，吸入新鲜空气。"
+        },
+        {
+          "id": "zz-15-xiongjing",
+          "term": "熊经鸟申",
+          "pinyin": "xióng jīng niǎo shēn",
+          "definition": "像熊攀树、鸟伸展般活动身体的导引术。"
+        },
+        {
+          "id": "zz-15-daoyin",
+          "term": "道引之士",
+          "pinyin": "dǎo yǐn zhī shì",
+          "definition": "以导引吐纳追求养形长寿的人。"
+        },
+        {
+          "id": "zz-15-tanran",
+          "term": "惔而无为",
+          "pinyin": "dàn ér wú wéi",
+          "definition": "内心安静，不以人为强求作为。"
+        }
+      ]
+    },
+    {
+      "chapterID": "zhuangzi.chapter.16",
+      "entries": [
+        {
+          "id": "zz-16-shanxing",
+          "term": "缮性",
+          "pinyin": "shàn xìng",
+          "definition": "修治本性；本篇反思以俗学修饰本性的做法。"
+        },
+        {
+          "id": "zz-16-hunmang",
+          "term": "混芒",
+          "pinyin": "hùn máng",
+          "definition": "浑然未分、朴素混同的状态。"
+        },
+        {
+          "id": "zz-16-guyu",
+          "term": "滑欲",
+          "pinyin": "gǔ yù",
+          "definition": "纷乱的欲望；滑在这里有扰乱之意。"
+        },
+        {
+          "id": "zz-16-bimeng",
+          "term": "蔽蒙",
+          "pinyin": "bì méng",
+          "definition": "受到遮蔽而昏昧不明。"
+        },
+        {
+          "id": "zz-16-tianyang",
+          "term": "以恬养知",
+          "pinyin": "yǐ tián yǎng zhì",
+          "definition": "以安静平和来涵养人的知觉。"
+        },
+        {
+          "id": "zz-16-danmo",
+          "term": "澹漠",
+          "pinyin": "dàn mò",
+          "definition": "淡泊宁静，不被外物牵引。"
+        },
+        {
+          "id": "zz-16-lidao",
+          "term": "离道以善",
+          "pinyin": "lí dào yǐ shàn",
+          "definition": "离开整体的道，另立外在的善名。"
+        },
+        {
+          "id": "zz-16-xuanmian",
+          "term": "轩冕",
+          "pinyin": "xuān miǎn",
+          "definition": "卿大夫的车服冠冕，借指显贵职位。"
+        },
+        {
+          "id": "zz-16-rare-0e0eda1f",
+          "term": "𣻏淳散朴",
+          "pinyin": "dàng chún sàn pǔ",
+          "definition": "冲散淳厚朴素的本性；首字是古代罕用字。"
+        }
+      ]
+    },
+    {
+      "chapterID": "zhuangzi.chapter.17",
+      "entries": [
+        {
+          "id": "zz-17-hebo",
+          "term": "河伯",
+          "pinyin": "hé bó",
+          "definition": "黄河之神，本篇因见北海而认识到自己的局限。"
+        },
+        {
+          "id": "zz-17-jingliu",
+          "term": "泾流",
+          "pinyin": "jīng liú",
+          "definition": "水势盛大而径直流行。"
+        },
+        {
+          "id": "zz-17-liangsi",
+          "term": "两涘渚崖",
+          "pinyin": "liǎng sì zhǔ yá",
+          "definition": "河流两岸和水中洲渚的边缘。"
+        },
+        {
+          "id": "zz-17-wangyang",
+          "term": "望洋向若",
+          "pinyin": "wàng yáng xiàng ruò",
+          "definition": "河伯仰望海神若而叹，后指因见大而自愧。"
+        },
+        {
+          "id": "zz-17-weilv",
+          "term": "尾闾",
+          "pinyin": "wěi lǘ",
+          "definition": "传说中海水排泄的地方。"
+        },
+        {
+          "id": "zz-17-jingwa",
+          "term": "井蛙",
+          "pinyin": "jǐng wā",
+          "definition": "井底之蛙，因受空间限制而无法谈海。"
+        },
+        {
+          "id": "zz-17-qushi",
+          "term": "曲士",
+          "pinyin": "qū shì",
+          "definition": "见识偏曲的人，受所学教说束缚。"
+        },
+        {
+          "id": "zz-17-kui",
+          "term": "夔",
+          "pinyin": "kuí",
+          "definition": "传说中只有一只脚的神兽。"
+        },
+        {
+          "id": "zz-17-xian",
+          "term": "蚿",
+          "pinyin": "xián",
+          "definition": "多足虫，常被解释为马陆。"
+        },
+        {
+          "id": "zz-17-haoliang",
+          "term": "濠梁",
+          "pinyin": "háo liáng",
+          "definition": "濠水桥梁，庄子与惠子在此谈鱼之乐。"
+        },
+        {
+          "id": "zz-17-rare-850a4e62",
+          "term": "礨空",
+          "pinyin": "lěi kōng",
+          "definition": "蚁穴般的小孔，用来反衬天地之大。"
+        },
+        {
+          "id": "zz-17-rare-4fda1832",
+          "term": "稊米",
+          "pinyin": "tí mǐ",
+          "definition": "稗草一类的细小种子，比喻极其微小。"
+        },
+        {
+          "id": "zz-17-rare-121ac3e7",
+          "term": "证曏今故",
+          "pinyin": "zhèng xiàng jīn gù",
+          "definition": "考察从前、现在及其变化；“曏”指先前。"
+        },
+        {
+          "id": "zz-17-rare-e57f5391",
+          "term": "不跂",
+          "pinyin": "bù qí",
+          "definition": "不踮足强求，也不因等待而焦躁。"
+        },
+        {
+          "id": "zz-17-rare-b583abb2",
+          "term": "垺",
+          "pinyin": "fú",
+          "definition": "极小与极大之间的界限或范围。"
+        },
+        {
+          "id": "zz-17-rare-bfa6bed3",
+          "term": "狸狌",
+          "pinyin": "lí shēng",
+          "definition": "野猫一类善于捕鼠的小兽。"
+        },
+        {
+          "id": "zz-17-rare-6b22fb48",
+          "term": "鸱鸺",
+          "pinyin": "chī xiū",
+          "definition": "猫头鹰一类夜间活动的鸟。"
+        },
+        {
+          "id": "zz-17-rare-0ed58fb8",
+          "term": "蹢䠱",
+          "pinyin": "dí zhú",
+          "definition": "进退屈伸、步履迟疑的样子。"
+        },
+        {
+          "id": "zz-17-rare-2413fcfb",
+          "term": "趻踔",
+          "pinyin": "chěn chuō",
+          "definition": "一脚着地、跳跃着行走的样子。"
+        },
+        {
+          "id": "zz-17-rare-294357cf",
+          "term": "䲡我",
+          "pinyin": "qiū wǒ",
+          "definition": "以泥鳅般的处境同我相比；“䲡”指泥鳅。"
+        },
+        {
+          "id": "zz-17-rare-bc49b072",
+          "term": "不惙",
+          "pinyin": "bù chuò",
+          "definition": "不停止、不因忧惧而中断。"
+        },
+        {
+          "id": "zz-17-rare-2b42c07a",
+          "term": "汒焉",
+          "pinyin": "máng yān",
+          "definition": "茫然惊异、不知所以的样子。"
+        },
+        {
+          "id": "zz-17-rare-08124ae4",
+          "term": "埳井",
+          "pinyin": "kǎn jǐng",
+          "definition": "浅小的破井，井蛙所居之处。"
+        },
+        {
+          "id": "zz-17-rare-3703cb10",
+          "term": "缺甃",
+          "pinyin": "quē zhòu",
+          "definition": "残缺的井壁砖缝；“甃”指砌井的砖。"
+        },
+        {
+          "id": "zz-17-rare-9622c30f",
+          "term": "虷蟹",
+          "pinyin": "hán xiè",
+          "definition": "井水中的小虫与螃蟹。"
+        },
+        {
+          "id": "zz-17-rare-c69b8514",
+          "term": "跨跱",
+          "pinyin": "kuà zhì",
+          "definition": "跨立停驻，自得于狭小天地。"
+        },
+        {
+          "id": "zz-17-rare-ec091602",
+          "term": "右膝已絷",
+          "pinyin": "yòu xī yǐ zhí",
+          "definition": "右膝被绊住不能伸展；“絷”指拘系。"
+        },
+        {
+          "id": "zz-17-rare-1ae2904d",
+          "term": "商蚷",
+          "pinyin": "shāng jù",
+          "definition": "古书所说的小虫，用来比喻力量不足却承担大事。"
+        },
+        {
+          "id": "zz-17-rare-f9b4d1ba",
+          "term": "寿陵馀子",
+          "pinyin": "shòu líng yú zǐ",
+          "definition": "寿陵来的年轻人；“馀子”指少年。"
+        },
+        {
+          "id": "zz-17-rare-59144b62",
+          "term": "口呿",
+          "pinyin": "kǒu qù",
+          "definition": "嘴张开而合不上，形容惊愕失语。"
+        },
+        {
+          "id": "zz-17-rare-cb82971d",
+          "term": "鹓鶵",
+          "pinyin": "yuān chú",
+          "definition": "传说中与凤凰同类的高洁神鸟。"
+        },
+        {
+          "id": "zz-17-rare-cfead439",
+          "term": "鯈鱼",
+          "pinyin": "tiáo yú",
+          "definition": "白鲦一类细长小鱼。"
+        }
+      ]
+    },
+    {
+      "chapterID": "zhuangzi.chapter.18",
+      "entries": [
+        {
+          "id": "zz-18-gupen",
+          "term": "鼓盆",
+          "pinyin": "gǔ pén",
+          "definition": "敲击瓦盆，庄子在妻子死后以此伴歌。"
+        },
+        {
+          "id": "zz-18-dulou",
+          "term": "髑髅",
+          "pinyin": "dú lóu",
+          "definition": "死人的头骨。"
+        },
+        {
+          "id": "zz-18-manghu",
+          "term": "芒乎芴乎",
+          "pinyin": "máng hū hū hū",
+          "definition": "恍惚幽微、难以辨明的样子。"
+        },
+        {
+          "id": "zz-18-zhongyouji",
+          "term": "种有几",
+          "pinyin": "zhǒng yǒu jī",
+          "definition": "物种含有细微的生命萌芽；几指微小征兆。"
+        },
+        {
+          "id": "zz-18-wapin",
+          "term": "蛙蠙之衣",
+          "pinyin": "wā pín zhī yī",
+          "definition": "水土交界处生出的青苔一类微生物。"
+        },
+        {
+          "id": "zz-18-lingxi",
+          "term": "陵舄",
+          "pinyin": "líng xì",
+          "definition": "古人所称的一种车前草。"
+        },
+        {
+          "id": "zz-18-fuquan",
+          "term": "腐蠸",
+          "pinyin": "fǔ quán",
+          "definition": "腐烂环境中生出的虫类。"
+        },
+        {
+          "id": "zz-18-maorui",
+          "term": "瞀芮",
+          "pinyin": "mào ruì",
+          "definition": "古人描述生命变化链条中的小虫。"
+        },
+        {
+          "id": "zz-18-yangxi",
+          "term": "羊奚",
+          "pinyin": "yáng xī",
+          "definition": "古书所记草木或菌类名称，列在物化序列中。"
+        },
+        {
+          "id": "zz-18-rare-f71fab07",
+          "term": "惽惽",
+          "pinyin": "mǐn mǐn",
+          "definition": "长久忧困、神志昏乱的样子。"
+        },
+        {
+          "id": "zz-18-rare-4bdc921e",
+          "term": "誙誙然",
+          "pinyin": "kēng kēng rán",
+          "definition": "急切追逐、像总怕得不到的样子。"
+        },
+        {
+          "id": "zz-18-rare-e131b245",
+          "term": "噭噭然",
+          "pinyin": "jiào jiào rán",
+          "definition": "放声哀哭的样子。"
+        },
+        {
+          "id": "zz-18-rare-5eda36cd",
+          "term": "髐然",
+          "pinyin": "xiāo rán",
+          "definition": "只剩空骨架、枯瘦裸露的样子。"
+        },
+        {
+          "id": "zz-18-rare-91494aab",
+          "term": "撽以马捶",
+          "pinyin": "qiào yǐ mǎ chuí",
+          "definition": "用马鞭敲击；“撽”指击打。"
+        },
+        {
+          "id": "zz-18-rare-9d1cb14a",
+          "term": "深矉蹙頞",
+          "pinyin": "shēn pín cù è",
+          "definition": "紧皱眉头和鼻梁，表示强烈不悦。"
+        },
+        {
+          "id": "zz-18-rare-c1d42373",
+          "term": "䲡䱔",
+          "pinyin": "qiū tiáo",
+          "definition": "泥鳅和白鲦一类小鱼。"
+        },
+        {
+          "id": "zz-18-rare-039cd86d",
+          "term": "委虵",
+          "pinyin": "wēi yí",
+          "definition": "随顺舒缓、曲折自如的样子。"
+        },
+        {
+          "id": "zz-18-rare-c4dbb410",
+          "term": "攓蓬",
+          "pinyin": "qiān péng",
+          "definition": "拨开蓬草；“攓”有拔取、揭开的意思。"
+        },
+        {
+          "id": "zz-18-rare-fc7ec851",
+          "term": "得水则为㡭",
+          "pinyin": "dé shuǐ zé wéi jì",
+          "definition": "遇水便继续变化；“㡭”是“继”的古字。"
+        },
+        {
+          "id": "zz-18-rare-d43e0989",
+          "term": "干馀骨",
+          "pinyin": "gān yú gǔ",
+          "definition": "古人想象中的一种草木名称。"
+        },
+        {
+          "id": "zz-18-rare-99620101",
+          "term": "黄軦",
+          "pinyin": "huáng kuàng",
+          "definition": "篇中生命变化链条里的一种虫类名称。"
+        },
+        {
+          "id": "zz-18-rare-b9884acd",
+          "term": "不箰",
+          "pinyin": "bù sǔn",
+          "definition": "古书所列的一种草木或虫类名称。"
+        },
+        {
+          "id": "zz-18-rare-2177a9b3",
+          "term": "𫍢𫍢",
+          "pinyin": "náo náo",
+          "definition": "喧闹争辩、说个不停的样子。"
+        }
+      ]
+    },
+    {
+      "chapterID": "zhuangzi.chapter.19",
+      "entries": [
+        {
+          "id": "zz-19-julou",
+          "term": "痀偻",
+          "pinyin": "jū lóu",
+          "definition": "驼背老人，本篇能熟练地用竿粘蝉。"
+        },
+        {
+          "id": "zz-19-chengtiao",
+          "term": "承蜩",
+          "pinyin": "chéng tiáo",
+          "definition": "用竿承接或粘取蝉。"
+        },
+        {
+          "id": "zz-19-leiwan",
+          "term": "累丸",
+          "pinyin": "lěi wán",
+          "definition": "在竿头叠放圆丸，用来训练手臂稳定。"
+        },
+        {
+          "id": "zz-19-ziqing",
+          "term": "梓庆",
+          "pinyin": "zǐ qìng",
+          "definition": "名叫庆的木匠，为国君削木制作鐻。"
+        },
+        {
+          "id": "zz-19-ju",
+          "term": "鐻",
+          "pinyin": "jù",
+          "definition": "悬挂钟鼓的木制架座。"
+        },
+        {
+          "id": "zz-19-muji",
+          "term": "望之似木鸡",
+          "pinyin": "wàng zhī sì mù jī",
+          "definition": "斗鸡精神内敛，看上去像木刻的鸡。"
+        },
+        {
+          "id": "zz-19-lvliang",
+          "term": "吕梁",
+          "pinyin": "lǚ liáng",
+          "definition": "水流险急之处，孔子在这里见人游于瀑流。"
+        },
+        {
+          "id": "zz-19-jinren",
+          "term": "津人操舟若神",
+          "pinyin": "jīn rén cāo zhōu ruò shén",
+          "definition": "渡口船夫驾船纯熟，如有神助。"
+        },
+        {
+          "id": "zz-19-rare-9c3f559e",
+          "term": "有馀",
+          "pinyin": "yǒu yú",
+          "definition": "物质有剩余；“馀”同“余”。"
+        },
+        {
+          "id": "zz-19-rare-3d98d319",
+          "term": "镆干",
+          "pinyin": "mò gān",
+          "definition": "古代利剑名，这里指锋利的兵器。"
+        },
+        {
+          "id": "zz-19-rare-ac8850f0",
+          "term": "忮心",
+          "pinyin": "zhì xīn",
+          "definition": "怨恨、伤人的心念。"
+        },
+        {
+          "id": "zz-19-rare-4a159797",
+          "term": "以黄金注者㱪",
+          "pinyin": "yǐ huáng jīn zhù zhě mèn",
+          "definition": "拿黄金下注的人紧张昏乱；“㱪”指心神迷闷。"
+        },
+        {
+          "id": "zz-19-rare-46752e05",
+          "term": "拔篲",
+          "pinyin": "bá huì",
+          "definition": "拿着扫帚清扫门庭；“篲”指扫帚。"
+        },
+        {
+          "id": "zz-19-rare-1f55439a",
+          "term": "牢䇲",
+          "pinyin": "láo cè",
+          "definition": "祭祀圈养牲畜的牢栅；“䇲”为古字。"
+        },
+        {
+          "id": "zz-19-rare-2e99690d",
+          "term": "三月㹖汝",
+          "pinyin": "sān yuè huàn rǔ",
+          "definition": "用三个月精心饲养你；“㹖”同“豢”。"
+        },
+        {
+          "id": "zz-19-rare-b0b5e7e9",
+          "term": "腞楯",
+          "pinyin": "zhuàn shǔn",
+          "definition": "绘饰过的棺椁板木，象征厚葬。"
+        },
+        {
+          "id": "zz-19-rare-b3c438bd",
+          "term": "诶诒",
+          "pinyin": "ēi yí",
+          "definition": "叹息迟疑、精神不振的样子。"
+        },
+        {
+          "id": "zz-19-rare-f9bd895a",
+          "term": "忿滀之气",
+          "pinyin": "fèn chù zhī qì",
+          "definition": "愤怒积聚在心中的气。"
+        },
+        {
+          "id": "zz-19-rare-3aaa2a2e",
+          "term": "鲑蠪",
+          "pinyin": "guī lóng",
+          "definition": "古书所说的水中怪物或水族。"
+        },
+        {
+          "id": "zz-19-rare-e827f8fe",
+          "term": "泆阳",
+          "pinyin": "yì yáng",
+          "definition": "水势奔散向阳之处，古书中的地势用语。"
+        },
+        {
+          "id": "zz-19-rare-2416e253",
+          "term": "丘有崒",
+          "pinyin": "qiū yǒu zú",
+          "definition": "丘陵有高峻突起处；“崒”指峰峦险峻。"
+        },
+        {
+          "id": "zz-19-rare-c3341186",
+          "term": "辴然而笑",
+          "pinyin": "chǎn rán ér xiào",
+          "definition": "舒展面容而笑的样子。"
+        },
+        {
+          "id": "zz-19-rare-57b1acd4",
+          "term": "纪渻子",
+          "pinyin": "jì shěng zǐ",
+          "definition": "为周宣王驯养斗鸡的人。"
+        },
+        {
+          "id": "zz-19-rare-8c7a0a30",
+          "term": "虚㤭而恃气",
+          "pinyin": "xū jiāo ér shì qì",
+          "definition": "内心浮躁骄矜，只仗着一股气势。"
+        },
+        {
+          "id": "zz-19-rare-c86e6c2b",
+          "term": "工倕",
+          "pinyin": "gōng chuí",
+          "definition": "传说中技艺极高的古代巧匠。"
+        },
+        {
+          "id": "zz-19-rare-d85951d0",
+          "term": "鼷",
+          "pinyin": "xī",
+          "definition": "体形很小的鼠。"
+        },
+        {
+          "id": "zz-19-rare-d7b1800f",
+          "term": "鴳",
+          "pinyin": "yàn",
+          "definition": "小型鸟类，这里说用钟鼓取悦小鸟。"
+        },
+        {
+          "id": "zz-19-rare-8a3932b5",
+          "term": "𨕣物而不慑",
+          "pinyin": "gé wù ér bù shè",
+          "definition": "与外物相接而不畏惧；首字是古代罕用字。"
+        }
+      ]
+    },
+    {
+      "chapterID": "zhuangzi.chapter.20",
+      "entries": [
+        {
+          "id": "zz-20-bucai",
+          "term": "不材",
+          "pinyin": "bù cái",
+          "definition": "不能用作木料，也泛指不符合世俗用途。"
+        },
+        {
+          "id": "zz-20-fenghu",
+          "term": "丰狐文豹",
+          "pinyin": "fēng hú wén bào",
+          "definition": "毛皮丰美的狐狸和有花纹的豹子。"
+        },
+        {
+          "id": "zz-20-tengyuan",
+          "term": "腾猿",
+          "pinyin": "téng yuán",
+          "definition": "善于攀援跳跃的猿猴。"
+        },
+        {
+          "id": "zz-20-nilv",
+          "term": "逆旅",
+          "pinyin": "nì lǚ",
+          "definition": "旅店；逆是迎接旅客之意。"
+        },
+        {
+          "id": "zz-20-yique",
+          "term": "异鹊",
+          "pinyin": "yì què",
+          "definition": "奇异的大鸟，庄周在雕陵追逐它。"
+        },
+        {
+          "id": "zz-20-wuwu",
+          "term": "物物而不物于物",
+          "pinyin": "wù wù ér bù wù yú wù",
+          "definition": "运用万物，却不被外物所役使和物化。"
+        },
+        {
+          "id": "zz-20-diaoling",
+          "term": "雕陵",
+          "pinyin": "diāo líng",
+          "definition": "栗园地名，庄周在此经历螳螂、异鹊的故事。"
+        },
+        {
+          "id": "zz-20-tanglang",
+          "term": "螳螂执翳",
+          "pinyin": "táng láng zhí yì",
+          "definition": "螳螂举着树叶遮身，专心捕蝉。"
+        },
+        {
+          "id": "zz-20-rare-c2e848ed",
+          "term": "惼心",
+          "pinyin": "biǎn xīn",
+          "definition": "狭窄偏急、容易动怒的心。"
+        },
+        {
+          "id": "zz-20-rare-97a5dcfe",
+          "term": "翂翂翐翐",
+          "pinyin": "fēn fēn zhì zhì",
+          "definition": "鸟飞得轻缓低回、似乎没有本领的样子。"
+        },
+        {
+          "id": "zz-20-rare-a163214b",
+          "term": "子桑雽",
+          "pinyin": "zǐ sāng hù",
+          "definition": "孔子所问的一位隐者姓名。"
+        },
+        {
+          "id": "zz-20-rare-6d0615c9",
+          "term": "正緳系履",
+          "pinyin": "zhèng xié xì lǚ",
+          "definition": "整理鞋带，把鞋穿好；“緳”指带结。"
+        },
+        {
+          "id": "zz-20-rare-be5e490b",
+          "term": "柟梓豫章",
+          "pinyin": "nán zǐ yù zhāng",
+          "definition": "楠木、梓木和樟木，都是适合猿猴攀援的大树。"
+        },
+        {
+          "id": "zz-20-rare-19b5b223",
+          "term": "猋氏之风",
+          "pinyin": "biāo shì zhī fēng",
+          "definition": "古代传说中的乐调或歌谣。"
+        },
+        {
+          "id": "zz-20-rare-6061dbcc",
+          "term": "鷾鸸",
+          "pinyin": "yì ér",
+          "definition": "燕子一类善于避害的鸟。"
+        },
+        {
+          "id": "zz-20-rare-1e984a29",
+          "term": "躩步",
+          "pinyin": "jué bù",
+          "definition": "急促地跨步前行。"
+        }
+      ]
+    },
+    {
+      "chapterID": "zhuangzi.chapter.21",
+      "entries": [
+        {
+          "id": "zz-21-tianzifang",
+          "term": "田子方",
+          "pinyin": "tián zǐ fāng",
+          "definition": "魏文侯尊敬的贤者，却自称不配为师。"
+        },
+        {
+          "id": "zz-21-wuze",
+          "term": "无择",
+          "pinyin": "wú zé",
+          "definition": "田子方所推崇的老师。"
+        },
+        {
+          "id": "zz-21-wenboxuezi",
+          "term": "温伯雪子",
+          "pinyin": "wēn bó xuě zǐ",
+          "definition": "鲁国贤者，孔子见到他后几乎无言。"
+        },
+        {
+          "id": "zz-21-jieyi",
+          "term": "解衣般礡",
+          "pinyin": "jiě yī pán bó",
+          "definition": "脱衣盘腿而坐，形容画师不受礼法拘束。"
+        },
+        {
+          "id": "zz-21-zhenhuazhe",
+          "term": "真画者",
+          "pinyin": "zhēn huà zhě",
+          "definition": "宋元君称赞的真正画师，作画时忘掉被观看的姿态。"
+        },
+        {
+          "id": "zz-21-dongguo",
+          "term": "东郭顺子",
+          "pinyin": "dōng guō shùn zǐ",
+          "definition": "田子方称赞其外貌顺从而内心保持自然的人。"
+        },
+        {
+          "id": "zz-21-zangzhangren",
+          "term": "臧丈人",
+          "pinyin": "zāng zhàng rén",
+          "definition": "颜渊所说深得道而不居功的老人。"
+        },
+        {
+          "id": "zz-21-chanchan",
+          "term": "儃儃然",
+          "pinyin": "chǎn chǎn rán",
+          "definition": "从容舒缓、不急着趋前行礼的样子。"
+        },
+        {
+          "id": "zz-21-rare-9d90f90f",
+          "term": "谿工",
+          "pinyin": "xī gōng",
+          "definition": "名叫谿工的人，魏文侯常称赞他。"
+        },
+        {
+          "id": "zz-21-rare-abd750a2",
+          "term": "慹然",
+          "pinyin": "zhí rán",
+          "definition": "拘谨畏缩、仿佛失去常态的样子。"
+        },
+        {
+          "id": "zz-21-rare-1a6414da",
+          "term": "水之于汋",
+          "pinyin": "shuǐ zhī yú zhuó",
+          "definition": "水自然流注于器物；“汋”有注水之意。"
+        },
+        {
+          "id": "zz-21-rare-946b0326",
+          "term": "斔斛",
+          "pinyin": "yǔ hú",
+          "definition": "古代量器，借来说明形器不能自行成就德性。"
+        }
+      ]
+    },
+    {
+      "chapterID": "zhuangzi.chapter.22",
+      "entries": [
+        {
+          "id": "zz-22-zhibeiyou",
+          "term": "知北游",
+          "pinyin": "zhì běi yóu",
+          "definition": "把“知”写成人名，向北方游历问道。"
+        },
+        {
+          "id": "zz-22-wuweiwei",
+          "term": "无为谓",
+          "pinyin": "wú wéi wèi",
+          "definition": "寓言人物，以沉默回应知的问道。"
+        },
+        {
+          "id": "zz-22-kuangqu",
+          "term": "狂屈",
+          "pinyin": "kuáng qū",
+          "definition": "寓言人物，面对道的问题说自己将要知道却又忘记。"
+        },
+        {
+          "id": "zz-22-dongguozi",
+          "term": "东郭子",
+          "pinyin": "dōng guō zǐ",
+          "definition": "追问道究竟存在于何处的人。"
+        },
+        {
+          "id": "zz-22-louyi",
+          "term": "蝼蚁",
+          "pinyin": "lóu yǐ",
+          "definition": "蝼蛄和蚂蚁，庄子说大道也在卑微虫类中。"
+        },
+        {
+          "id": "zz-22-tibai",
+          "term": "稊稗",
+          "pinyin": "tí bài",
+          "definition": "田间的稗草等低微草木。"
+        },
+        {
+          "id": "zz-22-wapi",
+          "term": "瓦甓",
+          "pinyin": "wǎ pì",
+          "definition": "瓦片与砖块。"
+        },
+        {
+          "id": "zz-22-shini",
+          "term": "屎溺",
+          "pinyin": "shǐ niào",
+          "definition": "粪便和尿液，说明道无所不在。"
+        },
+        {
+          "id": "zz-22-zhenghuo",
+          "term": "正获之问",
+          "pinyin": "zhèng huò zhī wèn",
+          "definition": "正获向监市履狶请教观察猪肥瘦的方法。"
+        },
+        {
+          "id": "zz-22-baiju",
+          "term": "白驹",
+          "pinyin": "bái jū",
+          "definition": "白色小马，比喻时光从缝隙间迅速驰过。"
+        },
+        {
+          "id": "zz-22-rare-a9fe5dd1",
+          "term": "隐弅之丘",
+          "pinyin": "yǐn fèn zhī qiū",
+          "definition": "名为隐弅的山丘。"
+        },
+        {
+          "id": "zz-22-rare-899821f9",
+          "term": "惛然",
+          "pinyin": "hūn rán",
+          "definition": "昏昧无知、像失去意识而仍存在的样子。"
+        },
+        {
+          "id": "zz-22-rare-88755ee7",
+          "term": "窅然",
+          "pinyin": "yǎo rán",
+          "definition": "幽深空远、难以看见的样子。"
+        },
+        {
+          "id": "zz-22-rare-4ceac89a",
+          "term": "四肢彊",
+          "pinyin": "sì zhī qiáng",
+          "definition": "四肢强健；“彊”同“强”。"
+        },
+        {
+          "id": "zz-22-rare-477a29d4",
+          "term": "喑醷",
+          "pinyin": "yīn yì",
+          "definition": "气息郁结而成的生命，形容生之微弱短暂。"
+        },
+        {
+          "id": "zz-22-rare-3d3ecde1",
+          "term": "果蓏",
+          "pinyin": "guǒ luǒ",
+          "definition": "树上果实与地上瓜类，泛指草木所结之果。"
+        },
+        {
+          "id": "zz-22-rare-7d0f96a3",
+          "term": "天弢",
+          "pinyin": "tiān tāo",
+          "definition": "天然包裹形体的外壳；“弢”本指弓袋。"
+        },
+        {
+          "id": "zz-22-rare-c73f29a2",
+          "term": "监市履狶",
+          "pinyin": "jiān shì lǚ xī",
+          "definition": "市场管理者踩猪察看肥瘦，比喻越往低处越能见到实情。"
+        },
+        {
+          "id": "zz-22-rare-5833e623",
+          "term": "妸荷甘",
+          "pinyin": "ē hé gān",
+          "definition": "神农的同学姓名。"
+        },
+        {
+          "id": "zz-22-rare-ad36ab0a",
+          "term": "奓户",
+          "pinyin": "zhā hù",
+          "definition": "猛然推开门户；“奓”有张开之意。"
+        },
+        {
+          "id": "zz-22-rare-e19d1f2d",
+          "term": "嚗然",
+          "pinyin": "bó rán",
+          "definition": "手杖突然落地发出的声响。"
+        },
+        {
+          "id": "zz-22-rare-01e2f555",
+          "term": "弇堈吊",
+          "pinyin": "yǎn gāng diào",
+          "definition": "篇中听闻老龙吉去世后发议论的人名。"
+        },
+        {
+          "id": "zz-22-rare-3c79ab7a",
+          "term": "相韲",
+          "pinyin": "xiāng jī",
+          "definition": "彼此粉碎、互相排斥；“韲”同“齑”。"
+        },
+        {
+          "id": "zz-22-rare-22ae4158",
+          "term": "疏𤅢而心",
+          "pinyin": "shū yuè ér xīn",
+          "definition": "疏通、洗涤内心，使心神澄明；“𤅢”有清洗之意。"
+        },
+        {
+          "id": "zz-22-rare-31fe142d",
+          "term": "僻陋慢𫍙",
+          "pinyin": "pì lòu màn yì",
+          "definition": "偏僻浅陋，又怠慢自大；“𫍙”有骄慢之意。"
+        }
+      ]
+    },
+    {
+      "chapterID": "zhuangzi.chapter.23",
+      "entries": [
+        {
+          "id": "zz-23-gengsangchu",
+          "term": "庚桑楚",
+          "pinyin": "gēng sāng chǔ",
+          "definition": "老聃弟子，在畏垒居住并受到当地人拥戴。"
+        },
+        {
+          "id": "zz-23-weilei",
+          "term": "畏垒",
+          "pinyin": "wèi lěi",
+          "definition": "地名，庚桑楚在此居住。"
+        },
+        {
+          "id": "zz-23-nanrongchu",
+          "term": "南荣趎",
+          "pinyin": "nán róng chú",
+          "definition": "远道向庚桑楚和老聃求教养生的人。"
+        },
+        {
+          "id": "zz-23-weisheng",
+          "term": "卫生之经",
+          "pinyin": "wèi shēng zhī jīng",
+          "definition": "保全生命的常道；卫是护卫、保全。"
+        },
+        {
+          "id": "zz-23-zhanshi",
+          "term": "蹍市人之足",
+          "pinyin": "zhǎn shì rén zhī zú",
+          "definition": "在市上踩了别人的脚。"
+        },
+        {
+          "id": "zz-23-bingcan",
+          "term": "兵莫憯于志",
+          "pinyin": "bīng mò cǎn yú zhì",
+          "definition": "没有比内心杀机更伤人的兵器；憯是惨毒。"
+        },
+        {
+          "id": "zz-23-tianmen",
+          "term": "天门",
+          "pinyin": "tiān mén",
+          "definition": "心灵自然开合、万物出入变化的门户。"
+        },
+        {
+          "id": "zz-23-laodan",
+          "term": "老聃",
+          "pinyin": "lǎo dān",
+          "definition": "即老子，庚桑楚的老师。"
+        },
+        {
+          "id": "zz-23-rare-2605ecef",
+          "term": "外韄",
+          "pinyin": "wài hù",
+          "definition": "来自外在规范的约束；“韄”指束缚、限制。"
+        },
+        {
+          "id": "zz-23-rare-accf4413",
+          "term": "内揵",
+          "pinyin": "nèi qián",
+          "definition": "内心随之闭塞固结；“揵”有关闭、堵塞之意。"
+        },
+        {
+          "id": "zz-23-rare-01e0a44b",
+          "term": "翛然",
+          "pinyin": "xiāo rán",
+          "definition": "无拘无束、自在舒展的样子。"
+        },
+        {
+          "id": "zz-23-rare-3b2e5298",
+          "term": "㜸狐",
+          "pinyin": "niè hú",
+          "definition": "被视作不祥征兆的狐狸；“㜸”同“孽”。"
+        },
+        {
+          "id": "zz-23-rare-ab6f965d",
+          "term": "鲵䲡",
+          "pinyin": "ní qiū",
+          "definition": "大鲵与泥鳅一类水中生物。"
+        },
+        {
+          "id": "zz-23-rare-6b835056",
+          "term": "俍乎人",
+          "pinyin": "liáng hū rén",
+          "definition": "在人事方面仍显不足；“俍”在这里含不善、不足之意。"
+        },
+        {
+          "id": "zz-23-rare-c2b3dfc5",
+          "term": "介者拸画",
+          "pinyin": "jiè zhě yí huà",
+          "definition": "受过断足之刑的人不再讲究外表装饰；“拸画”指舍去修饰。"
+        },
+        {
+          "id": "zz-23-rare-c5b5d991",
+          "term": "手不掜",
+          "pinyin": "shǒu bù yì",
+          "definition": "手整日握着也不屈曲变形；“掜”指拘曲、扭曲。"
+        },
+        {
+          "id": "zz-23-rare-e313df51",
+          "term": "目不瞚",
+          "pinyin": "mù bù shùn",
+          "definition": "眼睛整日注视也不眨动；“瞚”同“瞬”，指眨眼。"
+        },
+        {
+          "id": "zz-23-rare-a7f6df69",
+          "term": "老耼",
+          "pinyin": "lǎo dān",
+          "definition": "即老聃，也就是老子；“耼”是“聃”的异体字。"
+        },
+        {
+          "id": "zz-23-rare-c5d63a05",
+          "term": "膍胲",
+          "pinyin": "pí hǎi",
+          "definition": "祭肉中的内脏等零碎部分。"
+        },
+        {
+          "id": "zz-23-rare-6044a294",
+          "term": "藿蠋",
+          "pinyin": "huò zhú",
+          "definition": "吃豆叶的毛虫一类昆虫。"
+        },
+        {
+          "id": "zz-23-rare-19375e04",
+          "term": "复謵",
+          "pinyin": "fù xí",
+          "definition": "反复习染而形成的熟习状态。"
+        },
+        {
+          "id": "zz-23-rare-11e51317",
+          "term": "人见其跂",
+          "pinyin": "rén jiàn qí qí",
+          "definition": "别人只看到他跛足的外形；“跂”在这里指足部残缺。"
+        },
+        {
+          "id": "zz-23-rare-886e5e4d",
+          "term": "镆铘",
+          "pinyin": "mò yé",
+          "definition": "古代著名宝剑名，也写作莫邪。"
+        },
+        {
+          "id": "zz-23-rare-c7f83399",
+          "term": "穴阫",
+          "pinyin": "xué péi",
+          "definition": "挖穿墙基或土墙而行窃；“阫”指墙或土障。"
+        },
+        {
+          "id": "zz-23-rare-64e3ab8f",
+          "term": "有馀",
+          "pinyin": "yǒu yú",
+          "definition": "有所剩余；“馀”同“余”。"
+        },
+        {
+          "id": "zz-23-rare-fd5047b0",
+          "term": "黬也",
+          "pinyin": "yán yě",
+          "definition": "晦暗不明的状态；“黬”有黑暗、模糊之意。"
+        }
+      ]
+    },
+    {
+      "chapterID": "zhuangzi.chapter.24",
+      "entries": [
+        {
+          "id": "zz-24-xuwugui",
+          "term": "徐无鬼",
+          "pinyin": "xú wú guǐ",
+          "definition": "魏国隐士，本篇以相狗相马之术劝说魏武侯。"
+        },
+        {
+          "id": "zz-24-nvshang",
+          "term": "女商",
+          "pinyin": "rǔ shāng",
+          "definition": "魏武侯臣子，引徐无鬼进见。"
+        },
+        {
+          "id": "zz-24-weiwuhou",
+          "term": "魏武侯",
+          "pinyin": "wèi wǔ hóu",
+          "definition": "战国时期魏国国君。"
+        },
+        {
+          "id": "zz-24-xianggou",
+          "term": "相狗",
+          "pinyin": "xiàng gǒu",
+          "definition": "观察狗的形貌气质，判断其等第。"
+        },
+        {
+          "id": "zz-24-guoma",
+          "term": "国马",
+          "pinyin": "guó mǎ",
+          "definition": "合乎一国选马标准的良马。"
+        },
+        {
+          "id": "zz-24-tianxiama",
+          "term": "天下马",
+          "pinyin": "tiān xià mǎ",
+          "definition": "超出通常形貌标准、仿佛与自然相合的至马。"
+        },
+        {
+          "id": "zz-24-yingren",
+          "term": "郢人",
+          "pinyin": "yǐng rén",
+          "definition": "鼻尖沾白土而请匠石挥斧削去的楚国人。"
+        },
+        {
+          "id": "zz-24-yunjin",
+          "term": "运斤成风",
+          "pinyin": "yùn jīn chéng fēng",
+          "definition": "挥动斧头快得带风，形容技艺纯熟。"
+        },
+        {
+          "id": "zz-24-jiangshi",
+          "term": "匠石",
+          "pinyin": "jiàng shí",
+          "definition": "名叫石的匠人，与郢人配合完成挥斧绝技。"
+        },
+        {
+          "id": "zz-24-rare-c1ccbc69",
+          "term": "九方歅",
+          "pinyin": "jiǔ fāng yīn",
+          "definition": "篇中为魏武侯相士的人名。"
+        },
+        {
+          "id": "zz-24-rare-56c2f6e2",
+          "term": "梱也",
+          "pinyin": "kǔn yě",
+          "definition": "九方歅自称时所用的名字；“梱”读作 kǔn。"
+        },
+        {
+          "id": "zz-24-rare-b8290498",
+          "term": "斲之",
+          "pinyin": "zhuó zhī",
+          "definition": "用斧削去；“斲”同“斫”。"
+        },
+        {
+          "id": "zz-24-rare-a20608bc",
+          "term": "謦欬",
+          "pinyin": "qǐng kài",
+          "definition": "谈笑咳嗽的声音，借指亲友在身边的声息。"
+        },
+        {
+          "id": "zz-24-rare-3f1362ba",
+          "term": "蹢子",
+          "pinyin": "dí zǐ",
+          "definition": "孩子流落异乡；“蹢”在这里有滞留、遗落之意。"
+        },
+        {
+          "id": "zz-24-rare-cd1b0d8a",
+          "term": "昌㝢",
+          "pinyin": "chāng yǔ",
+          "definition": "篇中随徐无鬼出游的人名。"
+        },
+        {
+          "id": "zz-24-rare-a6c149b4",
+          "term": "鹑生于宎",
+          "pinyin": "chún shēng yú yǎo",
+          "definition": "鹌鹑在屋内幽深处筑巢；“宎”指幽深角落。"
+        },
+        {
+          "id": "zz-24-rare-3be9c217",
+          "term": "六弢",
+          "pinyin": "liù tāo",
+          "definition": "古代兵书名，通常写作《六韬》。"
+        },
+        {
+          "id": "zz-24-rare-f7e0c616",
+          "term": "掔好恶",
+          "pinyin": "qiān hǎo wù",
+          "definition": "收紧、抑制自己的好恶；“掔”有牵制、约束之意。"
+        },
+        {
+          "id": "zz-24-rare-c96abb79",
+          "term": "絜廉",
+          "pinyin": "jié lián",
+          "definition": "品行清白廉正；“絜”同“洁”。"
+        },
+        {
+          "id": "zz-24-rare-0c31013a",
+          "term": "芧栗",
+          "pinyin": "xù lì",
+          "definition": "橡子和栗子一类山中果实。"
+        },
+        {
+          "id": "zz-24-rare-f30f3326",
+          "term": "藜藋",
+          "pinyin": "lí diào",
+          "definition": "藜与藋，都是荒地常见的野草。"
+        },
+        {
+          "id": "zz-24-rare-64f87736",
+          "term": "一覕",
+          "pinyin": "yī miè",
+          "definition": "短暂一瞥；“覕”指迅速地看一眼。"
+        },
+        {
+          "id": "zz-24-rare-1acfedbf",
+          "term": "张若謵朋",
+          "pinyin": "zhāng ruò xí péng",
+          "definition": "张若与謵朋，篇中随行者的人名。"
+        },
+        {
+          "id": "zz-24-rare-62b02278",
+          "term": "跫然而喜",
+          "pinyin": "qióng rán ér xǐ",
+          "definition": "听到脚步声便欣喜；“跫然”形容足音。"
+        },
+        {
+          "id": "zz-24-rare-75e62eed",
+          "term": "不蹍",
+          "pinyin": "bù niǎn",
+          "definition": "没有被脚踩到；“蹍”指践踏、碾压。"
+        },
+        {
+          "id": "zz-24-rare-54454642",
+          "term": "鼪鼬之迳",
+          "pinyin": "shēng yòu zhī jìng",
+          "definition": "黄鼠狼一类小兽出没的荒僻小径。"
+        },
+        {
+          "id": "zz-24-rare-cf8f955f",
+          "term": "钘锺",
+          "pinyin": "xíng zhōng",
+          "definition": "钘与钟一类器物；这里说因追求器物而反受束缚。"
+        },
+        {
+          "id": "zz-24-rare-11ebcb48",
+          "term": "鸡𢋊",
+          "pinyin": "jī yōng",
+          "definition": "古书中的药草名，也写作“鸡壅”。"
+        },
+        {
+          "id": "zz-24-rare-3721bf7c",
+          "term": "攫𢮞",
+          "pinyin": "jué sào",
+          "definition": "猕猴抓取跳跃、逞示灵巧的动作。"
+        }
+      ]
+    },
+    {
+      "chapterID": "zhuangzi.chapter.25",
+      "entries": [
+        {
+          "id": "zz-25-zeyang",
+          "term": "则阳",
+          "pinyin": "zé yáng",
+          "definition": "本篇开头游说楚国的魏国人。"
+        },
+        {
+          "id": "zz-25-chushi",
+          "term": "触氏",
+          "pinyin": "chù shì",
+          "definition": "戴晋人寓言中居于蜗牛左角的小国。"
+        },
+        {
+          "id": "zz-25-manshi",
+          "term": "蛮氏",
+          "pinyin": "mán shì",
+          "definition": "戴晋人寓言中居于蜗牛右角的小国。"
+        },
+        {
+          "id": "zz-25-daijinren",
+          "term": "戴晋人",
+          "pinyin": "dài jìn rén",
+          "definition": "以蜗角之争开导魏莹的人。"
+        },
+        {
+          "id": "zz-25-baiju",
+          "term": "柏矩",
+          "pinyin": "bǎi jǔ",
+          "definition": "寓言人物，向老聃问道并游历齐国。"
+        },
+        {
+          "id": "zz-25-wozuo",
+          "term": "蜗之左角",
+          "pinyin": "wō zhī zuǒ jiǎo",
+          "definition": "蜗牛左角，触氏所居的极小空间。"
+        },
+        {
+          "id": "zz-25-woyou",
+          "term": "蜗之右角",
+          "pinyin": "wō zhī yòu jiǎo",
+          "definition": "蜗牛右角，蛮氏所居的极小空间。"
+        },
+        {
+          "id": "zz-25-weiying",
+          "term": "魏莹",
+          "pinyin": "wèi yíng",
+          "definition": "魏惠王的名字，本篇中为两国战争忧心。"
+        },
+        {
+          "id": "zz-25-rare-2d9c18b5",
+          "term": "老耼",
+          "pinyin": "lǎo dān",
+          "definition": "即老聃，也就是老子。"
+        },
+        {
+          "id": "zz-25-rare-380de134",
+          "term": "吷而已矣",
+          "pinyin": "xuè ér yǐ yǐ",
+          "definition": "不过是很轻的一点吹气声；“吷”形容声音细小。"
+        },
+        {
+          "id": "zz-25-rare-f54b2c32",
+          "term": "大史大弢",
+          "pinyin": "tài shǐ dà tāo",
+          "definition": "篇中仲尼请教的一位太史。"
+        },
+        {
+          "id": "zz-25-rare-25886b73",
+          "term": "狶韦",
+          "pinyin": "xī wéi",
+          "definition": "庄子书中所说的上古得道者。"
+        },
+        {
+          "id": "zz-25-rare-420f8a0f",
+          "term": "稯稯",
+          "pinyin": "zōng zōng",
+          "definition": "急迫纷扰、奔走不定的样子。"
+        },
+        {
+          "id": "zz-25-rare-6fac7c0b",
+          "term": "史䲡",
+          "pinyin": "shǐ qiū",
+          "definition": "卫国大夫史鱼；“䲡”读 qiū。"
+        },
+        {
+          "id": "zz-25-rare-19e9167a",
+          "term": "嗃也",
+          "pinyin": "hè yě",
+          "definition": "吹管时仍有洪亮声响；“嗃”形容声音高亮。"
+        },
+        {
+          "id": "zz-25-rare-0778b7a8",
+          "term": "抶其背",
+          "pinyin": "chì qí bèi",
+          "definition": "用鞭杖抽打他的背；“抶”指击打。"
+        },
+        {
+          "id": "zz-25-rare-b958ad93",
+          "term": "擉鳖",
+          "pinyin": "chuò biē",
+          "definition": "用刺具捕捉鳖；“擉”指刺取。"
+        },
+        {
+          "id": "zz-25-rare-71c7b641",
+          "term": "暍者",
+          "pinyin": "yē zhě",
+          "definition": "中暑受热的人；“暍”指热病。"
+        },
+        {
+          "id": "zz-25-rare-50efe148",
+          "term": "疥癕",
+          "pinyin": "jiè yōng",
+          "definition": "疥疮与痈肿一类皮肤病。"
+        },
+        {
+          "id": "zz-25-rare-8858e8a8",
+          "term": "熟耰之",
+          "pinyin": "shú yōu zhī",
+          "definition": "细致耕耘并用耰覆土；“耰”是碎土覆种的农具或动作。"
+        },
+        {
+          "id": "zz-25-rare-1a96c534",
+          "term": "大菑",
+          "pinyin": "dà zāi",
+          "definition": "大灾祸；“菑”同“灾”。"
+        },
+        {
+          "id": "zz-25-rare-8ff80156",
+          "term": "卒诎之",
+          "pinyin": "zú qū zhī",
+          "definition": "最终又把它判为错误而压抑下去；“诎”同“屈”。"
+        }
+      ]
+    },
+    {
+      "chapterID": "zhuangzi.chapter.26",
+      "entries": [
+        {
+          "id": "zz-26-chezhe",
+          "term": "车辙",
+          "pinyin": "chē zhé",
+          "definition": "车轮压出的沟痕，鲋鱼困在其中的少量积水里。"
+        },
+        {
+          "id": "zz-26-fuyu",
+          "term": "鲋鱼",
+          "pinyin": "fù yú",
+          "definition": "鲫鱼，寓言中困在干涸车辙里求水。"
+        },
+        {
+          "id": "zz-26-dousheng",
+          "term": "斗升之水",
+          "pinyin": "dǒu shēng zhī shuǐ",
+          "definition": "一斗一升的少量水，比喻眼前急需的实际帮助。"
+        },
+        {
+          "id": "zz-26-rengongzi",
+          "term": "任公子",
+          "pinyin": "rén gōng zǐ",
+          "definition": "制作巨钩、以五十头牛为饵钓大鱼的人。"
+        },
+        {
+          "id": "zz-26-wushijie",
+          "term": "五十犗",
+          "pinyin": "wǔ shí jiè",
+          "definition": "五十头阉割过的牛，被任公子用作钓饵。"
+        },
+        {
+          "id": "zz-26-kuaiji",
+          "term": "会稽",
+          "pinyin": "kuài jī",
+          "definition": "山名，任公子蹲踞其上向东海垂钓。"
+        },
+        {
+          "id": "zz-26-wangquan",
+          "term": "得鱼而忘荃",
+          "pinyin": "dé yú ér wàng quán",
+          "definition": "捕到鱼便忘了捕鱼工具；荃通筌。"
+        },
+        {
+          "id": "zz-26-wangti",
+          "term": "得兔而忘蹄",
+          "pinyin": "dé tù ér wàng tí",
+          "definition": "捕到兔便忘了兔夹，比喻达到目的后放下手段。"
+        },
+        {
+          "id": "zz-26-songyuanjun",
+          "term": "宋元君",
+          "pinyin": "sòng yuán jūn",
+          "definition": "梦见有人求救，后来得到神龟的宋国国君。"
+        },
+        {
+          "id": "zz-26-rare-44582717",
+          "term": "駴天下",
+          "pinyin": "hài tiān xià",
+          "definition": "以声势惊动、震慑天下；“駴”同“骇”。"
+        },
+        {
+          "id": "zz-26-rare-97d40443",
+          "term": "遗䇲",
+          "pinyin": "yí cè",
+          "definition": "遗漏蓍策；“䇲”同“策”，指占卜用的筹策。"
+        },
+        {
+          "id": "zz-26-rare-92331250",
+          "term": "跈",
+          "pinyin": "niǎn",
+          "definition": "气息阻滞而造成的病患，古字义较为生僻。"
+        },
+        {
+          "id": "zz-26-rare-94b55e8d",
+          "term": "僓然",
+          "pinyin": "tuí rán",
+          "definition": "颓然崩解、困顿无力的样子。"
+        },
+        {
+          "id": "zz-26-rare-9fa41e49",
+          "term": "慰暋沈屯",
+          "pinyin": "wèi mǐn chén tún",
+          "definition": "困顿沉滞、忧闷不舒的状态。"
+        },
+        {
+          "id": "zz-26-rare-e35da8b9",
+          "term": "狶韦氏",
+          "pinyin": "xī wéi shì",
+          "definition": "庄子书中所说的上古得道者。"
+        },
+        {
+          "id": "zz-26-rare-c228707f",
+          "term": "固窭",
+          "pinyin": "gù jù",
+          "definition": "本来就浅陋贫乏；“窭”指贫困、匮乏。"
+        },
+        {
+          "id": "zz-26-rare-3481685e",
+          "term": "窾水",
+          "pinyin": "kuǎn shuǐ",
+          "definition": "空旷而深的水边；“窾”有空阔、深陷之意。"
+        },
+        {
+          "id": "zz-26-rare-a5f256c7",
+          "term": "天地大絯",
+          "pinyin": "tiān dì dà gāi",
+          "definition": "天地之间处处牵缠闭塞；“絯”指束缚、阻滞。"
+        },
+        {
+          "id": "zz-26-rare-bcd6b664",
+          "term": "螴蜳",
+          "pinyin": "chén dūn",
+          "definition": "古书所说虫类蜕化未成的状态，借指生机受阻。"
+        },
+        {
+          "id": "zz-26-rare-9fedfccf",
+          "term": "谋稽乎誸",
+          "pinyin": "móu jī hū xián",
+          "definition": "谋虑滞留在欺诳巧诈之中；“誸”指巧言欺骗。"
+        },
+        {
+          "id": "zz-26-rare-f22b3990",
+          "term": "妇姑勃谿",
+          "pinyin": "fù gū bó xī",
+          "definition": "婆媳争吵；“勃谿”指因小事发生口角。"
+        },
+        {
+          "id": "zz-26-rare-d52ab820",
+          "term": "踆于窾水",
+          "pinyin": "cūn yú kuǎn shuǐ",
+          "definition": "退身蹲踞在深水边；“踆”有退却、蹲伏之意。"
+        },
+        {
+          "id": "zz-26-rare-5e444dd4",
+          "term": "踣河",
+          "pinyin": "bó hé",
+          "definition": "投身、仆倒于河中；“踣”指倒下。"
+        },
+        {
+          "id": "zz-26-rare-b5787efc",
+          "term": "辁才",
+          "pinyin": "quán cái",
+          "definition": "见识浅薄、器量狭小的人才。"
+        },
+        {
+          "id": "zz-26-rare-246d995b",
+          "term": "錎没",
+          "pinyin": "xiàn mò",
+          "definition": "鱼钩深沉入水；“錎”有陷入之意。"
+        },
+        {
+          "id": "zz-26-rare-a853c594",
+          "term": "铫鎒",
+          "pinyin": "yáo nòu",
+          "definition": "锄、耨一类翻土除草的农具。"
+        },
+        {
+          "id": "zz-26-rare-81aca35a",
+          "term": "压其顪",
+          "pinyin": "yā qí huì",
+          "definition": "按压他的面颊；“顪”指面颊部位。"
+        },
+        {
+          "id": "zz-26-rare-0459dbf5",
+          "term": "奋鬐",
+          "pinyin": "fèn qí",
+          "definition": "扬起鱼鳍；“鬐”同“鳍”。"
+        },
+        {
+          "id": "zz-26-rare-9d544b4f",
+          "term": "眦𡟬",
+          "pinyin": "zì miè",
+          "definition": "眼角不适一类小病；这里与衰老病症并举。"
+        }
+      ]
+    },
+    {
+      "chapterID": "zhuangzi.chapter.27",
+      "entries": [
+        {
+          "id": "zz-27-yuyan",
+          "term": "寓言",
+          "pinyin": "yù yán",
+          "definition": "借外在人物和故事寄托自己的意思。"
+        },
+        {
+          "id": "zz-27-zhongyan",
+          "term": "重言",
+          "pinyin": "zhòng yán",
+          "definition": "借年长或受尊重者之口增加言说分量。"
+        },
+        {
+          "id": "zz-27-zhiyan",
+          "term": "卮言",
+          "pinyin": "zhī yán",
+          "definition": "像倾器随物而流、日日变化而自然合宜的言说。"
+        },
+        {
+          "id": "zz-27-qiai",
+          "term": "耆艾",
+          "pinyin": "qí ài",
+          "definition": "年高而有德望的人。"
+        },
+        {
+          "id": "zz-27-tianjun",
+          "term": "天均",
+          "pinyin": "tiān jūn",
+          "definition": "自然均衡、任万物自行变化的状态。"
+        },
+        {
+          "id": "zz-27-manyan",
+          "term": "曼衍",
+          "pinyin": "màn yǎn",
+          "definition": "随变化延展，不拘守固定边界。"
+        },
+        {
+          "id": "zz-27-yangziju",
+          "term": "阳子居",
+          "pinyin": "yáng zǐ jū",
+          "definition": "向老子请教，后来收敛骄矜神色的人。"
+        },
+        {
+          "id": "zz-27-suixu",
+          "term": "睢睢盱盱",
+          "pinyin": "suī suī xū xū",
+          "definition": "昂首张目、骄矜自得而逼人的样子。"
+        },
+        {
+          "id": "zz-27-rare-1d05d084",
+          "term": "三千锺",
+          "pinyin": "sān qiān zhōng",
+          "definition": "三千钟俸禄；“锺”是古代容量单位。"
+        },
+        {
+          "id": "zz-27-rare-9fad88cb",
+          "term": "老耼",
+          "pinyin": "lǎo dān",
+          "definition": "即老聃，也就是老子。"
+        },
+        {
+          "id": "zz-27-rare-4af1e9d6",
+          "term": "蘁立",
+          "pinyin": "wù lì",
+          "definition": "公然违逆、对立；“蘁”通“忤”。"
+        }
+      ]
+    },
+    {
+      "chapterID": "zhuangzi.chapter.28",
+      "entries": [
+        {
+          "id": "zz-28-zizhou",
+          "term": "子州支父",
+          "pinyin": "zǐ zhōu zhī fù",
+          "definition": "尧想让天下给他，他因身体有病而谢绝。"
+        },
+        {
+          "id": "zz-28-shihu",
+          "term": "石户之农",
+          "pinyin": "shí hù zhī nóng",
+          "definition": "舜想让天下给他的隐者，最终携家入海。"
+        },
+        {
+          "id": "zz-28-wangzisou",
+          "term": "王子搜",
+          "pinyin": "wáng zǐ sōu",
+          "definition": "不愿为王而逃入洞穴，仍被越人找到的人。"
+        },
+        {
+          "id": "zz-28-tuyangshuo",
+          "term": "屠羊说",
+          "pinyin": "tú yáng yuè",
+          "definition": "楚国屠羊者，助昭王复国却不受封赏。"
+        },
+        {
+          "id": "zz-28-yanhe",
+          "term": "颜阖",
+          "pinyin": "yán hé",
+          "definition": "辞去厚禄、安于简朴生活的鲁国贤者。"
+        },
+        {
+          "id": "zz-28-yuanxian",
+          "term": "原宪",
+          "pinyin": "yuán xiàn",
+          "definition": "孔子弟子，贫困中仍安然自守。"
+        },
+        {
+          "id": "zz-28-zengzi",
+          "term": "曾子",
+          "pinyin": "zēng zǐ",
+          "definition": "孔子弟子曾参，本篇写他贫居卫国。"
+        },
+        {
+          "id": "zz-28-biansui",
+          "term": "卞随",
+          "pinyin": "biàn suí",
+          "definition": "拒绝汤让天下并投水而死的隐士。"
+        },
+        {
+          "id": "zz-28-wuguang",
+          "term": "务光",
+          "pinyin": "wù guāng",
+          "definition": "不愿因汤的禅让之名受累而自沉的人。"
+        },
+        {
+          "id": "zz-28-xuyou",
+          "term": "许由",
+          "pinyin": "xǔ yóu",
+          "definition": "拒绝尧让天下的隐士。"
+        },
+        {
+          "id": "zz-28-rare-40922551",
+          "term": "华冠縰履",
+          "pinyin": "huá guān xǐ lǚ",
+          "definition": "戴着用旧的冠，穿着破损的鞋；“縰”指残敝。"
+        },
+        {
+          "id": "zz-28-rare-1689c6d1",
+          "term": "绪馀",
+          "pinyin": "xù yú",
+          "definition": "主要事业之外剩余的部分；“馀”同“余”。"
+        },
+        {
+          "id": "zz-28-rare-7c943fb6",
+          "term": "杖䇲",
+          "pinyin": "zhàng cè",
+          "definition": "拄着竹杖；“䇲”同“策”。"
+        },
+        {
+          "id": "zz-28-rare-704eeb34",
+          "term": "扢然",
+          "pinyin": "gǔ rán",
+          "definition": "振奋起舞的样子。"
+        },
+        {
+          "id": "zz-28-rare-63bbbc63",
+          "term": "椆水",
+          "pinyin": "chóu shuǐ",
+          "definition": "古代河流名称。"
+        },
+        {
+          "id": "zz-28-rare-f69c71d2",
+          "term": "絜吾行",
+          "pinyin": "jié wú xíng",
+          "definition": "保持自己的品行清白；“絜”同“洁”。"
+        },
+        {
+          "id": "zz-28-rare-fe835fd2",
+          "term": "缊袍",
+          "pinyin": "yùn páo",
+          "definition": "用乱麻旧絮填成的粗陋袍子。"
+        },
+        {
+          "id": "zz-28-rare-7ee76de5",
+          "term": "邠",
+          "pinyin": "bīn",
+          "definition": "古地名，即豳地。"
+        },
+        {
+          "id": "zz-28-rare-2a0d6055",
+          "term": "万锺之禄",
+          "pinyin": "wàn zhōng zhī lù",
+          "definition": "极为丰厚的俸禄；“锺”是古代容量单位。"
+        },
+        {
+          "id": "zz-28-rare-c6893078",
+          "term": "飦粥",
+          "pinyin": "zhān zhōu",
+          "definition": "稠粥；“飦”指稠粥或煮熟的谷物。"
+        },
+        {
+          "id": "zz-28-rare-109c0a27",
+          "term": "葛𫄨",
+          "pinyin": "gé chī",
+          "definition": "葛布制成的细布衣；“𫄨”指细葛布。"
+        }
+      ]
+    },
+    {
+      "chapterID": "zhuangzi.chapter.29",
+      "entries": [
+        {
+          "id": "zz-29-daozhi",
+          "term": "盗跖",
+          "pinyin": "dào zhí",
+          "definition": "柳下季之弟，率众横行的强盗首领。"
+        },
+        {
+          "id": "zz-29-liuxiaji",
+          "term": "柳下季",
+          "pinyin": "liǔ xià jì",
+          "definition": "即柳下惠，本篇中盗跖的兄长。"
+        },
+        {
+          "id": "zz-29-congzu",
+          "term": "从卒九千人",
+          "pinyin": "cóng zú jiǔ qiān rén",
+          "definition": "盗跖率领的九千名部众。"
+        },
+        {
+          "id": "zz-29-daoqiu",
+          "term": "盗丘",
+          "pinyin": "dào qiū",
+          "definition": "盗跖用来讥称孔丘的说法。"
+        },
+        {
+          "id": "zz-29-mangoude",
+          "term": "满苟得",
+          "pinyin": "mǎn gǒu dé",
+          "definition": "本篇后半与无足辩论荣利的人。"
+        },
+        {
+          "id": "zz-29-wuzu",
+          "term": "无足",
+          "pinyin": "wú zú",
+          "definition": "与满苟得讨论名利和人情的人物。"
+        },
+        {
+          "id": "zz-29-zhihe",
+          "term": "知和",
+          "pinyin": "zhī hé",
+          "definition": "听完满苟得与无足辩论后加以评说的人。"
+        },
+        {
+          "id": "zz-29-shentudi",
+          "term": "申徒狄",
+          "pinyin": "shēn tú dí",
+          "definition": "进谏不被采纳后负石投河的人。"
+        },
+        {
+          "id": "zz-29-rare-bd03b256",
+          "term": "有馀",
+          "pinyin": "yǒu yú",
+          "definition": "有所剩余；“馀”同“余”。"
+        },
+        {
+          "id": "zz-29-rare-3535527b",
+          "term": "𫗦之",
+          "pinyin": "bù zhī",
+          "definition": "把它吃下；“𫗦”是古字，指进食。"
+        },
+        {
+          "id": "zz-29-rare-f8014086",
+          "term": "侅溺",
+          "pinyin": "gāi nì",
+          "definition": "深陷其中而不能自拔。"
+        },
+        {
+          "id": "zz-29-rare-84d808a7",
+          "term": "口嗛",
+          "pinyin": "kǒu qiǎn",
+          "definition": "口腹得到满足；“嗛”有满足、快意之意。"
+        },
+        {
+          "id": "zz-29-rare-8cde5e60",
+          "term": "穷美究埶",
+          "pinyin": "qióng měi jiū yì",
+          "definition": "穷尽华美享受和权势；“埶”同“势”。"
+        },
+        {
+          "id": "zz-29-rare-d171acc4",
+          "term": "欣懽",
+          "pinyin": "xīn huān",
+          "definition": "欣喜欢乐；“懽”同“欢”。"
+        },
+        {
+          "id": "zz-29-rare-f43b1de0",
+          "term": "莞籥",
+          "pinyin": "guǎn yuè",
+          "definition": "管籥一类吹奏乐器；“籥”是古代管乐器。"
+        },
+        {
+          "id": "zz-29-rare-aae8127b",
+          "term": "黄锺",
+          "pinyin": "huáng zhōng",
+          "definition": "古代十二律之首；“锺”是“钟”的古字形。"
+        }
+      ]
+    },
+    {
+      "chapterID": "zhuangzi.chapter.30",
+      "entries": [
+        {
+          "id": "zz-30-zhaowenwang",
+          "term": "赵文王",
+          "pinyin": "zhào wén wáng",
+          "definition": "喜爱观赏剑士搏斗的赵国国君。"
+        },
+        {
+          "id": "zz-30-jianshi",
+          "term": "剑士",
+          "pinyin": "jiàn shì",
+          "definition": "以击剑为业、受赵文王豢养的人。"
+        },
+        {
+          "id": "zz-30-pengtou",
+          "term": "蓬头突鬓",
+          "pinyin": "péng tóu tū bìn",
+          "definition": "头发散乱、鬓角突出的剑士装束。"
+        },
+        {
+          "id": "zz-30-manhu",
+          "term": "曼胡之缨",
+          "pinyin": "màn hú zhī yīng",
+          "definition": "粗实而下垂的帽带，剑士装束之一。"
+        },
+        {
+          "id": "zz-30-duanhou",
+          "term": "短后之衣",
+          "pinyin": "duǎn hòu zhī yī",
+          "definition": "后襟较短、便于搏斗的衣服。"
+        },
+        {
+          "id": "zz-30-tianzijian",
+          "term": "天子之剑",
+          "pinyin": "tiān zǐ zhī jiàn",
+          "definition": "以诸侯和天下为锋锷的政治之剑。"
+        },
+        {
+          "id": "zz-30-zhuhoujian",
+          "term": "诸侯之剑",
+          "pinyin": "zhū hóu zhī jiàn",
+          "definition": "以勇士贤人和四境为构成的诸侯之剑。"
+        },
+        {
+          "id": "zz-30-shurenjian",
+          "term": "庶人之剑",
+          "pinyin": "shù rén zhī jiàn",
+          "definition": "普通剑客互相争斗、上斩颈项下刺肝肺的剑。"
+        },
+        {
+          "id": "zz-30-rare-0f6ac086",
+          "term": "三千馀人",
+          "pinyin": "sān qiān yú rén",
+          "definition": "三千多人；“馀”同“余”。"
+        },
+        {
+          "id": "zz-30-rare-768de3bb",
+          "term": "燕谿",
+          "pinyin": "yān xī",
+          "definition": "古代地名，篇中用作天子之剑的锋端。"
+        }
+      ]
+    },
+    {
+      "chapterID": "zhuangzi.chapter.31",
+      "entries": [
+        {
+          "id": "zz-31-yufu",
+          "term": "渔父",
+          "pinyin": "yú fǔ",
+          "definition": "以捕鱼老人身份出现、点醒孔子的隐者。"
+        },
+        {
+          "id": "zz-31-ziwei",
+          "term": "缁帷",
+          "pinyin": "zī wéi",
+          "definition": "黑色帷帐，文中指孔子休息处的帷幕。"
+        },
+        {
+          "id": "zz-31-yumei",
+          "term": "揄袂",
+          "pinyin": "yú mèi",
+          "definition": "挥动衣袖，形容渔父登岸而来的样子。"
+        },
+        {
+          "id": "zz-31-ketuo",
+          "term": "咳唾之音",
+          "pinyin": "ké tuò zhī yīn",
+          "definition": "咳嗽吐唾的声音，孔子用作对长者言教的敬称。"
+        },
+        {
+          "id": "zz-31-baci",
+          "term": "八疵",
+          "pinyin": "bā cī",
+          "definition": "八种处世过失，包括总、佞、谄、谀等。"
+        },
+        {
+          "id": "zz-31-sihuan",
+          "term": "四患",
+          "pinyin": "sì huàn",
+          "definition": "四种祸患：叨、贪、很、矜。"
+        },
+        {
+          "id": "zz-31-zhenzhe",
+          "term": "真者，精诚之至也",
+          "pinyin": "zhēn zhě, jīng chéng zhī zhì yě",
+          "definition": "所谓真，是内在精纯诚实达到极处。"
+        },
+        {
+          "id": "zz-31-cichuan",
+          "term": "剌船",
+          "pinyin": "là chuán",
+          "definition": "撑船离去；剌有划动船只之意。"
+        },
+        {
+          "id": "zz-31-rare-29de9865",
+          "term": "谓之摠",
+          "pinyin": "wèi zhī zǒng",
+          "definition": "越出本职却主动包揽事务；“摠”同“总”，有总揽之意。"
+        }
+      ]
+    },
+    {
+      "chapterID": "zhuangzi.chapter.32",
+      "entries": [
+        {
+          "id": "zz-32-lieyukou",
+          "term": "列御寇",
+          "pinyin": "liè yù kòu",
+          "definition": "即列子，本篇开头因受人馈赠而警醒。"
+        },
+        {
+          "id": "zz-32-bohun",
+          "term": "伯昏瞀人",
+          "pinyin": "bó hūn mào rén",
+          "definition": "列子的老师，看出列子仍以光采外镇人心。"
+        },
+        {
+          "id": "zz-32-wujiang",
+          "term": "五浆先馈",
+          "pinyin": "wǔ jiāng xiān kuì",
+          "definition": "十家卖饮料的店中，有五家未收钱便先送给列子。"
+        },
+        {
+          "id": "zz-32-xingdie",
+          "term": "形谍成光",
+          "pinyin": "xíng dié chéng guāng",
+          "definition": "内心未解脱，外在神色便显出光采。"
+        },
+        {
+          "id": "zz-32-dunzhang",
+          "term": "敦杖蹙之乎颐",
+          "pinyin": "dūn zhàng cù zhī hū yí",
+          "definition": "竖起手杖抵着下巴，沉默站立。"
+        },
+        {
+          "id": "zz-32-zhengrenhuan",
+          "term": "郑人缓也",
+          "pinyin": "zhèng rén huǎn yě",
+          "definition": "郑国名叫缓的人，三年学成儒业。"
+        },
+        {
+          "id": "zz-32-caoshang",
+          "term": "曹商",
+          "pinyin": "cáo shāng",
+          "definition": "替宋王出使秦国并以所得车乘向庄子夸耀的人。"
+        },
+        {
+          "id": "zz-32-lilong",
+          "term": "骊龙颔下",
+          "pinyin": "lí lóng hàn xià",
+          "definition": "黑龙下巴下面，寓言中千金之珠所在之处。"
+        },
+        {
+          "id": "zz-32-wuyuan",
+          "term": "乌鸢",
+          "pinyin": "wū yuān",
+          "definition": "乌鸦和老鹰，弟子担心它们啄食庄子遗体。"
+        },
+        {
+          "id": "zz-32-rare-04d1b36f",
+          "term": "偃佒",
+          "pinyin": "yǎn yǎng",
+          "definition": "屈身退让、困顿畏缩的样子。"
+        },
+        {
+          "id": "zz-32-rare-88e48d12",
+          "term": "车上儛",
+          "pinyin": "chē shàng wǔ",
+          "definition": "在车上起舞；“儛”同“舞”。"
+        },
+        {
+          "id": "zz-32-rare-76d9d8ec",
+          "term": "顺懁",
+          "pinyin": "shùn xuān",
+          "definition": "表面顺从而内心急躁。"
+        },
+        {
+          "id": "zz-32-rare-a080b8dd",
+          "term": "汎若",
+          "pinyin": "fàn ruò",
+          "definition": "像漂浮而无所系泊的样子；“汎”同“泛”。"
+        },
+        {
+          "id": "zz-32-rare-5f6d9bca",
+          "term": "朱泙漫",
+          "pinyin": "zhū píng màn",
+          "definition": "篇中向支离益学习屠龙术的人名。"
+        },
+        {
+          "id": "zz-32-rare-88949be1",
+          "term": "破癕",
+          "pinyin": "pò yōng",
+          "definition": "割破痈疮；“癕”同“痈”。"
+        },
+        {
+          "id": "zz-32-rare-03f33c3a",
+          "term": "骄穉庄子",
+          "pinyin": "jiāo zhì zhuāng zǐ",
+          "definition": "倚仗显贵而轻慢庄子；“穉”同“稚”。"
+        },
+        {
+          "id": "zz-32-rare-d0fca12c",
+          "term": "吕钜",
+          "pinyin": "lǚ jù",
+          "definition": "篇中骤然显贵的人名。"
+        },
+        {
+          "id": "zz-32-rare-879798b0",
+          "term": "多馀",
+          "pinyin": "duō yú",
+          "definition": "额外剩余；“馀”同“余”。"
+        },
+        {
+          "id": "zz-32-rare-b8030533",
+          "term": "黄馘",
+          "pinyin": "huáng guó",
+          "definition": "面色枯黄憔悴的样子。"
+        },
+        {
+          "id": "zz-32-rare-a3f6b81c",
+          "term": "齏其所患",
+          "pinyin": "jī qí suǒ huàn",
+          "definition": "粉碎、消除他所忧患的事；“齏”同“齑”。"
+        }
+      ]
+    },
+    {
+      "chapterID": "zhuangzi.chapter.33",
+      "entries": [
+        {
+          "id": "zz-33-fangshu",
+          "term": "方术",
+          "pinyin": "fāng shù",
+          "definition": "各家各派所持的一方之学或治世方法。"
+        },
+        {
+          "id": "zz-33-modi",
+          "term": "墨翟",
+          "pinyin": "mò dí",
+          "definition": "墨子，墨家创始人。"
+        },
+        {
+          "id": "zz-33-qinhuatli",
+          "term": "禽滑釐",
+          "pinyin": "qín gǔ lí",
+          "definition": "墨子弟子，继承并传播墨家学说。"
+        },
+        {
+          "id": "zz-33-songjian",
+          "term": "宋钘",
+          "pinyin": "sòng jiān",
+          "definition": "战国思想家，与尹文并列评述。"
+        },
+        {
+          "id": "zz-33-yinwen",
+          "term": "尹文",
+          "pinyin": "yǐn wén",
+          "definition": "战国思想家，重视不争和调和人心。"
+        },
+        {
+          "id": "zz-33-pengmeng",
+          "term": "彭蒙",
+          "pinyin": "péng méng",
+          "definition": "与田骈、慎到同列的战国思想家。"
+        },
+        {
+          "id": "zz-33-tianpian",
+          "term": "田骈",
+          "pinyin": "tián pián",
+          "definition": "齐国稷下思想家，主张齐万物。"
+        },
+        {
+          "id": "zz-33-shendao",
+          "term": "慎到",
+          "pinyin": "shèn dào",
+          "definition": "战国思想家，本篇批评其弃知去己而流于无行。"
+        },
+        {
+          "id": "zz-33-guanlao",
+          "term": "关尹老耼",
+          "pinyin": "guān yǐn lǎo dān",
+          "definition": "关尹与老子，本篇称其为古之博大真人。"
+        },
+        {
+          "id": "zz-33-xiekuo",
+          "term": "謑髁",
+          "pinyin": "xǐ kē",
+          "definition": "不受拘束、无所任事的样子。"
+        },
+        {
+          "id": "zz-33-chugui",
+          "term": "諔诡",
+          "pinyin": "chù guǐ",
+          "definition": "奇异诡谲，文中用来形容庄子言辞。"
+        },
+        {
+          "id": "zz-33-chuanbo",
+          "term": "舛驳",
+          "pinyin": "chuǎn bó",
+          "definition": "错杂不一、彼此抵牾。"
+        },
+        {
+          "id": "zz-33-rare-3fd9dacd",
+          "term": "氾爱",
+          "pinyin": "fàn ài",
+          "definition": "普遍地爱所有人；“氾”同“泛”。"
+        },
+        {
+          "id": "zz-33-rare-7e48ba90",
+          "term": "腓无胈",
+          "pinyin": "féi wú bá",
+          "definition": "小腿的毛都磨掉了；“胈”指腿毛。"
+        },
+        {
+          "id": "zz-33-rare-72628865",
+          "term": "芴乎",
+          "pinyin": "wù hū",
+          "definition": "恍惚幽微、难以分辨的样子。"
+        },
+        {
+          "id": "zz-33-rare-09cb56a9",
+          "term": "觭偶",
+          "pinyin": "jī ǒu",
+          "definition": "奇数与偶数，引申为相对成对的分别。"
+        },
+        {
+          "id": "zz-33-rare-34f2eb91",
+          "term": "有馀",
+          "pinyin": "yǒu yú",
+          "definition": "有所剩余；“馀”同“余”。"
+        },
+        {
+          "id": "zz-33-rare-2202aeae",
+          "term": "一蚉一䖟",
+          "pinyin": "yī wén yī máng",
+          "definition": "一只蚊虫、一只牛虻，比喻力量极其微小。"
+        },
+        {
+          "id": "zz-33-rare-2dbb6d77",
+          "term": "不忮",
+          "pinyin": "bù zhì",
+          "definition": "不嫉妒，也不逞强伤人。"
+        },
+        {
+          "id": "zz-33-rare-e264d9e3",
+          "term": "搢绅",
+          "pinyin": "jìn shēn",
+          "definition": "把笏板插在腰带里的士大夫，借指官绅。"
+        },
+        {
+          "id": "zz-33-rare-05931a65",
+          "term": "不晖于数度",
+          "pinyin": "bù huī yú shù dù",
+          "definition": "不被术数和法度遮蔽；“晖”在这里有迷乱、蔽惑之意。"
+        },
+        {
+          "id": "zz-33-rare-1c466f57",
+          "term": "凿不围枘",
+          "pinyin": "záo bù wéi ruì",
+          "definition": "卯眼包不住榫头，比喻彼此不能相合；“枘”指榫头。"
+        },
+        {
+          "id": "zz-33-rare-a685a7fe",
+          "term": "大濩",
+          "pinyin": "dà huò",
+          "definition": "相传为商汤时期的古乐名。"
+        },
+        {
+          "id": "zz-33-rare-6c49e415",
+          "term": "连犿",
+          "pinyin": "lián huān",
+          "definition": "言辞连续奔放、不受拘束的样子。"
+        },
+        {
+          "id": "zz-33-rare-428b696f",
+          "term": "瓌玮",
+          "pinyin": "guī wěi",
+          "definition": "奇异瑰丽、不同寻常。"
+        },
+        {
+          "id": "zz-33-rare-67ba3184",
+          "term": "窢然",
+          "pinyin": "xū rán",
+          "definition": "空疏幽远、难以捉摸的样子。"
+        },
+        {
+          "id": "zz-33-rare-757a6b40",
+          "term": "聏合驩",
+          "pinyin": "ér hé huān",
+          "definition": "以柔和的言辞与人和合取悦。"
+        },
+        {
+          "id": "zz-33-rare-5a4d961a",
+          "term": "为天下谿",
+          "pinyin": "wéi tiān xià xī",
+          "definition": "成为天下众流归往的溪谷；“谿”同“溪”。"
+        },
+        {
+          "id": "zz-33-rare-592b7db5",
+          "term": "跂𫏋",
+          "pinyin": "qí juē",
+          "definition": "高低不平、难以合脚的鞋履。"
+        },
+        {
+          "id": "zz-33-rare-36ed7ef8",
+          "term": "轮不蹍地",
+          "pinyin": "lún bù niǎn dì",
+          "definition": "车轮离地不着；“蹍”指碾压、践踏。"
+        },
+        {
+          "id": "zz-33-rare-081b0170",
+          "term": "輐断",
+          "pinyin": "wàn duàn",
+          "definition": "圆转而又截断，形容说法忽连忽绝。"
+        },
+        {
+          "id": "zz-33-rare-d9a69868",
+          "term": "涂隩",
+          "pinyin": "tú ào",
+          "definition": "幽深曲折的道路；“隩”指深奥、幽僻之处。"
+        },
+        {
+          "id": "zz-33-rare-9da4f836",
+          "term": "魭断",
+          "pinyin": "yuán duàn",
+          "definition": "篇末形容论说支离断裂的生僻词。"
+        }
+      ]
+    }
+  ]
+}

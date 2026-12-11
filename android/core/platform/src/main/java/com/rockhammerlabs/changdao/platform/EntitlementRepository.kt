@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.map
 import java.io.File
 
 /**
- * Keeps the last Play-verified entitlement available while the device is offline.
+ * Keeps Play-verified and reviewer entitlements available while the device is offline.
  *
  * The file lives in no-backup storage so an entitlement cannot be restored to
  * another device by Android cloud backup or device transfer.
@@ -30,11 +30,20 @@ class EntitlementRepository(context: Context) {
         values[Keys.CachedFullAccess] ?: false
     }
 
+    val reviewAccess: Flow<Boolean> = store.data.map { values ->
+        values[Keys.ReviewAccess] ?: false
+    }
+
     suspend fun cacheFullAccess(unlocked: Boolean) {
         store.edit { it[Keys.CachedFullAccess] = unlocked }
     }
 
+    suspend fun enableReviewAccess() {
+        store.edit { it[Keys.ReviewAccess] = true }
+    }
+
     private object Keys {
         val CachedFullAccess = booleanPreferencesKey("full_access_cached")
+        val ReviewAccess = booleanPreferencesKey("review_access")
     }
 }

@@ -29,12 +29,18 @@ struct RemoteModelTransferDescriptor: Codable, Equatable, Hashable, Sendable {
         remoteURL = try manifest.remoteURL(for: file)
     }
 
-    var request: URLRequest {
+    func request(allowsCellularAccess: Bool = true) -> URLRequest {
         var request = URLRequest(url: remoteURL)
+        request.allowsCellularAccess = allowsCellularAccess
+        request.allowsExpensiveNetworkAccess = allowsCellularAccess
         request.httpMethod = "GET"
         request.setValue("bytes=\(offset)-\(offset + size - 1)", forHTTPHeaderField: "Range")
         request.setValue("application/octet-stream", forHTTPHeaderField: "Accept")
         return request
+    }
+
+    var request: URLRequest {
+        request(allowsCellularAccess: true)
     }
 
     var taskDescription: String {
@@ -95,11 +101,19 @@ enum RemoteModelTransferEvent: Equatable, Sendable {
 @MainActor
 protocol RemoteModelTransferDriving: AnyObject {
     var eventHandler: (@MainActor (RemoteModelTransferEvent) -> Void)? { get set }
+    var allowsCellularAccess: Bool { get set }
     func restoredTransfers() async -> [RemoteModelRestoredTransfer]
     func start(_ descriptor: RemoteModelTransferDescriptor)
     func cancel(taskIdentifier: Int)
+    func cancelWaitingWiFiOnlyTask(for descriptor: RemoteModelTransferDescriptor) async -> Bool
 }
 
 enum RemoteModelBackgroundSession {
-    static let identifier = "com.rockhammerlabs.changdao.remote-model-download"
+    static var identifier: String {
+        identifier(bundleIdentifier: Bundle.main.bundleIdentifier)
+    }
+
+    static func identifier(bundleIdentifier: String?) -> String {
+        "\(bundleIdentifier ?? "com.rockhammerlabs.classics").remote-model-download"
+    }
 }

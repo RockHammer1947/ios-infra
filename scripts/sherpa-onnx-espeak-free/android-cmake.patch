@@ -1,0 +1,25 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -567,6 +567,3 @@
+ if(SHERPA_ONNX_ENABLE_TTS)
+-  include(espeak-ng-for-piper)
+-  set(ESPEAK_NG_DIR ${espeak_ng_SOURCE_DIR})
+-  message(STATUS "ESPEAK_NG_DIR: ${ESPEAK_NG_DIR}")
+-  include(piper-phonemize)
++  message(STATUS "Zhuangzi: espeak-ng and piper-phonemize excluded; MeloTTS retained")
+ endif()
+diff --git a/sherpa-onnx/csrc/CMakeLists.txt b/sherpa-onnx/csrc/CMakeLists.txt
+--- a/sherpa-onnx/csrc/CMakeLists.txt
++++ b/sherpa-onnx/csrc/CMakeLists.txt
+@@ -313,3 +313,4 @@
+     offline-tts.cc
+     piper-phonemize-lexicon.cc
++    zhuangzi-android-asset-stubs.cc
+     sentence-piece-tokenizer.cc
+@@ -477,4 +478,3 @@
+ if(SHERPA_ONNX_ENABLE_TTS)
+-  target_link_libraries(sherpa-onnx-core
+-    piper_phonemize)
++  # Lexicon-based MeloTTS needs neither Piper nor espeak-ng.
+ endif()

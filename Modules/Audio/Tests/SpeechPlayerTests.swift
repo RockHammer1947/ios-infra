@@ -57,6 +57,7 @@ private final class FakeRemoteModelManager: RemoteModelManaging {
 
     func startIfNeeded() { startCount += 1 }
     func retry() { retryCount += 1 }
+    func setAllowsCellularAccess(_: Bool) {}
 
     func markReady() {
         readyDirectory = FileManager.default.temporaryDirectory

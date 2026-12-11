@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "productId": "changdao",
+  "ios": {
+    "bundleId": "com.rockhammerlabs.daodejing",
+    "appStoreId": "6801332005",
+    "fullAccessProductId": "com.rockhammerlabs.daodejing.fullaccess",
+    "userDefaultsKeys": [
+      "contentLanguage",
+      "trial.unlockedChapters"
+    ],
+    "keychainAccessGroups": []
+  },
+  "android": {
+    "applicationId": "com.rockhammerlabs.changdao",
+    "fullAccessProductId": "full_access",
+    "dataStores": [
+      "reader_preferences.preferences_pb",
+      "billing_entitlement.preferences_pb"
+    ]
+  }
+}

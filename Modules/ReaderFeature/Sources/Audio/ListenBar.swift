@@ -43,6 +43,7 @@ struct ListenBar: View {
         case .original: lang.pick("原文", "Text")
         case .vernacular: lang.pick("白话", "Plain")
         case .interpretation: lang.pick("解读", "Reflection")
+        case .story: lang.pick("故事", "Story")
         }
         return "\(base) · \(what)"
     }

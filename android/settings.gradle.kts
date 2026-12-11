@@ -14,7 +14,10 @@ dependencyResolutionManagement {
     repositories {
         maven {
             url = uri("local-maven")
-            content { includeGroup("com.k2fsa") }
+            content {
+                includeGroup("com.k2fsa")
+                includeGroup("com.rockhammerlabs.native")
+            }
         }
         maven("https://maven.aliyun.com/repository/google")
         maven("https://maven.aliyun.com/repository/central")
@@ -26,5 +29,9 @@ dependencyResolutionManagement {
 rootProject.name = "ChangDaoAndroid"
 
 include(":app")
+include(":apps:zhuangzi")
+include(":core:contracts")
 include(":core:content")
+include(":core:modeldelivery")
+include(":core:purchases")
 include(":core:platform")

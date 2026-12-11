@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- Reader choices/bookmarks may restore. Paid access must be re-queried from Play. -->
+    <exclude domain="sharedpref" path="zhuangzi-purchases.xml" />
+</full-backup-content>

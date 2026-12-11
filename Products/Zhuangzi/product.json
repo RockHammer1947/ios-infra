@@ -1,0 +1,65 @@
+{
+  "$schema": "../schema/product.schema.json",
+  "schemaVersion": 1,
+  "productId": "zhuangzi",
+  "identity": {
+    "displayName": "Zhuangzi: Taoist Stories",
+    "iosBundleId": "com.rockhammerlabs.zhuangzi",
+    "androidApplicationId": "com.rockhammerlabs.zhuangzi"
+  },
+  "storeSpec": "Store/store.json",
+  "work": {
+    "workId": "zhuangzi",
+    "defaultLocale": "en-US",
+    "contentManifest": "Content/manifest.json"
+  },
+  "experience": {
+    "primaryJourney": "fable-exploration",
+    "featureIds": [
+      "story-path",
+      "parable-atlas",
+      "voices-in-debate"
+    ]
+  },
+  "narration": {
+    "strategyId": "dialogue-aware",
+    "resourcePacks": [
+      {
+        "id": "base-narration",
+        "manifest": "RemoteModels/melo-en-fp32-v1.json",
+        "required": true,
+        "maxInstalledBytes": 200000000
+      }
+    ],
+    "deliveryPolicy": {
+      "initialDisclosureRequired": true,
+      "activation": "after-user-consent",
+      "wifiPolicy": "continue-in-background",
+      "cellularPolicy": "require-explicit-consent",
+      "minimumFreeDiskHeadroomBytes": 500000000,
+      "maxInstalledBytes": 250000000,
+      "softSynthesisCacheBytes": 80000000,
+      "maxSynthesisCacheBytes": 100000000
+    }
+  },
+  "analytics": {
+    "mode": "app-scoped-pseudonymous",
+    "enabledByDefault": false,
+    "rawContentCollection": false,
+    "preciseLocationCollection": false,
+    "accountIdentifierCollection": false,
+    "deletionControl": "in-app",
+    "transport": "disabled"
+  },
+  "commerce": {
+    "entitlementId": "zhuangzi-full-access",
+    "iosProductId": "com.rockhammerlabs.zhuangzi.fullaccess",
+    "androidProductId": "zhuangzi_full_access",
+    "appleFamilySharing": false,
+    "freeAccessGrantIds": [],
+    "chapterTrial": {
+      "mode": "reader-choice",
+      "limit": 3
+    }
+  }
+}

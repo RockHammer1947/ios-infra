@@ -3,6 +3,7 @@ import Foundation
 @MainActor
 final class BackgroundRemoteModelTransferDriver: NSObject, RemoteModelTransferDriving, URLSessionDownloadDelegate {
     var eventHandler: (@MainActor (RemoteModelTransferEvent) -> Void)?
+    var allowsCellularAccess = true
 
     private var session: URLSession!
     private let completionTracker = CompletionTracker()
@@ -21,7 +22,7 @@ final class BackgroundRemoteModelTransferDriver: NSObject, RemoteModelTransferDr
         configuration.allowsCellularAccess = true
         configuration.httpMaximumConnectionsPerHost = 1
         let queue = OperationQueue()
-        queue.name = "com.rockhammerlabs.changdao.remote-model-download.delegate"
+        queue.name = "\(RemoteModelBackgroundSession.identifier).delegate"
         queue.maxConcurrentOperationCount = 1
         session = URLSession(configuration: configuration, delegate: self, delegateQueue: queue)
     }
@@ -47,7 +48,7 @@ final class BackgroundRemoteModelTransferDriver: NSObject, RemoteModelTransferDr
     }
 
     func start(_ descriptor: RemoteModelTransferDescriptor) {
-        let task = session.downloadTask(with: descriptor.request)
+        let task = session.downloadTask(with: descriptor.request(allowsCellularAccess: allowsCellularAccess))
         task.taskDescription = descriptor.taskDescription
         task.resume()
     }
@@ -55,6 +56,26 @@ final class BackgroundRemoteModelTransferDriver: NSObject, RemoteModelTransferDr
     func cancel(taskIdentifier: Int) {
         session.getAllTasks { tasks in
             tasks.first(where: { $0.taskIdentifier == taskIdentifier })?.cancel()
+        }
+    }
+
+    func cancelWaitingWiFiOnlyTask(for descriptor: RemoteModelTransferDescriptor) async -> Bool {
+        await withCheckedContinuation { continuation in
+            session.getAllTasks { tasks in
+                guard let waiting = tasks.first(where: {
+                    RemoteModelTransferDescriptor(taskDescription: $0.taskDescription) == descriptor
+                        && $0.originalRequest?.allowsCellularAccess == false
+                        && $0.state == .running
+                }) else {
+                    continuation.resume(returning: false)
+                    return
+                }
+                // Prevent callbacks from the retired task from being mistaken
+                // for the replacement task for the same verified range.
+                waiting.taskDescription = nil
+                waiting.cancel()
+                continuation.resume(returning: true)
+            }
         }
     }
 

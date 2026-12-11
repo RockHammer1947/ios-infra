@@ -17,6 +17,11 @@ public enum ReadingMode: String, Sendable, CaseIterable {
     case original // 原文
     case vernacular // 白话（今日页）
     case interpretation // 详细解读
+    case story // 庄子的故事提炼与智慧
+
+    // TTSCache already validates segment audio by content hash. A resume
+    // index has no such manifest; do not reuse indices from the old stories.
+    fileprivate var resumeEdition: String { self == .story ? "-ed2" : "" }
 }
 
 /// Everything the speech pipeline needs to read one chapter-text aloud.
@@ -28,18 +33,33 @@ public struct SpeechRequest: Sendable, Equatable {
     public let language: TTSLanguage
     public let voice: TTSVoice
     public let segments: [String]
+    /// The verified model used for this request. Remote delivery and bundled
+    /// review builds both resolve to a local directory before playback starts.
+    public let modelDirectory: URL?
+    /// An independently playable passage within the chapter (nil for whole chapters).
+    public let passageID: Int?
 
-    public init(chapter: Int, mode: ReadingMode, language: TTSLanguage, voice: TTSVoice, segments: [String]) {
+    public init(
+        chapter: Int,
+        mode: ReadingMode,
+        language: TTSLanguage,
+        voice: TTSVoice,
+        segments: [String],
+        modelDirectory: URL? = nil,
+        passageID: Int? = nil
+    ) {
         self.chapter = chapter
         self.mode = mode
         self.language = language
         self.voice = voice
         self.segments = segments
+        self.modelDirectory = modelDirectory
+        self.passageID = passageID
     }
 
     /// Stable identity for caching and task bookkeeping.
     public var cacheKey: TTSCacheKey {
-        TTSCacheKey(language: language, voiceID: voice.id, chapter: chapter, mode: mode)
+        TTSCacheKey(language: language, voiceID: voice.id, chapter: chapter, mode: mode, passageID: passageID)
     }
 }
 
@@ -49,30 +69,31 @@ public struct TTSCacheKey: Hashable, Sendable {
     public let voiceID: String
     public let chapter: Int
     public let mode: ReadingMode
+    public var passageID: Int? = nil
 
     /// Relative directory for this key inside the cache root.
     public var relativePath: String {
-        "\(language.rawValue)/\(voiceID)/ch\(chapter)-\(mode.rawValue)"
+        "\(language.rawValue)/\(voiceID)/ch\(chapter)-\(mode.rawValue)" + (passageID.map { "-p\($0)" } ?? "")
     }
 }
 
 /// Remembers how far each chapter-reading got, so a re-tap can offer
 /// 继续播放 instead of restarting. Cleared automatically on completion.
 public enum PlaybackProgress {
-    static func key(chapter: Int, mode: ReadingMode, language: TTSLanguage) -> String {
-        "tts.progress.\(language.rawValue).\(chapter).\(mode.rawValue)"
+    static func key(chapter: Int, mode: ReadingMode, language: TTSLanguage, passageID: Int? = nil) -> String {
+        "tts.progress.\(language.rawValue).\(chapter).\(mode.rawValue)" + (passageID.map { ".p\($0)" } ?? "") + mode.resumeEdition
     }
 
     /// Segments already spoken and the total, if playback stopped part-way.
-    public static func saved(chapter: Int, mode: ReadingMode, language: TTSLanguage = .current) -> (spoken: Int, total: Int)? {
-        let stored = UserDefaults.standard.array(forKey: key(chapter: chapter, mode: mode, language: language)) as? [Int]
+    public static func saved(chapter: Int, mode: ReadingMode, language: TTSLanguage = .current, passageID: Int? = nil) -> (spoken: Int, total: Int)? {
+        let stored = UserDefaults.standard.array(forKey: key(chapter: chapter, mode: mode, language: language, passageID: passageID)) as? [Int]
         guard let stored, stored.count == 2, stored[0] > 0, stored[0] < stored[1] else { return nil }
         return (stored[0], stored[1])
     }
 
-    public static func update(chapter: Int, mode: ReadingMode, language: TTSLanguage = .current, spoken: Int, total: Int) {
+    public static func update(chapter: Int, mode: ReadingMode, language: TTSLanguage = .current, spoken: Int, total: Int, passageID: Int? = nil) {
         let defaults = UserDefaults.standard
-        let storageKey = key(chapter: chapter, mode: mode, language: language)
+        let storageKey = key(chapter: chapter, mode: mode, language: language, passageID: passageID)
         if spoken >= total || spoken <= 0 {
             defaults.removeObject(forKey: storageKey) // finished (or not started) → no resume point
         } else {
@@ -80,7 +101,7 @@ public enum PlaybackProgress {
         }
     }
 
-    public static func clear(chapter: Int, mode: ReadingMode, language: TTSLanguage = .current) {
-        UserDefaults.standard.removeObject(forKey: key(chapter: chapter, mode: mode, language: language))
+    public static func clear(chapter: Int, mode: ReadingMode, language: TTSLanguage = .current, passageID: Int? = nil) {
+        UserDefaults.standard.removeObject(forKey: key(chapter: chapter, mode: mode, language: language, passageID: passageID))
     }
 }

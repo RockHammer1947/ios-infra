@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rockhammerlabs.com/schemas/classics/content-manifest.schema.json",
+  "title": "Classic Content Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "productId", "workId", "contentRevision", "editorialStatus", "releaseReady", "defaultLocale", "internalMasterLocale", "releaseLocales", "expectedDivisionCount", "expectedUnitCount", "minimumParableCount", "accessGrantsFile"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": 1 },
+    "productId": { "$ref": "#/$defs/stableId" },
+    "workId": { "$ref": "#/$defs/stableId" },
+    "contentRevision": { "$ref": "#/$defs/stableId" },
+    "editorialStatus": { "$ref": "#/$defs/stableId" },
+    "releaseReady": { "type": "boolean" },
+    "defaultLocale": { "const": "en-US" },
+    "internalMasterLocale": { "const": "zh-Hans" },
+    "releaseLocales": { "const": ["en-US"] },
+    "expectedDivisionCount": { "const": 3 },
+    "expectedUnitCount": { "const": 33 },
+    "minimumParableCount": { "type": "integer", "minimum": 30 },
+    "accessGrantsFile": { "type": "string", "pattern": "^(?!/)(?!.*\\.\\.).+$" }
+  },
+  "$defs": {
+    "stableId": { "type": "string", "minLength": 1, "pattern": "^\\S+$" }
+  }
+}

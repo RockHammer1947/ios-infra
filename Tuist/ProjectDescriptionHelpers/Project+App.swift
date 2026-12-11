@@ -12,9 +12,12 @@ public extension Project {
         name: String,
         bundleIdSuffix: String,
         displayName: String? = nil,
+        buildNumber: String? = nil,
         destinations: Destinations = Constants.destinations,
         deploymentTargets: DeploymentTargets = Constants.deploymentTargets,
         launchBackgroundColorName: String? = nil,
+        appIconName: String? = "AppIcon",
+        scripts: [TargetScript] = [],
         dependencies: [TargetDependency] = [],
         additionalResources: [ResourceFileElement] = [],
         storeKitConfigurationPath: Path? = nil
@@ -54,6 +57,13 @@ public extension Project {
             ))
         }
 
+        var appSettings: SettingsDictionary = [
+            "ASSETCATALOG_COMPILER_APPICON_NAME": .string(appIconName ?? ""),
+        ]
+        if let buildNumber {
+            appSettings["CURRENT_PROJECT_VERSION"] = .string(buildNumber)
+        }
+
         return Project(
             name: name,
             organizationName: Constants.organizationName,
@@ -80,8 +90,9 @@ public extension Project {
                     ]),
                     sources: ["Sources/**"],
                     resources: .resources(["Resources/**"] + additionalResources),
+                    scripts: scripts,
                     dependencies: dependencies,
-                    settings: .settings(base: ["ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon"])
+                    settings: .settings(base: appSettings)
                 ),
                 .target(
                     name: "\(name)Tests",

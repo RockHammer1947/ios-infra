@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>com.rockhammerlabs.native</groupId>
+  <artifactId>sherpa-onnx-zhuangzi</artifactId>
+  <version>1.13.4-noespeak1</version>
+  <packaging>aar</packaging>
+  <name>Zhuangzi MeloTTS native engine, without espeak/Piper</name>
+</project>

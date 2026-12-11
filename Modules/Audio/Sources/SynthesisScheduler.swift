@@ -10,6 +10,7 @@
             text: String,
             voice: TTSVoice,
             language: TTSLanguage,
+            modelDirectory: URL?,
             cancel: MeloSynthesizer.CancelToken?
         ) async throws -> SpeechAudio
     }
@@ -23,9 +24,15 @@
             text: String,
             voice: TTSVoice,
             language: TTSLanguage,
+            modelDirectory: URL?,
             cancel: MeloSynthesizer.CancelToken?
         ) async throws -> SpeechAudio {
-            guard let modelDirectory = await RemoteModelManager.shared.readyDirectory else {
+            let remoteDirectory: URL? = if modelDirectory == nil {
+                await MainActor.run { RemoteModelManager.shared.readyDirectory }
+            } else {
+                nil
+            }
+            guard let modelDirectory = modelDirectory ?? remoteDirectory else {
                 throw MeloSynthesizer.MeloError.modelMissing
             }
             let synthesizer = await MeloSynthesizerCache.synthesizer(for: modelDirectory)
@@ -116,6 +123,7 @@
                 text: request.segments[index],
                 voice: request.voice,
                 language: request.language,
+                modelDirectory: request.modelDirectory,
                 cancel: cancel
             ) else { return nil }
             await cache.storeSegment(key: request.cacheKey, index: index, audio: audio)
@@ -187,6 +195,7 @@
                         text: request.segments[index],
                         voice: request.voice,
                         language: request.language,
+                        modelDirectory: request.modelDirectory,
                         cancel: token
                     )
                     guard !token.isCancelled,

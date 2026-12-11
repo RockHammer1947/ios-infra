@@ -76,7 +76,11 @@ node_modules/
 
 ## Local build, export, and scratch output
 artifacts/
+build-ios/
 tmp/
+.local/
+*.srl
+outputs/zhuangzi-launch/
 
 ## Android / Gradle
 android/.gradle/
@@ -95,6 +99,7 @@ android/**/*service-account*.json
 fastlane/**/*service-account*.json
 android/core/platform/libs/*.aar
 android/local-maven/**/*.aar
+android/local-maven/**/build-report.json
 *.apk
 *.aab
 *.apks

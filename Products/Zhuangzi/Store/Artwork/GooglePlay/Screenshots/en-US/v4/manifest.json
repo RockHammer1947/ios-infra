@@ -1,0 +1,79 @@
+{
+  "appscreenProjectId" : "project_1794006264254",
+  "candidateAABSHA256" : "706958443d2bca24a8618ca4a1005238522aa989549708c7013394883663f00c",
+  "locale" : "en-US",
+  "screenshots" : [
+    {
+      "bitsPerPixel" : 24,
+      "decodedRGBUnchanged" : true,
+      "file" : "zhuangzi-android-v4-en-1.png",
+      "hasAlpha" : false,
+      "height" : 1920,
+      "sha256" : "e4e012eecee6ea79834188e464c8d64a6fd476452e436471d45c070d6ed4346a",
+      "sourceSHA256" : "25f0ddc2957fdb99dd3ac91b90af1802fd7965a24c7629ebb9d8604fe5fda22a",
+      "width" : 1080
+    },
+    {
+      "bitsPerPixel" : 24,
+      "decodedRGBUnchanged" : true,
+      "file" : "zhuangzi-android-v4-en-2.png",
+      "hasAlpha" : false,
+      "height" : 1920,
+      "sha256" : "d8cad624aa65184202535039a8a72c44410e61c7ff3a87900d9b8bb10fe66d98",
+      "sourceSHA256" : "bde3b0d9076dd99a4f0efd86a7131944b40af6d82c4b3cac04bb2e2c990cd832",
+      "width" : 1080
+    },
+    {
+      "bitsPerPixel" : 24,
+      "decodedRGBUnchanged" : true,
+      "file" : "zhuangzi-android-v4-en-3.png",
+      "hasAlpha" : false,
+      "height" : 1920,
+      "sha256" : "cb9bdcd5b9a4cf69016d6f560e0ac0e10c9051f6df0e56fc0112448b284ac104",
+      "sourceSHA256" : "22b211f0e512cc9e231f058707dbc36d1c7e52c81c9a5ca9232bf02c0ce4c4f5",
+      "width" : 1080
+    },
+    {
+      "bitsPerPixel" : 24,
+      "decodedRGBUnchanged" : true,
+      "file" : "zhuangzi-android-v4-en-4.png",
+      "hasAlpha" : false,
+      "height" : 1920,
+      "sha256" : "8cd410fdf9e44bdc412366548d11b402055baa527de878f86009a0881e875574",
+      "sourceSHA256" : "50d3248d78e69c92c54f6ca661297db20c95cc0e499785d051f6174bf08aee5e",
+      "width" : 1080
+    },
+    {
+      "bitsPerPixel" : 24,
+      "decodedRGBUnchanged" : true,
+      "file" : "zhuangzi-android-v4-en-5.png",
+      "hasAlpha" : false,
+      "height" : 1920,
+      "sha256" : "75f881ace21ca6b8b42eb9cffab712bbf081b7607c9a9f3dbbdebb38a8483ad1",
+      "sourceSHA256" : "b4bb1b6270ee05eda7e2c204b0ff7e1a7f1740766ed90ee33d58ecbc353d4a8a",
+      "width" : 1080
+    },
+    {
+      "bitsPerPixel" : 24,
+      "decodedRGBUnchanged" : true,
+      "file" : "zhuangzi-android-v4-en-6.png",
+      "hasAlpha" : false,
+      "height" : 1920,
+      "sha256" : "13177ce0fd1550ae5a77eda4e7274585da94dd7482cfa339e3bf4badef0ad63c",
+      "sourceSHA256" : "a619f0a99d0f4106f270126158d8f32286475d12ab03723a802e3bb8d0ee9226",
+      "width" : 1080
+    },
+    {
+      "bitsPerPixel" : 24,
+      "decodedRGBUnchanged" : true,
+      "file" : "zhuangzi-android-v4-en-7.png",
+      "hasAlpha" : false,
+      "height" : 1920,
+      "sha256" : "e3f284e422c69c59fe1e03c57efdbf068e193297428f6f24b656941dd5415b8d",
+      "sourceSHA256" : "655538ae0fe82d43e60373f5018033c79a414279f92b6d5baf696dd66d28c64c",
+      "width" : 1080
+    }
+  ],
+  "sourceKind" : "actual Android emulator, AAB4-derived R8 verification APK",
+  "status" : "local-prepared-not-uploaded"
+}

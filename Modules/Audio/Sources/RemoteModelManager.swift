@@ -7,6 +7,7 @@ public protocol RemoteModelManaging: AnyObject {
     var isApplicationActive: Bool { get }
     func startIfNeeded()
     func retry()
+    func setAllowsCellularAccess(_ allowed: Bool)
 }
 
 /// Coordinates durable store scanning, one background Range transfer, and the
@@ -44,6 +45,7 @@ public final class RemoteModelManager: RemoteModelManaging {
     var modelDownloadInterval: AudioPerformanceInterval?
     var activeVerifiedBytes: Int64 = 0
     private var bootstrapping = false
+    private var isReconfiguringTransfer = false
     var retryCounts: [RemoteModelTransferDescriptor: Int] = [:]
     var connectivityRetryCounts: [RemoteModelTransferDescriptor: Int] = [:]
     var validationFailureCounts: [String: Int] = [:]
@@ -99,6 +101,15 @@ public final class RemoteModelManager: RemoteModelManaging {
         transferDriver.eventHandler = { [weak self] event in self?.handle(event) }
     }
 
+    /// Lets a consent-gated app reuse files from an earlier launch or build
+    /// without starting network work on a fresh install.
+    public func recognizeInstalledModel() async {
+        guard state.phase == .notInstalled, let store, let manifest,
+              let directory = try? await store.existingInstallation(),
+              state.phase == .notInstalled else { return }
+        publishReady(directory, manifest: manifest)
+    }
+
     public func startIfNeeded() {
         if case .ready = state.phase { return }
         guard !bootstrapping, activeTransfer == nil else { return }
@@ -140,6 +151,26 @@ public final class RemoteModelManager: RemoteModelManaging {
         bootstrapping = false
         state.transition(to: .queued)
         startIfNeeded()
+    }
+
+    public func setAllowsCellularAccess(_ allowed: Bool) {
+        transferDriver.allowsCellularAccess = allowed
+        enableCellularForWaitingTransfer()
+    }
+
+    func enableCellularForWaitingTransfer() {
+        guard transferDriver.allowsCellularAccess, state.phase == .waitingForNetwork,
+              let transfer = activeTransfer, !isReconfiguringTransfer else { return }
+        isReconfiguringTransfer = true
+        Task { [weak self] in
+            guard let self else { return }
+            defer { self.isReconfiguringTransfer = false }
+            guard await self.transferDriver.cancelWaitingWiFiOnlyTask(for: transfer),
+                  self.activeTransfer == transfer else { return }
+            // Reissue only the unverified chunk, under the newly allowed network policy.
+            self.state.transition(to: .downloading, downloadedBytes: self.activeVerifiedBytes)
+            self.startTransfer(transfer, downloadedBytes: self.activeVerifiedBytes, result: "network_policy_updated")
+        }
     }
 
     public func setApplicationActive(_ active: Bool) {

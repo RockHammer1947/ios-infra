@@ -31,7 +31,10 @@ data class BillingState(
     val productAvailable: Boolean = false,
     val message: String? = null,
     val messageIsError: Boolean = false,
-)
+) {
+    val canPurchase: Boolean
+        get() = connected && productAvailable && !loading && !unlocked
+}
 
 class BillingRepository(
     context: Context,
@@ -61,16 +64,22 @@ class BillingRepository(
             messageIsError = false,
         )
         if (client.isReady) {
+            _state.value = _state.value.copy(connected = true)
             refresh(userInitiated = false)
             return
         }
+        if (!shouldStartBillingConnection(client.connectionState)) return
         client.startConnection(object : BillingClientStateListener {
             override fun onBillingSetupFinished(result: BillingResult) {
                 if (result.responseCode == BillingClient.BillingResponseCode.OK) {
                     _state.value = _state.value.copy(connected = true)
                     refresh(userInitiated = false)
+                } else if (client.isReady) {
+                    _state.value = _state.value.copy(connected = true)
+                    refresh(userInitiated = false)
                 } else {
                     _state.value = _state.value.copy(
+                        connected = false,
                         loading = false,
                         message = null,
                         messageIsError = false,
@@ -79,14 +88,16 @@ class BillingRepository(
             }
 
             override fun onBillingServiceDisconnected() {
-                _state.value = _state.value.copy(connected = false)
+                _state.value = _state.value.copy(connected = false, loading = false)
             }
         })
     }
 
     fun refresh(userInitiated: Boolean = true) {
         if (!client.isReady) {
-            if (userInitiated) {
+            if (shouldStartBillingConnection(client.connectionState)) {
+                connect(_state.value.unlocked)
+            } else if (userInitiated) {
                 _state.value = _state.value.copy(
                     loading = false,
                     message = appContext.getString(R.string.billing_not_ready),
@@ -96,6 +107,7 @@ class BillingRepository(
             return
         }
         _state.value = _state.value.copy(
+            connected = true,
             loading = true,
             message = null,
             messageIsError = false,
@@ -180,7 +192,11 @@ class BillingRepository(
                 ?.formattedPrice
                 ?: _state.value.price
             productDetails = details
-            _state.value = _state.value.copy(productAvailable = details != null, price = price)
+            _state.value = _state.value.copy(
+                connected = true,
+                productAvailable = details != null,
+                price = price,
+            )
         }
     }
 
@@ -193,6 +209,7 @@ class BillingRepository(
         }
         if (purchase == null && pendingPurchase != null) {
             _state.value = _state.value.copy(
+                connected = true,
                 unlocked = false,
                 loading = false,
                 message = appContext.getString(R.string.purchase_pending),
@@ -204,6 +221,7 @@ class BillingRepository(
 
         val unlocked = purchase != null
         _state.value = _state.value.copy(
+            connected = true,
             unlocked = unlocked,
             loading = purchase != null && !purchase.isAcknowledged,
             message = null,
@@ -239,3 +257,6 @@ class BillingRepository(
         scope.cancel()
     }
 }
+
+internal fun shouldStartBillingConnection(connectionState: Int): Boolean =
+    connectionState == BillingClient.ConnectionState.DISCONNECTED

@@ -19,7 +19,9 @@ func waitForRuntimeCondition(
 @MainActor
 final class RuntimeTransferDriver: RemoteModelTransferDriving {
     var eventHandler: (@MainActor (RemoteModelTransferEvent) -> Void)?
+    var allowsCellularAccess = true
     private(set) var started: [RemoteModelTransferDescriptor] = []
+    private(set) var waitingWiFiTransfer: RemoteModelTransferDescriptor?
     private let restored: [RemoteModelRestoredTransfer]
 
     init(restored: [RemoteModelRestoredTransfer] = []) {
@@ -27,8 +29,16 @@ final class RuntimeTransferDriver: RemoteModelTransferDriving {
     }
 
     func restoredTransfers() async -> [RemoteModelRestoredTransfer] { restored }
-    func start(_ descriptor: RemoteModelTransferDescriptor) { started.append(descriptor) }
+    func start(_ descriptor: RemoteModelTransferDescriptor) {
+        started.append(descriptor)
+        waitingWiFiTransfer = allowsCellularAccess ? nil : descriptor
+    }
     func cancel(taskIdentifier _: Int) {}
+    func cancelWaitingWiFiOnlyTask(for descriptor: RemoteModelTransferDescriptor) async -> Bool {
+        guard waitingWiFiTransfer == descriptor else { return false }
+        waitingWiFiTransfer = nil
+        return true
+    }
     func emit(_ event: RemoteModelTransferEvent) { eventHandler?(event) }
 
     func emitConnectivityFailure(for descriptor: RemoteModelTransferDescriptor) {

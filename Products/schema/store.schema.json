@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rockhammerlabs.com/schemas/classics/store.schema.json",
+  "title": "Classic Store Specification",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "productId", "status", "primaryLocale", "metadata", "commerce", "availability", "release"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "schemaVersion": { "const": 1 },
+    "productId": { "$ref": "#/$defs/stableId" },
+    "status": { "enum": ["draft", "ready"] },
+    "primaryLocale": { "const": "en-US" },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "subtitle", "category"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "subtitle": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "category": { "const": "Books" }
+      }
+    },
+    "commerce": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "usBasePrice", "appleFamilySharing"],
+      "properties": {
+        "type": { "const": "non-consumable" },
+        "usBasePrice": { "enum": ["2.99", "5.99"] },
+        "appleFamilySharing": { "const": false }
+      }
+    },
+    "availability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "excludedTerritories"],
+      "properties": {
+        "mode": { "const": "all-except" },
+        "excludedTerritories": { "const": ["CHN"] }
+      }
+    },
+    "release": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["policy", "applePhasedRelease", "googleInitialRolloutPercent"],
+      "properties": {
+        "policy": { "const": "manual" },
+        "applePhasedRelease": { "const": false },
+        "googleInitialRolloutPercent": { "type": "integer", "minimum": 1, "maximum": 100 }
+      }
+    }
+  },
+  "$defs": {
+    "stableId": { "type": "string", "minLength": 1, "pattern": "^\\S+$" }
+  }
+}

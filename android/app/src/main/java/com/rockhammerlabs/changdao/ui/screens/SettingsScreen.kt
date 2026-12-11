@@ -1,6 +1,7 @@
 package com.rockhammerlabs.changdao.ui.screens
 
 import androidx.activity.compose.LocalActivity
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -16,14 +17,23 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.Button
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.pluralStringResource
@@ -54,6 +64,53 @@ fun SettingsScreen(
 ) {
     val activity = LocalActivity.current
     val uriHandler = LocalUriHandler.current
+    var versionTapCount by rememberSaveable { mutableIntStateOf(0) }
+    var showReviewAccess by rememberSaveable { mutableStateOf(false) }
+    var reviewAccessCode by rememberSaveable { mutableStateOf("") }
+    var reviewAccessError by remember { mutableStateOf(false) }
+
+    if (showReviewAccess) {
+        AlertDialog(
+            onDismissRequest = { showReviewAccess = false },
+            title = { Text(stringResource(R.string.reviewer_access_title)) },
+            text = {
+                Column {
+                    OutlinedTextField(
+                        value = reviewAccessCode,
+                        onValueChange = {
+                            reviewAccessCode = it
+                            reviewAccessError = false
+                        },
+                        label = { Text(stringResource(R.string.reviewer_access_code)) },
+                        isError = reviewAccessError,
+                        singleLine = true,
+                    )
+                    if (reviewAccessError) {
+                        Text(
+                            stringResource(R.string.reviewer_access_invalid),
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (model.enableReviewAccess(reviewAccessCode)) {
+                        showReviewAccess = false
+                        reviewAccessCode = ""
+                    } else {
+                        reviewAccessError = true
+                    }
+                }) { Text(stringResource(R.string.reviewer_access_unlock)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showReviewAccess = false }) {
+                    Text(stringResource(R.string.reviewer_access_cancel))
+                }
+            },
+        )
+    }
+
     LazyColumn(
         modifier = modifier.fillMaxSize(),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 22.dp, vertical = 24.dp),
@@ -161,7 +218,7 @@ fun SettingsScreen(
                     Spacer(Modifier.height(12.dp))
                     Button(
                         onClick = { activity?.let(model::purchase) },
-                        enabled = activity != null && billing.productAvailable,
+                        enabled = activity != null && billing.canPurchase,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Text(stringResource(R.string.unlock_full_book_price, billing.price))
@@ -204,6 +261,14 @@ fun SettingsScreen(
                 }
                 Text(
                     stringResource(R.string.app_version, BuildConfig.VERSION_NAME),
+                    modifier = Modifier.clickable {
+                        versionTapCount += 1
+                        if (versionTapCount >= 7) {
+                            versionTapCount = 0
+                            reviewAccessError = false
+                            showReviewAccess = true
+                        }
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

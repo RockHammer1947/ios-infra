@@ -7,7 +7,7 @@ import Testing
 /// Deterministic synthesizer: tiny sine per call, optional per-call delay,
 /// honors cancellation, records every request.
 private final class FakeSynthesizer: SegmentSynthesizing, @unchecked Sendable {
-    struct Call: Sendable { let text: String; let cancelled: Bool }
+    struct Call: Sendable { let text: String; let cancelled: Bool; let modelDirectory: URL? }
 
     private let lock = NSLock()
     private var _calls: [Call] = []
@@ -24,6 +24,7 @@ private final class FakeSynthesizer: SegmentSynthesizing, @unchecked Sendable {
 
     func synthesize(
         text: String, voice _: TTSVoice, language _: TTSLanguage,
+        modelDirectory: URL?,
         cancel: MeloSynthesizer.CancelToken?
     ) async throws -> SpeechAudio {
         lock.withLock { _startedTexts.append(text) }
@@ -36,7 +37,13 @@ private final class FakeSynthesizer: SegmentSynthesizing, @unchecked Sendable {
             }
         }
         let wasCancelled = cancel?.isCancelled ?? false
-        lock.withLock { _calls.append(Call(text: text, cancelled: wasCancelled)) }
+        lock.withLock {
+            _calls.append(Call(
+                text: text,
+                cancelled: wasCancelled,
+                modelDirectory: modelDirectory
+            ))
+        }
         if wasCancelled { throw MeloSynthesizer.MeloError.cancelled }
         return SpeechAudio(samples: [Float](repeating: 0.1, count: 441), sampleRate: 44100)
     }
@@ -72,6 +79,54 @@ private func eventually(
 
 @Suite("SynthesisScheduler")
 struct SynthesisSchedulerTests {
+    @Test("Two stories in one chapter keep independent audio and resume positions")
+    func storyIsolation() async throws {
+        let (cache, root) = tempCache()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let fake = FakeSynthesizer()
+        let scheduler = SynthesisScheduler(cache: cache, synthesizer: fake)
+        func request(_ id: Int, _ text: String) -> SpeechRequest {
+            SpeechRequest(chapter: 901, mode: .story, language: .en, voice: .fallback(for: .en),
+                          segments: [text], passageID: id)
+        }
+        let a = request(1, "The gourd.")
+        let b = request(2, "The great bird.")
+        #expect(a.cacheKey != b.cacheKey)
+        for item in [a, b, a] {
+            _ = await scheduler.begin(item)
+            #expect(await scheduler.segment(of: item, at: 0) != nil)
+        }
+        #expect(fake.callTexts == ["The gourd.", "The great bird."])
+        defer {
+            for id in [1, 2] { PlaybackProgress.clear(chapter: 901, mode: .story, language: .en, passageID: id) }
+        }
+        PlaybackProgress.update(chapter: 901, mode: .story, language: .en, spoken: 1, total: 4, passageID: 1)
+        PlaybackProgress.update(chapter: 901, mode: .story, language: .en, spoken: 3, total: 6, passageID: 2)
+        #expect(PlaybackProgress.saved(chapter: 901, mode: .story, language: .en, passageID: 1)?.spoken == 1)
+        #expect(PlaybackProgress.saved(chapter: 901, mode: .story, language: .en, passageID: 2)?.spoken == 3)
+    }
+
+    @Test("Player request carries its verified model directory into synthesis")
+    func requestScopedModelDirectory() async throws {
+        let (cache, root) = tempCache()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let fake = FakeSynthesizer()
+        let scheduler = SynthesisScheduler(cache: cache, synthesizer: fake)
+        let modelDirectory = URL(fileURLWithPath: "/review-model/melo-en", isDirectory: true)
+        let request = SpeechRequest(
+            chapter: 1,
+            mode: .original,
+            language: .en,
+            voice: .fallback(for: .en),
+            segments: ["The great bird rises."],
+            modelDirectory: modelDirectory
+        )
+
+        _ = await scheduler.begin(request)
+        #expect(await scheduler.segment(of: request, at: 0) != nil)
+        #expect(fake.calls.first?.modelDirectory == modelDirectory)
+    }
+
     @Test("Player path synthesizes once, then serves every replay from cache")
     func playPathCaches() async throws {
         let (cache, root) = tempCache()

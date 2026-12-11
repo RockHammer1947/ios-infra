@@ -12,8 +12,8 @@ fail() {
   failed=1
 }
 
-if grep -q 'BundledTTS' apps/DaodejingReader/Project.swift; then
-  fail "iOS target still references a BundledTTS resource"
+if grep -q 'BundledTTS' apps/*/Project.swift; then
+  fail "an iOS target still references a BundledTTS resource"
 fi
 
 if [ -e android/app/src/main/assets/tts/melo-en ] || [ -L android/app/src/main/assets/tts/melo-en ]; then
@@ -23,7 +23,7 @@ fi
 while IFS= read -r source_model; do
   fail "app source resources contain a model payload: $source_model"
 done < <(
-  find -L apps/DaodejingReader/Resources android/app/src/main/assets \
+  find -L apps/*/Resources android/app/src/main/assets android/apps/*/src/main/assets \
     -type f \( -name '*.onnx' -o -name lexicon.txt -o -name tokens.txt \) \
     -print 2>/dev/null
 )
